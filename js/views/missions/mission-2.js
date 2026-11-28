@@ -1,156 +1,167 @@
 // js/views/missions/mission-2.js
 import { showNotice } from '../../app.js';
+import { getLang, pick, matchesCode } from '../../i18n.js';
 
 export function initMission2(container, char, missionData, onComplete) {
-    let state = JSON.parse(localStorage.getItem('vih_m2_sabotage_state') || JSON.stringify({
-        assemblyQueue: [], // Rækkefølgen af indsatte komponent-id'er
-        radioUnlocked: false
+    let state = JSON.parse(localStorage.getItem('vih_m2_v4_state') || JSON.stringify({
+        doorUnlocked: false,
+        assemblyQueue: [],
+        batchApproved: false
     }));
 
     container.innerHTML = `
-        <div class="briefing-box">
-            <h2>${missionData.title}</h2>
-            <p class="mission-period">${missionData.period}</p>
-            <p>${missionData.desc}</p>
-        </div>
         <div class="asymmetric-playfield">
-            ${char.team === 'Skole' ? renderSchoolWorkbench(missionData, state) : renderResistanceManual(missionData, state)}
+            ${char.team === 'Skole' ? renderSchoolCourseAndBench(missionData, state) : renderResistanceScheduleAndSOE(missionData, state)}
         </div>
     `;
 
     if (char.team === 'Skole') {
-        setupSchoolWorkbenchInteractions(container, missionData, state, onComplete);
+        setupSchoolM2(container, char, missionData, state, onComplete);
     } else {
-        setupResistanceRadioInteractions(container, missionData, state, onComplete);
+        setupResistanceM2(container, char, missionData, state, onComplete);
     }
 }
 
-// ==================== HOLD SKOLE: ARBEJDSBORDET ====================
-function renderSchoolWorkbench(mission, state) {
-    const isCorrect = checkAssembly(mission.bombAssembly.correctSteps, state.assemblyQueue);
-    
-    // Find tilgængelige komponenter i ammunitionskassen
-    const availableComponents = mission.bombAssembly.components.filter(
-        c => !state.assemblyQueue.includes(c.id)
-    );
+function isBombCorrect(mission, queue) {
+    if (queue.length !== mission.correctAssembly.length) return false;
+    return queue.every((id, i) => id === mission.correctAssembly[i]);
+}
+
+function renderSchoolCourseAndBench(mission, state) {
+    const lang = getLang();
+    const bombReady = isBombCorrect(mission, state.assemblyQueue);
+    const availableParts = mission.components.filter(c => !state.assemblyQueue.includes(c.id));
 
     return `
         <div class="dossier-workstation">
-            <div class="workstation-header">
-                <h3>💣 ARBEJDSBORDET: APTERING AF SABOTAGEBOMBE</h3>
-                <p>Hør Modstandsholdets sikkerhedsforskrifter og togtider. Træk eller klik delene over på arbejdsbænken i den korrekte rækkefølge.</p>
+            <div class="weather-clue-banner">${pick(mission.weatherObservation)}</div>
+
+            <div class="phase-card ${state.doorUnlocked ? 'phase-solved' : ''}">
+                <div class="phase-title-bar">
+                    <strong>${lang === 'da' ? 'TRIN 1: ADGANGSORD VED JOMSBORGS DØR' : 'STEP 1: PASSCODE AT JOMSBORG\'S DOOR'}</strong>
+                    ${state.doorUnlocked ? `<span class="badge-ok">✓ ${lang === 'da' ? 'ÅBNET' : 'UNLOCKED'}</span>` : ''}
+                </div>
+                ${!state.doorUnlocked ? `
+                    <p class="small-instrux">${lang === 'da'
+                        ? 'Oplys ugedag og vejr til Eisfeldt, og få dagens hemmelige adgangsord:'
+                        : 'Report the day and weather to Eisfeldt to get today\'s secret door passcode:'}</p>
+                    <div class="stamp-input-group">
+                        <input type="text" id="m2-door-input" autocapitalize="characters" autocomplete="off" spellcheck="false"
+                            placeholder="${lang === 'da' ? 'ADGANGSORD...' : 'PASSCODE...'}">
+                        <button type="button" id="btn-unlock-jomsborg" class="btn btn-primary">${lang === 'da' ? 'LUK OP' : 'ENTER'}</button>
+                    </div>
+                ` : `
+                    <p class="solved-note">✓ ${lang === 'da'
+                        ? '»Bekæmpelse af Græshopper og andre Skadedyr« – døren til kurset på Jomsborg er åben!'
+                        : '\'Eradication of Grasshoppers and Other Pests\' — Jomsborg\'s door is open!'}</p>
+                `}
             </div>
 
-            <div class="workbench-layout">
-                
-                <!-- VENSTRE: AMMUNITIONSKASSEN -->
-                <aside class="parts-crate-sidebar">
-                    <div class="crate-header">
-                        <span class="crate-title">📦 AMMUNITIONSKASSE</span>
-                        <small class="crate-sub">Tilgængelige dele</small>
-                    </div>
+            <div class="phase-card ${state.doorUnlocked ? '' : 'locked-phase'}" style="margin-top: 16px;">
+                <div class="phase-title-bar">
+                    <strong>💣 ${lang === 'da' ? 'TRIN 2: APTERING PÅ ARBEJDSBÆNKEN' : 'STEP 2: WORKBENCH CHARGE ASSEMBLY'}</strong>
+                    ${state.doorUnlocked ? `<button type="button" id="btn-reset-m2-bench" class="btn btn-sm btn-muted" ${state.assemblyQueue.length === 0 ? 'disabled' : ''}>${lang === 'da' ? 'Tøm bænken' : 'Clear bench'}</button>` : ''}
+                </div>
 
-                    <div class="parts-tray" id="parts-tray">
-                        ${availableComponents.length === 0 ? '<div class="empty-crate-msg">Kassen er tom – alle dele er i brug</div>' : ''}
-                        ${availableComponents.map(c => `
-                            <div class="part-token" draggable="true" data-part-id="${c.id}">
-                                <div class="part-icon">${c.icon}</div>
-                                <div class="part-info">
-                                    <strong class="part-name">${c.name}</strong>
-                                    <small class="part-desc">${c.desc}</small>
-                                </div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </aside>
-
-                <!-- HØJRE: SELVE SAMLEBÆNKEN (4 PLADSER) -->
-                <section class="assembly-table-area">
-                    <div class="assembly-header-bar">
-                        <span>LADNINGENS APTERINGS-RÆKKEFØLGE:</span>
-                        <button id="btn-reset-assembly" class="btn btn-sm btn-muted" ${state.assemblyQueue.length === 0 ? 'disabled' : ''}>Tøm bænken</button>
-                    </div>
-
-                    <div class="assembly-slots-grid dropzone" id="assembly-dropzone">
-                        ${[0, 1, 2, 3].map(slotIndex => {
-                            const partId = state.assemblyQueue[slotIndex];
-                            const part = partId ? mission.bombAssembly.components.find(c => c.id === partId) : null;
+                ${state.doorUnlocked ? `
+                    <div class="assembly-slots-row">
+                        ${[0, 1, 2, 3].map(idx => {
+                            const partId = state.assemblyQueue[idx];
+                            const part = mission.components.find(c => c.id === partId);
                             return `
-                                <div class="assembly-slot ${part ? 'filled' : 'empty'}">
-                                    <div class="slot-num">TRIN ${slotIndex + 1}</div>
-                                    ${part ? `
-                                        <div class="slotted-part fade-in">
-                                            <div class="slotted-icon">${part.icon}</div>
-                                            <div class="slotted-name">${part.name}</div>
-                                        </div>
-                                    ` : `
-                                        <div class="slot-empty-prompt">+ Afventer næste del</div>
-                                    `}
+                                <div class="compact-slot ${part ? 'filled' : 'empty'}">
+                                    <span class="slot-step-num">${idx + 1}</span>
+                                    ${part ? `<span class="slot-icon-name">${part.icon} ${pick(part.name)}</span>` : `<span class="slot-placeholder">${lang === 'da' ? 'Tom' : 'Empty'}</span>`}
                                 </div>
                             `;
                         }).join('')}
                     </div>
-                </section>
-            </div>
 
-            <!-- Resultatfelt / Afsløring af seriekoden på fænghætten -->
-            <div class="resolution-box ${isCorrect ? 'unlocked' : 'locked'}">
-                ${isCorrect ? `
-                    <div class="clue-content fade-in">
-                        <h4>✓ BOMBEN ER KORREKT APTERET OG SIKRET!</h4>
-                        <p>Plastisk sprængstof og magneter slutter tæt om skinnen, og tidsblyanten er armeret. På fænghættens kobberkrave ses indgraveringen:</p>
-                        
-                        <div class="secret-box text-center">
-                            FÆNGHÆTTENS SERIEKODE: <strong class="big-code">${mission.secretSerialCode}</strong>
-                        </div>
+                    <div class="parts-tap-grid">
+                        ${availableParts.map(c => `
+                            <button type="button" class="part-tap-card" data-part-id="${c.id}">
+                                <span class="part-big-icon">${c.icon}</span>
+                                <div class="part-tap-text">
+                                    <strong>${pick(c.name)}</strong>
+                                    <small>${pick(c.spec)}</small>
+                                </div>
+                            </button>
+                        `).join('')}
+                    </div>
 
-                        <p class="room-shout">📢 Råb seriekoden <strong>${mission.secretSerialCode}</strong> til Modstandsholdet, så de kan godkende ladningen til nattens aktion!</p>
+                    <div class="resolution-box ${bombReady ? 'unlocked' : 'locked'}" style="margin-top: 14px;">
+                        ${bombReady ? `
+                            <div class="clue-content fade-in">
+                                <h4>✓ ${lang === 'da' ? 'LADNINGEN ER KLAR TIL NATTENS AKTION!' : 'CHARGE READY FOR TONIGHT\'S RAID!'}</h4>
+                                <p>${lang === 'da' ? 'Indvendigt i ammunitionslåget står øgenavnet på Vejles sabotører indbrændt:' : 'Burned inside the crate lid is the nickname of Vejle\'s saboteurs:'}</p>
+                                <div class="secret-box text-center">
+                                    <strong class="big-code">${mission.batchStampCode}</strong>
+                                </div>
+                                <p class="room-shout">📢 ${lang === 'da'
+                                    ? `Giv kodenavnet <strong>${mission.batchStampCode}</strong> til Eisfeldt for at godkende sendingen!`
+                                    : `Report codename <strong>${mission.batchStampCode}</strong> to Eisfeldt to authorize dispatch!`}</p>
+                            </div>
+                        ` : `
+                            <p class="puzzle-hint">⚠️ ${lang === 'da'
+                                ? 'Beskriv delenes udseende (og nattens temperatur!) for Eisfeldt og saml 4 dele i eksakt rækkefølge.'
+                                : 'Describe the parts (and tonight\'s temperature!) to Eisfeldt and assemble 4 parts in exact order.'}</p>
+                        `}
                     </div>
                 ` : `
-                    <p class="puzzle-hint">⚠️ Følg den britiske SOE-manual og den korrekte togtid nøje for at aptere ladningen uden fare for tidlig sprængning.</p>
+                    <div class="locked-phase-msg">🔒 ${lang === 'da' ? 'Lås først døren til Jomsborg op i Trin 1.' : 'Unlock Jomsborg\'s door in Step 1 first.'}</div>
                 `}
             </div>
         </div>
     `;
 }
 
-// ==================== HOLD MODSTAND: SOE-MANUALEN & FELT-RADIOEN ====================
-function renderResistanceManual(mission, state) {
+function renderResistanceScheduleAndSOE(mission, state) {
+    const lang = getLang();
     return `
         <div class="dossier-workstation">
-            <div class="workstation-header">
-                <h3>📖 BRITISK SOE-SABOTAGEMANUAL // VEJLE AFDELING</h3>
-                <p>Læs de 4 sikkerhedstrin grundigt op for Skolen. Beregn forsinkelsestiden ud fra togtiden, så bomben samles fejlfrit.</p>
+            <div class="schedule-box">
+                <span class="calc-box-title">📅 ${lang === 'da' ? 'KURSUSPLAN FOR DÆKKURSET:' : 'COVER COURSE SCHEDULE:'}</span>
+                <div class="schedule-cards">
+                    ${mission.coverSchedule.map(row => `
+                        <div class="schedule-row-card">
+                            <strong>${pick(row.condition)}</strong>
+                            <div>${pick(row.subject)}</div>
+                        </div>
+                    `).join('')}
+                </div>
+                <p class="small-instrux" style="margin: 8px 0 0;"><em>${pick(mission.scheduleNote)}</em></p>
             </div>
 
-            <div class="manual-rules-list">
-                ${mission.manual.map(m => `
+            <div class="manual-rules-list" style="margin-top: 16px;">
+                <span class="calc-box-title">📖 ${lang === 'da' ? 'DENCKERS SABOTAGEFORSKRIFTER:' : 'DENCKER\'S SABOTAGE MANUAL:'}</span>
+                ${mission.soeRules.map(r => `
                     <div class="manual-rule-card">
-                        <div class="rule-title">${m.title}</div>
-                        <p class="rule-text">${m.text}</p>
+                        <div class="rule-title">${pick(r.title)}</div>
+                        <p class="rule-text">${pick(r.text)}</p>
                     </div>
                 `).join('')}
             </div>
 
-            <!-- Felt-radio til bekræftelse af sprængladningen -->
             <div class="safe-container">
                 <div class="safe-header">
-                    <h4>📻 GODKENDELSE AF LADNING TIL TIRSBÆK-AKTIONEN</h4>
-                    <p>Skolen afslører seriekoden på fænghætten, så snart ladningen er sikkert apteret.</p>
+                    <h4>📻 ${lang === 'da' ? 'KVITTERING FOR NATTENS LADNING' : 'AUTHORIZE TONIGHT\'S CHARGE'}</h4>
+                    <p>${lang === 'da'
+                        ? 'Når Thormod har samlet bomben fejlfrit, indtaster du gruppenavnet fra ammunitionskassen:'
+                        : 'Once Thormod assembles the charge safely, enter the group codename inside the crate:'}</p>
                 </div>
 
-                ${!state.radioUnlocked ? `
+                ${!state.batchApproved ? `
                     <div class="safe-keypad">
-                        <input type="text" id="radio-code-input" placeholder="SERIEKODE" class="safe-input" style="width: 190px; text-transform: uppercase;">
-                        <button id="btn-tune-radio" class="btn btn-primary">GODKEND LADNING</button>
+                        <input type="text" id="m2-batch-input" autocapitalize="characters" autocomplete="off" spellcheck="false"
+                            placeholder="${lang === 'da' ? 'GRUPPENAVN...' : 'GROUP CODENAME...'}" class="safe-input" style="width: 210px;">
+                        <button type="button" id="btn-approve-m2" class="btn btn-primary">${lang === 'da' ? 'GODKEND' : 'AUTHORIZE'}</button>
                     </div>
                 ` : `
                     <div class="safe-opened-box fade-in">
                         <div class="stamp-reveal">
-                            <span class="stamp-title">LADNING GODKENDT AF KOMPAGNICHEFEN:</span>
-                            <div class="big-stamp" style="color: #4ade80; border-color: #4ade80;">KLAR TIL AKTION</div>
+                            <span class="stamp-title">${lang === 'da' ? 'GODKENDT AF DENCKER:' : 'APPROVED BY DENCKER:'}</span>
+                            <div class="big-stamp" style="color: #4ade80; border-color: #4ade80;">»RADISERNE« KLAR</div>
                         </div>
-                        <p class="room-shout">✓ Bomben med 2 timers forsinkelse er klar til jernbanesabotagen. Våbenkurset er godkendt!</p>
                     </div>
                 `}
             </div>
@@ -158,101 +169,77 @@ function renderResistanceManual(mission, state) {
     `;
 }
 
-// ==================== LOGIK OG INTERAKTION ====================
-function checkAssembly(correctSteps, currentSteps) {
-    if (currentSteps.length !== correctSteps.length) return false;
-    return currentSteps.every((val, index) => val === correctSteps[index]);
-}
-
-function setupSchoolWorkbenchInteractions(container, mission, state, onComplete) {
-    let selectedPartId = null;
-
+function setupSchoolM2(container, char, mission, state, onComplete) {
+    const lang = getLang();
     const saveAndRefresh = () => {
-        localStorage.setItem('vih_m2_sabotage_state', JSON.stringify(state));
-        initMission2(container, { team: 'Skole' }, mission, onComplete);
+        localStorage.setItem('vih_m2_v4_state', JSON.stringify(state));
+        initMission2(container, char, mission, onComplete);
     };
 
-    // Tøm bænken-knap
-    const resetBtn = container.querySelector('#btn-reset-assembly');
-    if (resetBtn) {
-        resetBtn.addEventListener('click', () => {
+    const unlockBtn = container.querySelector('#btn-unlock-jomsborg');
+    if (unlockBtn) {
+        unlockBtn.addEventListener('click', () => {
+            const val = container.querySelector('#m2-door-input').value;
+            if (matchesCode(val, mission.validCourseWords)) {
+                state.doorUnlocked = true;
+                saveAndRefresh();
+            } else {
+                showNotice(lang === 'da'
+                    ? "Forkert adgangsord! Tjek både ugedagen OG vejret udenfor mod Eisfeldts kursusplan."
+                    : "Wrong passcode! Match BOTH the day of the week AND the weather against Eisfeldt's schedule.");
+            }
+        });
+    }
+
+    const resetBench = container.querySelector('#btn-reset-m2-bench');
+    if (resetBench) {
+        resetBench.addEventListener('click', () => {
             state.assemblyQueue = [];
             saveAndRefresh();
         });
     }
 
-    // Drag-and-drop & klik på dele i kassen
-    container.querySelectorAll('.part-token').forEach(token => {
-        token.addEventListener('dragstart', (e) => {
-            e.dataTransfer.setData('text/plain', token.getAttribute('data-part-id'));
-            token.classList.add('dragging');
-        });
-
-        token.addEventListener('dragend', () => {
-            token.classList.remove('dragging');
-        });
-
-        token.addEventListener('click', () => {
-            const partId = token.getAttribute('data-part-id');
-            container.querySelectorAll('.part-token').forEach(t => t.classList.remove('selected-token'));
-            selectedPartId = partId;
-            token.classList.add('selected-token');
-
-            // Hurtig-tilføj ved klik hvis der er ledig plads
-            if (state.assemblyQueue.length < 4) {
+    container.querySelectorAll('.part-tap-card').forEach(card => {
+        card.addEventListener('click', () => {
+            const partId = card.getAttribute('data-part-id');
+            if (state.assemblyQueue.length < 4 && !state.assemblyQueue.includes(partId)) {
                 state.assemblyQueue.push(partId);
+                if (state.assemblyQueue.length === 4 && !isBombCorrect(mission, state.assemblyQueue)) {
+                    showNotice(lang === 'da'
+                        ? "FEJL I APTERINGEN! Tjek både fugtkrav, rækkefølgen af bøjler/hylster og temperatur-korrektionen ved 10°C! Bænken nulstilles."
+                        : "ASSEMBLY FAILED! Check moisture resistance, arch/cap sequence, and the 10°C temperature delay! Resetting bench.");
+                    state.assemblyQueue = [];
+                }
                 saveAndRefresh();
             }
         });
     });
 
-    // Dropzone på samlebænken
-    const dropzone = container.querySelector('#assembly-dropzone');
-    if (dropzone) {
-        dropzone.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            dropzone.classList.add('drag-over');
-        });
-
-        dropzone.addEventListener('dragleave', () => {
-            dropzone.classList.remove('drag-over');
-        });
-
-        dropzone.addEventListener('drop', (e) => {
-            e.preventDefault();
-            dropzone.classList.remove('drag-over');
-            const partId = e.dataTransfer.getData('text/plain');
-
-            if (partId && state.assemblyQueue.length < 4 && !state.assemblyQueue.includes(partId)) {
-                state.assemblyQueue.push(partId);
-                saveAndRefresh();
-            }
-        });
-    }
-
-    if (checkAssembly(mission.bombAssembly.correctSteps, state.assemblyQueue)) {
+    if (isBombCorrect(mission, state.assemblyQueue)) {
         onComplete();
     }
 }
 
-function setupResistanceRadioInteractions(container, mission, state, onComplete) {
-    const tuneBtn = container.querySelector('#btn-tune-radio');
-    if (tuneBtn) {
-        tuneBtn.addEventListener('click', () => {
-            const input = container.querySelector('#radio-code-input');
-            if (input.value.trim().toUpperCase() === mission.secretSerialCode) {
-                state.radioUnlocked = true;
-                localStorage.setItem('vih_m2_sabotage_state', JSON.stringify(state));
-                initMission2(container, { team: 'Modstand' }, mission, onComplete);
-                onComplete();
+function setupResistanceM2(container, char, mission, state, onComplete) {
+    const lang = getLang();
+    const approveBtn = container.querySelector('#btn-approve-m2');
+    if (approveBtn) {
+        approveBtn.addEventListener('click', () => {
+            const input = container.querySelector('#m2-batch-input');
+            if (matchesCode(input.value, mission.validBatchCodes)) {
+                state.batchApproved = true;
+                localStorage.setItem('vih_m2_v4_state', JSON.stringify(state));
+                initMission2(container, char, mission, onComplete);
             } else {
-                showNotice("Forkert seriekode! Få Skoleholdet til at tjekke samlingen og sprængblyanten igen.");
+                showNotice(lang === 'da'
+                    ? "Forkert kodenavn! Thormod ser navnet i kassen, når de 4 rigtige dele er lagt på bænken."
+                    : "Wrong codename! Thormod sees the name inside the crate once all 4 parts are placed correctly.");
                 input.value = '';
             }
         });
     }
 
-    if (state.radioUnlocked) {
+    if (state.batchApproved) {
         onComplete();
     }
 }

@@ -1,333 +1,210 @@
 // js/views/missions/mission-4.js
 import { showNotice } from '../../app.js';
+import { getLang, pick } from '../../i18n.js';
 
 export function initMission4(container, char, missionData, onComplete) {
-    let state = JSON.parse(localStorage.getItem('vih_m4_state') || JSON.stringify({
+    let state = JSON.parse(localStorage.getItem('vih_m4_v4_state') || JSON.stringify({
         selectedRoutes: { 1: null, 2: null, 3: null },
         routeCleared: false,
-        activeRadioChannel: null,
-        activeFuses: [],
-        gateUnlocked: false
+        manifestVerified: false
     }));
 
     container.innerHTML = `
-        <div class="briefing-box">
-            <h2>${missionData.title}</h2>
-            <p class="mission-period">${missionData.period}</p>
-            <p>${missionData.desc}</p>
-        </div>
         <div class="asymmetric-playfield">
-            ${char.team === 'Modstand' ? renderAmbulanceDashboard(missionData, state) : renderTowerObservation(missionData, state)}
+            ${char.team === 'Modstand' ? renderAmbulanceView(missionData, state) : renderSchoolUnloadView(missionData, state)}
         </div>
     `;
 
-    if (char.team === 'Modstand') {
-        setupAmbulanceInteractions(container, missionData, state, onComplete);
-    } else {
-        setupTowerInteractions(container, missionData, state, onComplete);
-    }
+    setupM4Interactions(container, char, missionData, state, onComplete);
 }
 
-// ==================== HOLD MODSTAND: AMBULANCENS INSTRUMENTBRÆT ====================
-function renderAmbulanceDashboard(mission, state) {
-    const isRouteOk = state.selectedRoutes[1] === 'A' && state.selectedRoutes[2] === 'C' && state.selectedRoutes[3] === 'B';
-    const activeFreq = mission.radioFrequencies.find(f => f.channel === state.activeRadioChannel);
-
+function renderRouteSection(mission, state, isModstand) {
+    const lang = getLang();
     return `
-        <div class="dossier-workstation">
-            <div class="workstation-header">
-                <h3>🚑 FORD V8 AMBULANCE // BAG RATTET</h3>
-                <p>Beskriv vejforholdene for Skolen. Hør hvor patruljerne er, og vælg de 3 sikre rute-etaper for at nå frem til Jomsborg.</p>
+        <div class="phase-card ${state.routeCleared ? 'phase-solved' : ''}">
+            <div class="phase-title-bar">
+                <strong>🚑 ${lang === 'da' ? 'TRIN 1: RUTEN GENNEM VEJLE & NØRRESKOVEN' : 'STEP 1: ROUTE THROUGH VEJLE & NØRRESKOVEN'}</strong>
+                ${state.routeCleared ? `<span class="badge-ok">✓ ${lang === 'da' ? 'ANKOMMET' : 'ARRIVED'}</span>` : ''}
             </div>
 
-            <!-- FASE 1: Rutevælger i ambulancen -->
-            <div class="route-navigator-box">
-                <span class="box-section-title">🗺️ RUTENAVIGATION GENNEM VEJLE:</span>
+            ${!state.routeCleared ? `
+                <p class="small-instrux">${isModstand
+                    ? (lang === 'da' ? 'Du sidder bag rattet og ser vejens tilstand. Kryds med Thormods patrulje-meldinger og vælg de 3 sikre etaper:' : 'You are behind the wheel seeing road conditions. Cross-check with Thormod\'s patrol intel and pick the 3 safe stages:')
+                    : (lang === 'da' ? 'Du holder udkig ved skolen og ser de tyske patruljer. Kryds med Eisfeldts vejforhold i ambulancen og vælg de 3 sikre etaper:' : 'You are on lookout spotting German patrols. Cross-check with Eisfeldt\'s road conditions and pick the 3 safe stages:')}</p>
+
                 <div class="stages-grid">
-                    ${mission.routes.map(r => `
-                        <div class="stage-card">
-                            <span class="stage-tag">${r.title}</span>
-                            <div class="stage-options">
-                                ${r.resistanceChoices.map(c => `
-                                    <button class="route-btn ${state.selectedRoutes[r.stage] === c.id ? 'active' : ''}" 
-                                            data-stage="${r.stage}" data-choice="${c.id}" ${state.routeCleared ? 'disabled' : ''}>
-                                        <strong>${c.name}</strong>
-                                        <small>${c.note}</small>
-                                    </button>
-                                `).join('')}
+                    ${mission.routes.map(r => {
+                        const list = isModstand ? r.resistanceChoices : r.schoolIntel;
+                        return `
+                            <div class="stage-card">
+                                <span class="stage-tag">${pick(r.title)}</span>
+                                <div class="stage-options">
+                                    ${list.map(c => `
+                                        <button type="button" class="route-btn ${state.selectedRoutes[r.stage] === c.id ? 'active' : ''}"
+                                            data-stage="${r.stage}" data-choice="${c.id}">
+                                            <strong>${pick(c.name)}</strong>
+                                            <small class="route-neutral-note">
+                                                ${pick(isModstand ? c.note : c.status)}
+                                            </small>
+                                        </button>
+                                    `).join('')}
+                                </div>
                             </div>
-                        </div>
-                    `).join('')}
+                        `;
+                    }).join('')}
                 </div>
 
-                <div class="stage-action-bar">
-                    <button id="btn-confirm-route" class="btn btn-primary" ${state.routeCleared ? 'disabled' : ''}>
-                        ${state.routeCleared ? '✓ ANKOMMET TIL JOMSBORG' : 'KØR DEN VALGTE RUTE'}
+                <div style="margin-top: 12px; text-align: right;">
+                    <button type="button" id="btn-confirm-route" class="btn btn-primary">
+                        ${lang === 'da' ? 'KØR DEN VALGTE RUTE ➔' : 'DRIVE SELECTED ROUTE ➔'}
                     </button>
                 </div>
-            </div>
+            ` : `
+                <p class="solved-note">✓ ${lang === 'da'
+                    ? 'Ambulancen svinger ind bag det lave murstenshus Jomsborg – kun 5 minutter før Gestapo når det gamle depot i Vejle!'
+                    : 'The ambulance pulls up behind single-story Jomsborg — just 5 minutes before the Gestapo hits the town cache!'}</p>
+            `}
+        </div>
+    `;
+}
 
-            <!-- FASE 2: Nødradioen i ambulancen -->
-            <div class="radio-receiver-console ${state.routeCleared ? 'active-phase' : 'locked-phase'}">
-                <div class="console-header">
-                    <h4>📻 DEN ENGELSKE NØDRADIO I AMBULANCEN</h4>
-                    <p>Skolen melder hvilken frekvens (i kHz) nødkanalen sender på. Indstil kanalen for at opsnappe de første 2 cifre af portkoden.</p>
+function renderAmbulanceView(mission, state) {
+    const lang = getLang();
+    return `
+        <div class="dossier-workstation">
+            ${renderRouteSection(mission, state, true)}
+
+            <div class="phase-card ${state.routeCleared ? '' : 'locked-phase'}" style="margin-top: 16px;">
+                <div class="phase-title-bar">
+                    <strong>📦 ${lang === 'da' ? 'TRIN 2: LYNSORTERING AF DE 3 KASSER (5 MIN!)' : 'STEP 2: RAPID UNLOAD OF THE 3 CRATES (5 MINS!)'}</strong>
                 </div>
 
                 ${state.routeCleared ? `
-                    <div class="radio-tuning-panel">
-                        <div class="channel-buttons">
-                            ${mission.radioFrequencies.map(f => `
-                                <button class="btn btn-channel ${state.activeRadioChannel === f.channel ? 'active' : ''}" data-channel="${f.channel}">
-                                    ${f.channel} (${f.freq})
-                                </button>
-                            `).join('')}
-                        </div>
+                    <p class="small-instrux">${lang === 'da'
+                        ? 'Læs kravene til Kasse 1, 2 og 3 op for Thormod. Han finder det rigtige depot-ciffer til hver kasse hos Svend Aage Thomsen. Indtast den 3-cifrede depotkode i rækkefølgen Kasse 1–2–3:'
+                        : 'Read the storage needs for Crates 1, 2, and 3 to Thormod. Enter the 3-digit depot code matching Crate 1–2–3:'}</p>
 
-                        <div class="radio-screen">
-                            <span class="screen-label">OPSNAPPET SIGNAL:</span>
-                            <div class="screen-digits">${activeFreq ? activeFreq.digits : '--'}</div>
-                            <small class="screen-hint">${activeFreq ? '✓ Første halvdel af portkoden' : 'Vælg kanal ud fra Skolens pejling'}</small>
-                        </div>
+                    <div class="dossiers-list">
+                        ${mission.ambulanceCrates.map(cr => `
+                            <div class="officer-dossier-card">
+                                <strong>${pick(cr.title)}</strong>
+                                <p class="officer-intel" style="margin: 4px 0 0;">${pick(cr.detail)}</p>
+                            </div>
+                        `).join('')}
                     </div>
-                    
-                    <p class="room-shout">📢 Fortæl Skolen cifrene <strong>${activeFreq ? activeFreq.digits : '??'}</strong>. Få deres 2 cifre for at samle den fulde 4-cifrede portkode!</p>
 
-                    <!-- Portlås felt -->
-                    <div class="gate-lock-input-group">
-                        <input type="text" id="final-gate-input" maxlength="4" placeholder="4 cifre" class="safe-input" style="width: 160px;">
-                        <button id="btn-unlock-gate" class="btn btn-primary">LÅS PORTEN OP</button>
-                    </div>
+                    ${!state.manifestVerified ? `
+                        <div class="safe-keypad" style="margin-top: 14px;">
+                            <input type="text" inputmode="numeric" pattern="[0-9]*" id="m4-code-input" maxlength="3" placeholder="000" class="safe-input">
+                            <button type="button" id="btn-verify-m4" class="btn btn-primary">${lang === 'da' ? 'GEM LASTEN VÆK' : 'STOW CARGO'}</button>
+                        </div>
+                    ` : `
+                        <div class="approved-banner fade-in" style="margin-top: 14px;">
+                            ✓ ${lang === 'da'
+                                ? 'VÅBEN & RADIOSENDER SIKRET! Radiosenderen gemmes tørt væk, indtil kapitulationen kommer.'
+                                : 'WEAPONS & TRANSMITTER SECURED! The radio transmitter is locked safely away until capitulation.'}
+                        </div>
+                    `}
                 ` : `
-                    <div class="locked-phase-msg">🔒 Vælg den sikre rute først for at nå frem til Jomsborg.</div>
+                    <div class="locked-phase-msg">🔒 ${lang === 'da' ? 'Navigér først ambulancen sikkert frem til Jomsborg.' : 'Navigate the ambulance safely to Jomsborg first.'}</div>
                 `}
             </div>
-
-            ${state.gateUnlocked ? `
-                <div class="approved-banner fade-in">
-                    ✓ BOMMEN FLYVER OP! AMBULANCEN ER INDE I SIKKERHED 5 MINUTTER FØR GESTAPO.
-                </div>
-            ` : ''}
         </div>
     `;
 }
 
-// ==================== HOLD SKOLE: TÅRNET PÅ JOMSBORG ====================
-function renderTowerObservation(mission, state) {
-    const isRouteOk = state.selectedRoutes[1] === 'A' && state.selectedRoutes[2] === 'C' && state.selectedRoutes[3] === 'B';
-    const totalVolts = state.activeFuses.reduce((sum, id) => {
-        const f = mission.fuses.find(x => x.id === id);
-        return sum + (f ? f.volts : 0);
-    }, 0);
-    const isRelayCorrect = totalVolts === 45;
-
+function renderSchoolUnloadView(mission, state) {
+    const lang = getLang();
     return `
         <div class="dossier-workstation">
-            <div class="workstation-header">
-                <h3>🔭 TÅRNET PÅ JOMSBORG // KIKKERT-UDKIGSPOST</h3>
-                <p>Hør hvilke veje ambulancen kan vælge. Kig i kikkerten efter Gestapo-patruljer, og vælg de 3 sikre etaper sammen med ambulancen.</p>
-            </div>
+            ${renderRouteSection(mission, state, false)}
 
-            <!-- FASE 1: Observation af Gestapo -->
-            <div class="route-navigator-box">
-                <span class="box-section-title">👁️ KIKKERT-OBSERVATION AF TYSKE PATRULJER:</span>
-                <div class="stages-grid">
-                    ${mission.routes.map(r => `
-                        <div class="stage-card">
-                            <span class="stage-tag">${r.title}</span>
-                            <div class="stage-options">
-                                ${r.schoolIntel.map(c => `
-                                    <button class="route-btn ${state.selectedRoutes[r.stage] === c.id ? 'active' : ''}" 
-                                            data-stage="${r.stage}" data-choice="${c.id}" ${state.routeCleared ? 'disabled' : ''}>
-                                        <strong>${c.name}</strong>
-                                        <small class="${c.status.includes('FRI') ? 'status-free' : 'status-danger'}">${c.status}</small>
-                                    </button>
-                                `).join('')}
-                            </div>
-                        </div>
-                    `).join('')}
-                </div>
-
-                <div class="stage-action-bar">
-                    <button id="btn-confirm-route" class="btn btn-primary" ${state.routeCleared ? 'disabled' : ''}>
-                        ${state.routeCleared ? '✓ AMBULANCEN SES VED LÅGEN' : 'BEKRÆFT SIKKER KØRERUTE'}
-                    </button>
-                </div>
-            </div>
-
-            <!-- FASE 2: Portens Relæ-tavle i tårnet -->
-            <div class="radio-receiver-console ${state.routeCleared ? 'active-phase' : 'locked-phase'}">
-                <div class="console-header">
-                    <h4>⚡ PORT-RELÆETS KONTROLTAVLE</h4>
-                    <p>1. Fortæl Modstand at nødradioens pejlefrekvens er <strong>120 kHz</strong>.<br>
-                       2. Kobl relæ-sikringerne så voltmeteret rammer præcis <strong>45 Volt</strong> for at få dine 2 cifre.</p>
+            <div class="phase-card ${state.routeCleared ? '' : 'locked-phase'}" style="margin-top: 16px;">
+                <div class="phase-title-bar">
+                    <strong>🏠 ${lang === 'da' ? 'TRIN 2: SKOLENS 4 MULIGE GEMMESTEDER' : 'STEP 2: THE SCHOOL\'S 4 HIDING SPOTS'}</strong>
                 </div>
 
                 ${state.routeCleared ? `
-                    <div class="relay-panel">
-                        <div class="fuses-selector">
-                            ${mission.fuses.map(fuse => {
-                                const isActive = state.activeFuses.includes(fuse.id);
-                                return `
-                                    <button class="fuse-toggle-btn ${isActive ? 'active' : ''}" data-fuse-id="${fuse.id}">
-                                        <span class="fuse-icon">🔌</span>
-                                        <span class="fuse-label">${fuse.label}</span>
-                                    </button>
-                                `;
-                            }).join('')}
-                        </div>
+                    <p class="small-instrux">${lang === 'da'
+                        ? 'Hør Eisfeldts beskrivelse af Kasse 1, Kasse 2 og Kasse 3 fra ambulancen. Match hver kasse med det rigtige gemmested herunder, og tast de 3 depot-cifre i rækkefølge:'
+                        : 'Listen to Eisfeldt\'s description of Crates 1, 2, and 3. Match each crate to the proper hiding spot below and enter the 3 depot digits in order:'}</p>
 
-                        <div class="voltmeter-display">
-                            <span class="meter-label">AKTUEL SPÆNDING:</span>
-                            <div class="meter-number ${isRelayCorrect ? 'correct' : ''}">${totalVolts} V</div>
-                            <small class="meter-hint">${isRelayCorrect ? '✓ MÅL RAMT (45V)!' : 'Kobl sikringer til 45V'}</small>
-                        </div>
+                    <div class="dossiers-list">
+                        ${mission.hidingSpots.map(sp => `
+                            <div class="officer-dossier-card">
+                                <strong>${pick(sp.name)}</strong>
+                                <p class="officer-intel" style="margin: 4px 0 0;">${pick(sp.spec)}</p>
+                            </div>
+                        `).join('')}
                     </div>
 
-                    ${isRelayCorrect ? `
-                        <div class="relay-unlocked-reveal fade-in">
-                            <span>RELÆET SLÅR TIL! DINE TO CIFRE ER:</span>
-                            <strong class="relay-digits">45</strong>
+                    ${!state.manifestVerified ? `
+                        <div class="safe-keypad" style="margin-top: 14px;">
+                            <input type="text" inputmode="numeric" pattern="[0-9]*" id="m4-code-input" maxlength="3" placeholder="000" class="safe-input">
+                            <button type="button" id="btn-verify-m4" class="btn btn-primary">${lang === 'da' ? ' KVITTÉR MODTAGELSE' : 'CONFIRM RECEIPT'}</button>
                         </div>
-                    ` : ''}
-
-                    <p class="room-shout">📢 Fortæl Modstand dine cifre <strong>${isRelayCorrect ? '45' : '??'}</strong>. Få deres 2 cifre og åbn porten!</p>
-
-                    <!-- Portlås felt -->
-                    <div class="gate-lock-input-group">
-                        <input type="text" id="final-gate-input" maxlength="4" placeholder="4 cifre" class="safe-input" style="width: 160px;">
-                        <button id="btn-unlock-gate" class="btn btn-primary">LÅS PORTEN OP</button>
-                    </div>
+                    ` : `
+                        <div class="approved-banner fade-in" style="margin-top: 14px;">
+                            ✓ ${lang === 'da'
+                                ? '5 MINUTTER FØR GESTAPO! Alle våben og radiosenderen er skjult på skolen og Nørremarksgården.'
+                                : '5 MINUTES AHEAD OF THE GESTAPO! All weapons and the radio are safely hidden.'}
+                        </div>
+                    `}
                 ` : `
-                    <div class="locked-phase-msg">🔒 Led ambulancen sikkert frem til skolen først.</div>
+                    <div class="locked-phase-msg">🔒 ${lang === 'da' ? 'Hjælp først ambulancen gennem Vejle og Nørreskoven.' : 'Guide the ambulance safely to Jomsborg first.'}</div>
                 `}
             </div>
-
-            ${state.gateUnlocked ? `
-                <div class="approved-banner fade-in">
-                    ✓ BOMMEN FLYVER OP! AMBULANCEN ER INDE I SIKKERHED 5 MINUTTER FØR GESTAPO.
-                </div>
-            ` : ''}
         </div>
     `;
 }
 
-// ==================== INTERAKTIONS-LOGIK ====================
-function setupAmbulanceInteractions(container, mission, state, onComplete) {
+function setupM4Interactions(container, char, mission, state, onComplete) {
+    const lang = getLang();
     const saveAndRefresh = () => {
-        localStorage.setItem('vih_m4_state', JSON.stringify(state));
-        initMission4(container, { team: 'Modstand' }, mission, onComplete);
+        localStorage.setItem('vih_m4_v4_state', JSON.stringify(state));
+        initMission4(container, char, mission, onComplete);
     };
 
-    // Vælg rute-knapper
     container.querySelectorAll('.route-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            const stage = btn.getAttribute('data-stage');
-            const choice = btn.getAttribute('data-choice');
-            state.selectedRoutes[stage] = choice;
+            const stg = btn.getAttribute('data-stage');
+            const ch = btn.getAttribute('data-choice');
+            state.selectedRoutes[stg] = ch;
             saveAndRefresh();
         });
     });
 
-    // Bekræft rute
-    const confirmRouteBtn = container.querySelector('#btn-confirm-route');
-    if (confirmRouteBtn) {
-        confirmRouteBtn.addEventListener('click', () => {
-            if (state.selectedRoutes[1] === 'A' && state.selectedRoutes[2] === 'C' && state.selectedRoutes[3] === 'B') {
+    const routeBtn = container.querySelector('#btn-confirm-route');
+    if (routeBtn) {
+        routeBtn.addEventListener('click', () => {
+            const ok = mission.routes.every(r => state.selectedRoutes[r.stage] === r.safeChoice);
+            if (ok) {
                 state.routeCleared = true;
                 saveAndRefresh();
             } else {
-                showNotice("BLOKADE! Tyske patruljer spærrer vejen. Sammenhold observationerne fra tårnet med vejvalgene.");
+                showNotice(lang === 'da'
+                    ? "SPÆRRET ELLER PATRULJERET VEJ! Sammenlign både vejens farbarhed hos Eisfeldt og tyskernes placering hos Thormod."
+                    : "ROAD BLOCKED OR PATROLLED! Cross-check road drivability on Eisfeldt's screen with German patrols on Thormod's screen.");
             }
         });
     }
 
-    // Radio-frekvens knapper
-    container.querySelectorAll('.btn-channel').forEach(btn => {
-        btn.addEventListener('click', () => {
-            state.activeRadioChannel = btn.getAttribute('data-channel');
-            saveAndRefresh();
-        });
-    });
-
-    // Port-oplåsning
-    const unlockBtn = container.querySelector('#btn-unlock-gate');
-    if (unlockBtn) {
-        unlockBtn.addEventListener('click', () => {
-            const val = container.querySelector('#final-gate-input').value.trim();
-            if (val === mission.finalGateCode) {
-                state.gateUnlocked = true;
-                saveAndRefresh();
-                onComplete();
-            } else {
-                showNotice("Forkert portkode! Kombinér ambulancens radiocifre (19) og tårnets relæcifre (45).");
-            }
-        });
-    }
-
-    if (state.gateUnlocked) {
-        onComplete();
-    }
-}
-
-function setupTowerInteractions(container, mission, state, onComplete) {
-    const saveAndRefresh = () => {
-        localStorage.setItem('vih_m4_state', JSON.stringify(state));
-        initMission4(container, { team: 'Skole' }, mission, onComplete);
-    };
-
-    // Vælg rute-knapper
-    container.querySelectorAll('.route-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const stage = btn.getAttribute('data-stage');
-            const choice = btn.getAttribute('data-choice');
-            state.selectedRoutes[stage] = choice;
-            saveAndRefresh();
-        });
-    });
-
-    // Bekræft rute
-    const confirmRouteBtn = container.querySelector('#btn-confirm-route');
-    if (confirmRouteBtn) {
-        confirmRouteBtn.addEventListener('click', () => {
-            if (state.selectedRoutes[1] === 'A' && state.selectedRoutes[2] === 'C' && state.selectedRoutes[3] === 'B') {
-                state.routeCleared = true;
+    const verifyBtn = container.querySelector('#btn-verify-m4');
+    if (verifyBtn) {
+        verifyBtn.addEventListener('click', () => {
+            const val = container.querySelector('#m4-code-input').value.trim();
+            if (val === mission.finalManifestCode) {
+                state.manifestVerified = true;
                 saveAndRefresh();
             } else {
-                showNotice("BLOKADE! Tyske patruljer spærrer vejen. Undgå Gestapos projektører og pejlevogne.");
+                showNotice(lang === 'da'
+                    ? "Forkert depot-fordeling! Tjek hvilken kasse der hører til Nørremarksgårdens halm, Ross' seng og forstanderens skab."
+                    : "Wrong depot code! Match Crate 1, Crate 2, and Crate 3 to the right storage spots (avoid the humid sauna!).");
             }
         });
     }
 
-    // Sikrings-knapper
-    container.querySelectorAll('.fuse-toggle-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const fuseId = btn.getAttribute('data-fuse-id');
-            if (state.activeFuses.includes(fuseId)) {
-                state.activeFuses = state.activeFuses.filter(id => id !== fuseId);
-            } else {
-                state.activeFuses.push(fuseId);
-            }
-            saveAndRefresh();
-        });
-    });
-
-    // Port-oplåsning
-    const unlockBtn = container.querySelector('#btn-unlock-gate');
-    if (unlockBtn) {
-        unlockBtn.addEventListener('click', () => {
-            const val = container.querySelector('#final-gate-input').value.trim();
-            if (val === mission.finalGateCode) {
-                state.gateUnlocked = true;
-                saveAndRefresh();
-                onComplete();
-            } else {
-                showNotice("Forkert portkode! Kombinér ambulancens radiocifre (19) og tårnets relæcifre (45).");
-            }
-        });
-    }
-
-    if (state.gateUnlocked) {
+    if (state.manifestVerified) {
         onComplete();
     }
 }

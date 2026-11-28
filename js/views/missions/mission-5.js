@@ -1,325 +1,282 @@
 // js/views/missions/mission-5.js
 import { showNotice } from '../../app.js';
+import { getLang, pick, matchesCode } from '../../i18n.js';
 
 export function initMission5(container, char, missionData, onComplete) {
-    let state = JSON.parse(localStorage.getItem('vih_m5_state') || JSON.stringify({
-        freq: 300,
-        gain: 30,
+    let state = JSON.parse(localStorage.getItem('vih_m5_v4_state') || JSON.stringify({
+        raidChoices: { 1: null, 2: null, 3: null },
+        raidSurvived: false,
+        freq: 360,
+        gain: 50,
         signalSynced: false,
-        rotorValue: 0,
-        selectedPostsOrder: [],
         liberationComplete: false
     }));
 
     container.innerHTML = `
-        <div class="briefing-box">
-            <h2>${missionData.title}</h2>
-            <p class="mission-period">${missionData.period}</p>
-            <p>${missionData.desc}</p>
-        </div>
         <div class="asymmetric-playfield">
-            ${char.team === 'Skole' ? renderSchoolOscilloscope(missionData, state) : renderResistanceJammer(missionData, state)}
+            ${char.team === 'Skole' ? renderSchoolRaidAndScope(missionData, state) : renderResistanceBluffAndMorse(missionData, state)}
         </div>
     `;
 
     if (char.team === 'Skole') {
-        setupSchoolOscilloscopeInteractions(container, char, missionData, state, onComplete);
+        setupSchoolM5(container, char, missionData, state, onComplete);
     } else {
-        setupResistanceJammerInteractions(container, char, missionData, state, onComplete);
+        setupResistanceM5(container, char, missionData, state, onComplete);
     }
 }
 
-// ==================== HOLD SKOLE: OSCILLOSKOP & BYKORT ====================
-function renderSchoolOscilloscope(mission, state) {
+function renderSchoolRaidAndScope(mission, state) {
+    const lang = getLang();
     return `
         <div class="dossier-workstation">
-            <div class="workstation-header">
-                <h3>📻 JOMSBORG: OSCILLOSKOP & 16MM-ARKIVET</h3>
-                <p>1. Lyt til Modstandsholdets pejlerdata og justér frekvens og styrke med skyderne.<br>
-                   2. Når budskabet toner igennem, skal du vælge afvæbningsposterne i den rækkefølge, Modstand afkoder.</p>
-            </div>
-
-            <!-- FASE 1: LIVE OSCILLOSKOP -->
-            <div class="oscilloscope-wrapper">
-                <div class="oscilloscope-header">
-                    <span>KATODERØRS-INDIKATOR // MODTAGER BØLGEFORM</span>
-                    <span class="sync-status-badge ${state.signalSynced ? 'synced' : 'noise'}">
-                        ${state.signalSynced ? '● SIGNAL LÅST (LONDON)' : '▲ STØJ & FORVRÆNGNING'}
-                    </span>
+            <div class="phase-card ${state.raidSurvived ? 'phase-solved' : ''}">
+                <div class="phase-title-bar">
+                    <strong>🚨 ${lang === 'da' ? 'TRIN 1: RAZZIAEN PÅ JOMSBORG (3. MAJ KL. 21:40)' : 'STEP 1: THE RAID ON JOMSBORG (MAY 3, 21:40)'}</strong>
+                    ${state.raidSurvived ? `<span class="badge-ok">✓ ${lang === 'da' ? 'AFVÆRGET' : 'CLEARED'}</span>` : ''}
                 </div>
 
-                <div class="oscilloscope-screen" id="scope-screen">
-                    <svg class="wave-svg" viewBox="0 0 500 120" preserveAspectRatio="none">
-                        <path id="scope-wave-path" d="" fill="none" stroke="#4ade80" stroke-width="3" />
-                    </svg>
-                    <div class="scope-grid-overlay"></div>
-                </div>
-
-                <div class="sliders-controls">
-                    <div class="slider-group">
-                        <label>Bærefrekvens: <strong id="freq-val">${state.freq}</strong> kHz</label>
-                        <input type="range" id="freq-slider" min="200" max="600" step="10" value="${state.freq}" ${state.signalSynced ? 'disabled' : ''}>
-                        <small>Mål: Modstand kender frekvensen</small>
+                ${!state.raidSurvived ? `
+                    <div class="dossiers-list">
+                        ${mission.raidMoments.map(m => `
+                            <div class="officer-dossier-card">
+                                <strong>${pick(m.title)}</strong>
+                                <p class="officer-intel" style="margin: 6px 0 10px;">${pick(m.thormodSees)}</p>
+                                <div class="abc-pill-row">
+                                    <span>${lang === 'da' ? 'Valgt manøvre:' : 'Chosen tactic:'}</span>
+                                    ${['A', 'B', 'C'].map(letter => `
+                                        <button type="button" class="btn btn-sm abc-choice-btn ${state.raidChoices[m.step] === letter ? 'active' : ''}"
+                                            data-raid-step="${m.step}" data-letter="${letter}">${letter}</button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
                     </div>
-
-                    <div class="slider-group">
-                        <label>Forstærkning: <strong id="gain-val">${state.gain}</strong> dB</label>
-                        <input type="range" id="gain-slider" min="10" max="100" step="5" value="${state.gain}" ${state.signalSynced ? 'disabled' : ''}>
-                        <small>Mål: Gennembryd støjen</small>
-                    </div>
-                </div>
-
-                <div class="scope-action-bar">
-                    <button id="btn-lock-signal" class="btn btn-primary" ${state.signalSynced ? 'disabled' : ''}>
-                        ${state.signalSynced ? '✓ FREKVENS LÅST' : 'LÅS FREKVENS PÅ LONDON'}
-                    </button>
-                </div>
-            </div>
-
-            <!-- FASE 2: AFVÆBNINGSPOSTERNE I VEJLE -->
-            <div class="city-operations-box ${state.signalSynced ? 'active-phase' : 'locked-phase'}">
-                <div class="box-header">
-                    <h4>🗺️ AFVÆBNINGSPOSTER I VEJLE (5. MAJ 1945)</h4>
-                    <p>Hør Modstandsholdets koderotations-rækkefølge. Klik på de 4 poster i den præcise rækkefølge for at udsende afvæbningsordren.</p>
-                </div>
-
-                ${state.signalSynced ? `
-                    <div class="posts-selection-grid">
-                        ${mission.posts.map(post => {
-                            const selectedIndex = state.selectedPostsOrder.indexOf(post.id);
-                            const isChosen = selectedIndex !== -1;
-                            return `
-                                <button class="post-target-card ${isChosen ? 'selected' : ''}" data-post-id="${post.id}">
-                                    <div class="post-badge">${post.name}</div>
-                                    <p class="post-task">${post.task}</p>
-                                    ${isChosen ? `<span class="post-order-tag">Trin ${selectedIndex + 1}</span>` : '<span class="post-prompt">+ Vælg post</span>'}
-                                </button>
-                            `;
-                        }).join('')}
-                    </div>
-
-                    <div class="posts-action-bar">
-                        <button id="btn-reset-posts" class="btn btn-sm btn-muted" ${state.selectedPostsOrder.length === 0 ? 'disabled' : ''}>Nulstil valg</button>
-                        <button id="btn-broadcast-order" class="btn btn-primary" ${state.selectedPostsOrder.length === 4 ? '' : 'disabled'}>
-                            UDSEND AFVÆBNINGSORDRE
+                    <div style="margin-top: 12px; text-align: right;">
+                        <button type="button" id="btn-execute-bluff" class="btn btn-primary">
+                            ${lang === 'da' ? 'UDFØR DENCKERS AFLEDNING ➔' : 'EXECUTE DENCKER\'S BLUFF ➔'}
                         </button>
                     </div>
                 ` : `
-                    <div class="locked-phase-msg">🔒 Synkronisér radiobølgen ovenfor for at modtage ordren fra London.</div>
+                    <p class="solved-note">✓ ${lang === 'da'
+                        ? 'Tyskerne fatter ingen mistanke til Aasbergs danske dagbog og glemmer alt om Denckers lommer! Han går roligt forbi de 3 vagtposter og advarer kammeraterne på Horsensvej!'
+                        : 'The Germans suspect nothing of Aasberg\'s Danish diary and never search Dencker! He walks calmly past all 3 sentries to warn Horsensvej!'}</p>
                 `}
             </div>
 
-            ${state.liberationComplete ? `
-                <div class="approved-banner victory fade-in">
-                    🎉 DANMARK ER FRIT! DE TYSKE VAGTER NEDLÆGGER VÅBNENE PÅ JOMSBORG OG I VEJLE.
+            <div class="phase-card ${state.raidSurvived ? '' : 'locked-phase'}" style="margin-top: 16px;">
+                <div class="phase-title-bar">
+                    <strong>📻 ${lang === 'da' ? 'TRIN 2: 4. MAJ AFTEN – RADIOSENDEREN FRA AMBULANCEN' : 'STEP 2: MAY 4 EVENING – THE AMBULANCE RADIO'}</strong>
                 </div>
-            ` : ''}
+
+                ${state.raidSurvived ? `
+                    <div class="morse-banner-box">
+                        <span>${lang === 'da' ? '3-BOGSTAVS KALDESIGNAL FRA LONDON:' : '3-LETTER LONDON MORSE CALLSIGN:'}</span>
+                        <strong class="morse-code-big">${mission.morseSignalShownOnSchool}</strong>
+                        <small>${lang === 'da' ? 'Afkod alle 3 morsebogsstaver med Eisfeldt (Grundfrekvens + Tillæg + Forstærkning)!' : 'Decode all 3 Morse letters with Eisfeldt (Base + Offset + Gain)!'}</small>
+                    </div>
+
+                    <div class="oscilloscope-screen" id="scope-screen">
+                        <svg class="wave-svg" viewBox="0 0 500 110" preserveAspectRatio="none">
+                            <path id="scope-wave-path" d="" fill="none" stroke="#4ade80" stroke-width="3" />
+                        </svg>
+                    </div>
+
+                    <div class="sliders-controls">
+                        <div class="slider-group">
+                            <label>${lang === 'da' ? 'Samlet Frekvens:' : 'Total Frequency:'} <strong id="freq-val">${state.freq}</strong> kHz</label>
+                            <input type="range" id="freq-slider" min="340" max="540" step="10" value="${state.freq}" ${state.signalSynced ? 'disabled' : ''}>
+                        </div>
+                        <div class="slider-group">
+                            <label>${lang === 'da' ? 'Forstærkning:' : 'Gain:'} <strong id="gain-val">${state.gain}</strong> dB</label>
+                            <input type="range" id="gain-slider" min="40" max="90" step="5" value="${state.gain}" ${state.signalSynced ? 'disabled' : ''}>
+                        </div>
+                    </div>
+
+                    ${!state.signalSynced ? `
+                        <div style="text-align: right; margin-top: 10px;">
+                            <button type="button" id="btn-lock-m5-radio" class="btn btn-primary">${lang === 'da' ? 'LÅS SIGNAL PÅ LONDON' : 'LOCK SIGNAL ON LONDON'}</button>
+                        </div>
+                    ` : `
+                        <div class="approved-banner victory fade-in" style="margin-top: 12px;">
+                            🎉 ${lang === 'da'
+                                ? '»I DETTE ØJEBLIK MEDDELES DET, AT MONTGOMERY...« – DANMARK ER FRIT! Meld det til Eisfeldt!'
+                                : '\'AT THIS MOMENT IT IS ANNOUNCED THAT MONTGOMERY...\' — DENMARK IS FREE!'}
+                        </div>
+                    `}
+                ` : `
+                    <div class="locked-phase-msg">🔒 ${lang === 'da' ? 'Overlev først razziaen på Jomsborg i Trin 1.' : 'Survive the May 3rd raid at Jomsborg in Step 1 first.'}</div>
+                `}
+            </div>
         </div>
     `;
 }
 
-// ==================== HOLD MODSTAND: PEJLER & KODEDREJEBÆNK ====================
-function renderResistanceJammer(mission, state) {
+function renderResistanceBluffAndMorse(mission, state) {
+    const lang = getLang();
     return `
         <div class="dossier-workstation">
-            <div class="workstation-header">
-                <h3>🧭 RADIOPEJLEREN & KODEDREJEBÆNKEN</h3>
-                <p>1. Læs de hemmelige pejledata højt for Skolen, så de kan indstille oscilloskopet.<br>
-                   2. Brug kodedrejebænken nedenfor til at beregne og oplæse den rette rækkefølge for afvæbningen i Vejle.</p>
+            <div class="dossiers-list">
+                <span class="calc-box-title">🗣️ ${lang === 'da' ? 'MULIGE HANDLINGER FOR HOLGER DENCKER (3. MAJ):' : 'POSSIBLE MANEUVERS FOR HOLGER DENCKER (MAY 3):'}</span>
+                ${mission.raidMoments.map(m => `
+                    <div class="officer-dossier-card">
+                        <strong>${pick(m.title)}</strong>
+                        <div class="bluff-options-list">
+                            ${m.eisfeldtOptions.map(opt => `
+                                <div class="bluff-option-item">${pick(opt.text)}</div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('')}
             </div>
 
-            <!-- FASE 1: PEJLEINFORMATION -->
-            <div class="hydraulics-calc-box">
-                <span class="calc-box-title">📡 PEJLEDATA FOR LONDON-FREKVENSEN:</span>
-                <div class="rules-list-compact">
-                    <div class="calc-row">
-                        <strong>Kanal-frekvens:</strong> <span>${mission.jammerIntel.targetFreqHint}</span>
-                    </div>
-                    <div class="calc-row">
-                        <strong>Tærskel-signal:</strong> <span>${mission.jammerIntel.targetGainHint}</span>
-                    </div>
-                </div>
+            <div class="hydraulics-calc-box" style="margin-top: 16px;">
+                <span class="calc-box-title">📡 ${lang === 'da' ? 'KODENØGLE TIL RADIOSENDEREN (4. MAJ):' : 'CIPHER KEY FOR RADIO TRANSMITTER (MAY 4):'}</span>
+                <p class="small-instrux" style="margin-bottom: 8px;">${pick(mission.cipherRule)}</p>
+                <table class="vintage-mini-table">
+                    <thead>
+                        <tr>
+                            <th>${lang === 'da' ? 'Tegn' : 'Char'}</th>
+                            <th>Morse</th>
+                            <th>1. Grund</th>
+                            <th>2. Tillæg</th>
+                            <th>3. dB</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${mission.cipherTable.map(row => `
+                            <tr>
+                                <td><strong>${row.letter}</strong></td>
+                                <td class="mono-cell">${row.morse}</td>
+                                <td>${row.baseFreq}</td>
+                                <td>${row.offset}</td>
+                                <td>${row.gain}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
             </div>
 
-            <!-- FASE 2: KODEDREJEBÆNK TIL DE 4 POSTER (Altid tilgængelig for Modstand på egen skærm) -->
-            <div class="city-operations-box active-phase">
-                <div class="box-header">
-                    <h4>⚙️ DECHIFRERING AF AFVÆBNINGS-RÆKKEFØLGEN</h4>
-                    <p>Drejeskiven afkoder de allieredes prioritering. Læs den hemmelige rækkefølge op for Skolen:</p>
+            <div class="safe-container" style="margin-top: 16px;">
+                <div class="safe-header">
+                    <h4>🇩🇰 ${lang === 'da' ? 'BEKRÆFT FRIHEDSBUDSKABET (4. MAJ KL. 20:36)' : 'CONFIRM LIBERATION MESSAGE (MAY 4, 20:36)'}</h4>
+                    <p>${lang === 'da'
+                        ? 'Når Thormod har låst BBC-signalet fast, indtaster du frihedsbudskabet:'
+                        : 'Once Thormod locks onto the BBC broadcast, enter the liberation phrase:'}</p>
                 </div>
 
-                <div class="cipher-disc-console">
-                    <div class="cipher-steps-display">
-                        <div class="cipher-step-card">
-                            <span class="step-num">1. PRIORITET</span>
-                            <strong>Vejle Rådhus</strong>
-                            <small>Kommandoens centrum</small>
-                        </div>
-                        <div class="cipher-step-arrow">➔</div>
-                        <div class="cipher-step-card">
-                            <span class="step-num">2. PRIORITET</span>
-                            <strong>Banegården</strong>
-                            <small>Skæring af troppetog</small>
-                        </div>
-                        <div class="cipher-step-arrow">➔</div>
-                        <div class="cipher-step-card">
-                            <span class="step-num">3. PRIORITET</span>
-                            <strong>Vejle Havn</strong>
-                            <small>Sikring af depoter</small>
-                        </div>
-                        <div class="cipher-step-arrow">➔</div>
-                        <div class="cipher-step-card">
-                            <span class="step-num">4. PRIORITET</span>
-                            <strong>Gestapos Skjulested</strong>
-                            <small>Redning af arkiverne</small>
-                        </div>
-                    </div>
-
-                    <p class="room-shout">📢 Fortæl Skolen denne rækkefølge! Når de har sendt ordren, taster du befrielsesbudskabet herunder.</p>
-                </div>
-
-                <!-- Endelig bekræftelse -->
-                <div class="safe-container">
-                    <div class="safe-header">
-                        <h4>🇩🇰 BEFRIELSESERKENDELSEN</h4>
-                        <p>Tast det historiske råb for at afslutte modstandskampen:</p>
-                    </div>
+                ${!state.liberationComplete ? `
                     <div class="safe-keypad">
-                        <input type="text" id="final-liberation-input" placeholder="KODEORD..." class="safe-input" style="width: 250px; text-transform: uppercase;">
-                        <button id="btn-confirm-liberation" class="btn btn-primary">UDRÅB FRIHEDEN</button>
+                        <input type="text" id="m5-lib-input" autocapitalize="characters" autocomplete="off" spellcheck="false"
+                            placeholder="${pick(mission.expectedPhrasePrompt)}" class="safe-input" style="width: 240px;">
+                        <button type="button" id="btn-confirm-m5" class="btn btn-primary">${lang === 'da' ? 'UDRÅB FRIHEDEN' : 'PROCLAIM FREEDOM'}</button>
                     </div>
-                </div>
+                ` : `
+                    <div class="approved-banner victory fade-in">
+                        🎉 ${lang === 'da'
+                            ? 'DANMARK ER FRIT! Undergrundsorganisationen på Den Jyske Idrætsskole træder frem i lyset!'
+                            : 'DENMARK IS FREE! The underground organization at Den Jyske Idrætsskole steps into the light!'}
+                    </div>
+                `}
             </div>
-
-            ${state.liberationComplete ? `
-                <div class="approved-banner victory fade-in">
-                    🎉 DANMARK ER FRIT! VEJLE HYLDER MODSTANDSFOLKENE FRA DEN JYSKE IDRÆTSSKOLE.
-                </div>
-            ` : ''}
         </div>
     `;
 }
 
-// ==================== INTERAKTIONS-LOGIK ====================
-function updateScopeWave(freq, gain, isSynced) {
+function drawWave(freq, gain, isSynced) {
     const path = document.getElementById('scope-wave-path');
     if (!path) return;
-
-    let points = [];
-    const width = 500;
-    const height = 120;
-    const midY = height / 2;
-
-    const fFactor = (freq / 80);
-    const amp = isSynced ? 40 : (gain / 100) * 45;
-
-    for (let x = 0; x <= width; x += 5) {
-        const noise = isSynced ? 0 : (Math.sin(x * 0.3) * 12 + Math.cos(x * 0.7) * 8);
+    const pts = [];
+    const midY = 55;
+    const fFactor = freq / 80;
+    const amp = isSynced ? 36 : (gain / 100) * 42;
+    for (let x = 0; x <= 500; x += 5) {
+        const noise = isSynced ? 0 : (Math.sin(x * 0.33) * 11 + Math.cos(x * 0.71) * 7);
         const y = midY + Math.sin(x * 0.05 * fFactor) * amp + noise;
-        points.push(`${x},${y.toFixed(1)}`);
+        pts.push(`${x},${y.toFixed(1)}`);
     }
-
-    path.setAttribute('d', `M ${points.join(' L ')}`);
+    path.setAttribute('d', `M ${pts.join(' L ')}`);
     path.setAttribute('stroke', isSynced ? '#4ade80' : '#fce18b');
 }
 
-function setupSchoolOscilloscopeInteractions(container, char, mission, state, onComplete) {
+function setupSchoolM5(container, char, mission, state, onComplete) {
+    const lang = getLang();
     const saveAndRefresh = () => {
-        localStorage.setItem('vih_m5_state', JSON.stringify(state));
+        localStorage.setItem('vih_m5_v4_state', JSON.stringify(state));
         initMission5(container, char, mission, onComplete);
     };
 
-    const freqSlider = container.querySelector('#freq-slider');
-    const gainSlider = container.querySelector('#gain-slider');
-    const freqVal = container.querySelector('#freq-val');
-    const gainVal = container.querySelector('#gain-val');
+    container.querySelectorAll('.abc-choice-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const st = btn.getAttribute('data-raid-step');
+            const lt = btn.getAttribute('data-letter');
+            state.raidChoices[st] = lt;
+            saveAndRefresh();
+        });
+    });
 
-    const handleSliders = () => {
-        state.freq = parseInt(freqSlider.value, 10);
-        state.gain = parseInt(gainSlider.value, 10);
-        freqVal.textContent = state.freq;
-        gainVal.textContent = state.gain;
-
-        const isSynced = state.freq === mission.targetFrequency && state.gain === mission.targetGain;
-        updateScopeWave(state.freq, state.gain, isSynced);
-    };
-
-    if (freqSlider && gainSlider) {
-        freqSlider.addEventListener('input', handleSliders);
-        gainSlider.addEventListener('input', handleSliders);
-        updateScopeWave(state.freq, state.gain, state.signalSynced);
+    const bluffBtn = container.querySelector('#btn-execute-bluff');
+    if (bluffBtn) {
+        bluffBtn.addEventListener('click', () => {
+            const allOk = mission.raidMoments.every(m => state.raidChoices[m.step] === m.correct);
+            if (allOk) {
+                state.raidSurvived = true;
+                saveAndRefresh();
+            } else {
+                showNotice(lang === 'da'
+                    ? "MISTANKE VAKT! Sammenlign hver detalje hos Thormod (hvad tyskerne kigger efter, patronerne i lommen og vagternes ordre udenfor) med de 3 valg!"
+                    : "SUSPICION AROUSED! Compare every detail on Thormod's screen (Danish pages, loose brass in pockets, and sentry orders) against the 3 choices!");
+            }
+        });
     }
 
-    const lockBtn = container.querySelector('#btn-lock-signal');
+    const fSlider = container.querySelector('#freq-slider');
+    const gSlider = container.querySelector('#gain-slider');
+    if (fSlider && gSlider) {
+        const onSlide = () => {
+            state.freq = parseInt(fSlider.value, 10);
+            state.gain = parseInt(gSlider.value, 10);
+            container.querySelector('#freq-val').textContent = state.freq;
+            container.querySelector('#gain-val').textContent = state.gain;
+            drawWave(state.freq, state.gain, false);
+        };
+        fSlider.addEventListener('input', onSlide);
+        gSlider.addEventListener('input', onSlide);
+        drawWave(state.freq, state.gain, state.signalSynced);
+    }
+
+    const lockBtn = container.querySelector('#btn-lock-m5-radio');
     if (lockBtn) {
         lockBtn.addEventListener('click', () => {
             if (state.freq === mission.targetFrequency && state.gain === mission.targetGain) {
                 state.signalSynced = true;
                 saveAndRefresh();
             } else {
-                showNotice("Radioen skratter vildt! Frekvensen eller styrken rammer ikke præcis det, Modstand pejler (480 kHz / 65 dB).");
+                showNotice(lang === 'da'
+                    ? "Støj på linjen! Husk at lægge 1. bogstavs grundfrekvens sammen med 2. bogstavs tillæg (+/-), og brug 3. bogstavs dB."
+                    : "Static interference! Add the 1st letter's base frequency to the 2nd letter's offset (+/-), and use the 3rd letter's dB.");
             }
         });
     }
 
-    container.querySelectorAll('.post-target-card').forEach(card => {
-        card.addEventListener('click', () => {
-            const postId = card.getAttribute('data-post-id');
-            if (!state.selectedPostsOrder.includes(postId) && state.selectedPostsOrder.length < 4) {
-                state.selectedPostsOrder.push(postId);
-                saveAndRefresh();
-            }
-        });
-    });
-
-    const resetPostsBtn = container.querySelector('#btn-reset-posts');
-    if (resetPostsBtn) {
-        resetPostsBtn.addEventListener('click', () => {
-            state.selectedPostsOrder = [];
-            saveAndRefresh();
-        });
-    }
-
-    const broadcastBtn = container.querySelector('#btn-broadcast-order');
-    if (broadcastBtn) {
-        broadcastBtn.addEventListener('click', () => {
-            const isOrderCorrect = state.selectedPostsOrder.every(
-                (id, index) => id === mission.correctPostOrder[index]
-            );
-
-            if (isOrderCorrect) {
-                state.liberationComplete = true;
-                saveAndRefresh();
-                onComplete();
-            } else {
-                showNotice("Post-rækkefølgen er usikker! Få Modstandsholdet til at aflæse prioriteterne på kodedrejebænken igen.");
-                state.selectedPostsOrder = [];
-                saveAndRefresh();
-            }
-        });
-    }
-
-    if (state.liberationComplete) {
+    if (state.signalSynced) {
         onComplete();
     }
 }
 
-function setupResistanceJammerInteractions(container, char, mission, state, onComplete) {
-    const saveAndRefresh = () => {
-        localStorage.setItem('vih_m5_state', JSON.stringify(state));
-        initMission5(container, char, mission, onComplete);
-    };
-
-    const confirmBtn = container.querySelector('#btn-confirm-liberation');
+function setupResistanceM5(container, char, mission, state, onComplete) {
+    const lang = getLang();
+    const confirmBtn = container.querySelector('#btn-confirm-m5');
     if (confirmBtn) {
         confirmBtn.addEventListener('click', () => {
-            const input = container.querySelector('#final-liberation-input').value.trim().toUpperCase();
-            if (input === mission.finalPasscode || input === "DANMARK ER FRIT") {
+            const val = container.querySelector('#m5-lib-input').value;
+            if (matchesCode(val, mission.validLiberationWords)) {
                 state.liberationComplete = true;
-                saveAndRefresh();
-                onComplete();
+                localStorage.setItem('vih_m5_v4_state', JSON.stringify(state));
+                initMission5(container, char, mission, onComplete);
             } else {
-                showNotice("Udråbet skal være det historiske budskab: DANMARK ER FRIT!");
+                showNotice(lang === 'da'
+                    ? "Afvent at Thormod låser BBC-signalet, og indtast frihedsbudskabet!"
+                    : "Wait for Thormod to lock onto the BBC signal, then enter the liberation message!");
             }
         });
     }

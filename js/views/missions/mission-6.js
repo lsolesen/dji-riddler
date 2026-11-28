@@ -1,254 +1,235 @@
 // js/views/missions/mission-6.js
 import { showNotice } from '../../app.js';
+import { getLang, pick } from '../../i18n.js';
 
 export function initMission6(container, char, missionData, onComplete) {
-    let state = JSON.parse(localStorage.getItem('vih_m6_state') || JSON.stringify({
-        bathTimer: 0,
+    let state = JSON.parse(localStorage.getItem('vih_m6_v4_state') || JSON.stringify({
+        bathTimer: 12,
         stripsDeveloped: false,
         cutOrder: [],
         filmProjected: false
     }));
 
     container.innerHTML = `
-        <div class="briefing-box">
-            <h2>${missionData.title}</h2>
-            <p class="mission-period">${missionData.period}</p>
-            <p>${missionData.desc}</p>
-        </div>
         <div class="asymmetric-playfield">
-            ${char.team === 'Skole' ? renderSchoolDarkroom(missionData, state) : renderResistanceEditingTable(missionData, state)}
+            ${char.team === 'Skole' ? renderSchoolDarkroom(missionData, state) : renderResistanceEditor(missionData, state)}
         </div>
     `;
 
     if (char.team === 'Skole') {
-        setupSchoolDarkroomInteractions(container, missionData, state, onComplete);
+        setupSchoolM6(container, char, missionData, state, onComplete);
     } else {
-        setupResistanceEditingInteractions(container, missionData, state, onComplete);
+        setupResistanceM6(container, char, missionData, state, onComplete);
     }
 }
 
-// ==================== HOLD SKOLE: MØRKEKAMMERET ====================
-function renderSchoolDarkroom(mission, state) {
+function renderEpilogue(mission) {
+    const lang = getLang();
     return `
-        <div class="dossier-workstation darkroom-theme">
-            <div class="workstation-header">
-                <h3>🔴 MØRKEKAMMERET: FREMKALDELSE AF »FLÆSKESTEGEN«</h3>
-                <p>1. Få fremkaldertiden fra Modstand og start det kemiske bad.<br>
-                   2. Beskriv de fremkaldte optagelser, så Modstand kan angive den historiske klipningssekvens.</p>
+        <div class="epilogue-theatre-card fade-in" style="margin-top: 16px;">
+            <div class="film-flicker-header">
+                <span class="projector-indicator">● ${lang === 'da'
+                    ? '16MM FREMVISER KØRER: »FLÆSKESTEGEN« (2.800 METER FILM FOR FRIHEDSFONDEN)'
+                    : '16MM PROJECTOR RUNNING: "FLÆSKESTEGEN" (2,800 METERS FOR THE FREEDOM FUND)'}</span>
             </div>
+            <div class="epilogue-body">
+                <h3>${lang === 'da' ? 'DEN JYSKE IDRÆTSSKOLES MODSTANDSFOLK' : 'THE RESISTANCE HEROES OF DEN JYSKE IDRÆTSSKOLE'}</h3>
+                <p>${lang === 'da'
+                    ? 'Lyset fra projektoren flimrer i mørket: 2 timers uvurderlige dokumentaroptagelser ruller over lærredet – filmet af Svend Aage Thomsen med revolveren klar i lommen og kameraet pakket ind i gråt papir som en flæskesteg.'
+                    : 'Projector light flickers in the dark: 2 hours of priceless historical footage roll across the screen — filmed by Svend Aage Thomsen with a revolver in his pocket and his camera disguised in grey butcher paper.'}</p>
 
-            <!-- FASE 1: KEMISKE FREMKALDERKAR -->
-            <div class="chemical-station-box">
-                <span class="station-title">🧪 AGFA 16MM KEMIKALIEKAR (20°C):</span>
-                
-                <div class="chemical-trays-grid">
-                    ${mission.darkroom.baths.map(b => `
-                        <div class="tray-card">
-                            <span class="tray-name">${b.name}</span>
-                            <div class="tray-liquid"></div>
+                <div class="hero-roster">
+                    ${mission.heroes.map(h => `
+                        <div class="hero-card">
+                            <strong>${h.name}</strong>
+                            <small>${pick(h.bio)}</small>
                         </div>
                     `).join('')}
                 </div>
 
-                <div class="timer-control-panel">
-                    <span class="timer-label">Eksponeringstid i fremkalder:</span>
-                    <div class="timer-display" id="bath-timer-display">${state.bathTimer} sekunder</div>
-                    
-                    ${!state.stripsDeveloped ? `
-                        <div class="timer-btn-row">
-                            <button class="btn btn-sm" id="btn-timer-sub">- 2s</button>
-                            <button class="btn btn-sm" id="btn-timer-add">+ 2s</button>
-                            <button class="btn btn-primary" id="btn-run-bath">DØB FILMSTRIMLERNE</button>
-                        </div>
-                    ` : '<span class="developed-status-badge">✓ STRIMLERNE ER FREMKALDT OG SKYLLET</span>'}
+                <div class="final-words">
+                    <em>${lang === 'da'
+                        ? '»Vi fik derved Lov til at vise, at den danske Ungdom ikke havde sovet under Besættelsen.« – Thormod Petersen, Årsskrift 1945'
+                        : '"We were thus allowed to show that Danish youth had not slept through the Occupation." — Thormod Petersen, Yearbook 1945'}</em>
                 </div>
-            </div>
-
-            <!-- FASE 2: DE FREMKALDT NEGATIVER -->
-            <div class="film-strips-viewer ${state.stripsDeveloped ? 'visible' : 'hidden-stage'}">
-                <div class="viewer-header">
-                    <h4>🎞️ DE FREMKALDT 16MM FILMSTRIMLER</h4>
-                    <p>Læs beskrivelserne højt for Modstandsholdet, så de kan koble dem til deres logbog:</p>
-                </div>
-
-                <div class="strips-grid">
-                    ${mission.darkroom.strips.map(s => `
-                        <div class="strip-item-card">
-                            <div class="strip-header">
-                                <span class="strip-tag">${s.label}</span>
-                                <span class="sprocket-holes">▪ ▪ ▪ ▪ ▪</span>
-                            </div>
-                            <p class="strip-visual-desc">"${s.visual}"</p>
-                        </div>
-                    `).join('')}
-                </div>
-
-                <p class="room-shout">📢 Fortæl Modstand hvad du ser på strimlerne, så de kan fastlægge klipningsrækkefølgen!</p>
-            </div>
-
-            <!-- FASE 3: KLIPNING & PROJEKTION -->
-            <div class="projector-mount-box ${state.stripsDeveloped ? 'visible' : 'hidden-stage'}">
-                <div class="projector-header">
-                    <span>16MM FREMVISER (SIEMENS 2000):</span>
-                </div>
-
-                ${!state.filmProjected ? `
-                    <div class="projector-slot-display">
-                        <p class="projector-prompt">Afventer at Modstandsholdet godkender montagen på klippebordet...</p>
-                        <button id="btn-start-projector" class="btn btn-primary btn-large">TÆND PROJEKTORLAMPEN 📽️</button>
-                    </div>
-                ` : renderEpilogueScreen()}
             </div>
         </div>
     `;
 }
 
-// ==================== HOLD MODSTAND: KLIPPEBORDET ====================
-function renderResistanceEditingTable(mission, state) {
-    const isOrderCorrect = state.cutOrder.length === 4 && 
-        state.cutOrder.every((id, idx) => id === mission.correctFilmOrder[idx]);
+function renderSchoolDarkroom(mission, state) {
+    const lang = getLang();
+    return `
+        <div class="dossier-workstation darkroom-theme">
+            <div class="darkroom-clue-banner">🎞️ ${pick(mission.darkroomReadings.runtimeNote)}</div>
 
+            <div class="chemical-station-box">
+                <div class="timer-control-panel">
+                    <span class="timer-label">${lang === 'da' ? 'Indstil nøjagtig fremkaldertid ud fra alle 3 målinger ovenfor:' : 'Set exact developing time from all 3 readings above:'}</span>
+                    <div class="timer-display">${state.bathTimer} ${lang === 'da' ? 'sekunder' : 'seconds'}</div>
+
+                    ${!state.stripsDeveloped ? `
+                        <div class="timer-btn-row">
+                            <button type="button" class="btn btn-sm" id="btn-t-sub">- 1s</button>
+                            <button type="button" class="btn btn-sm" id="btn-t-add">+ 1s</button>
+                            <button type="button" class="btn btn-primary" id="btn-run-m6-bath">${lang === 'da' ? 'FREMKALD RULLERNE' : 'DEVELOP REELS'}</button>
+                        </div>
+                    ` : `<span class="developed-status-badge">✓ ${lang === 'da' ? '2.800 METER FILM FREMKALDT FEJLFRIT!' : '2,800 METERS DEVELOPED FLAWLESSLY!'}</span>`}
+                </div>
+            </div>
+
+            ${state.stripsDeveloped ? `
+                <div class="film-strips-viewer visible" style="margin-top: 16px;">
+                    <h4>🎞️ ${lang === 'da' ? 'DE 4 NYFREMKALDTE 16MM-RULLER' : 'THE 4 DEVELOPED 16MM REELS'}</h4>
+                    <div class="strips-grid">
+                        ${mission.strips.map(s => `
+                            <div class="strip-item-card">
+                                <div class="strip-header">
+                                    <span class="strip-tag">${pick(s.label)}</span>
+                                    <span class="sprocket-holes">▪ ▪ ▪ ▪</span>
+                                </div>
+                                <p class="strip-visual-desc">»${pick(s.visual)}«</p>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    ${!state.filmProjected ? `
+                        <div class="projector-sync-box" style="margin-top: 16px;">
+                            <p class="small-instrux" style="color: #fecaca;">${lang === 'da'
+                                ? 'Når Eisfeldt har klippet de 4 ruller sammen på klippebordet, indtaster du de 4 rulle-bogstaver i rækkefølge for at starte fremviseren:'
+                                : 'Once Eisfeldt splices the 4 reels on the bench, enter the 4 reel letters in order to start the projector:'}</p>
+                            <div class="stamp-input-group">
+                                <input type="text" id="m6-reel-order-input" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false"
+                                    placeholder="${lang === 'da' ? '4 BOGSTAVER...' : '4 LETTERS...'}">
+                                <button type="button" id="btn-start-m6-proj" class="btn btn-primary">
+                                    ${lang === 'da' ? 'START FREMVISER 📽️' : 'START PROJECTOR 📽️'}
+                                </button>
+                            </div>
+                        </div>
+                    ` : renderEpilogue(mission)}
+                </div>
+            ` : ''}
+        </div>
+    `;
+}
+
+function renderResistanceEditor(mission, state) {
+    const lang = getLang();
     return `
         <div class="dossier-workstation">
-            <div class="workstation-header">
-                <h3>✂️ KLIPPEBORDET & MODSTANDSBEVÆGELSENS LOGBOG</h3>
-                <p>1. Oplys Skolen om den præcise fremkaldertid ud fra Agfa-manualen.<br>
-                   2. Hør hvad Skolen ser på de 4 filmstrimler, og saml dem i den historiske rækkefølge.</p>
-            </div>
-
-            <!-- FASE 1: KEMISKE VÆRDIER -->
             <div class="hydraulics-calc-box">
-                <span class="calc-box-title">📖 AGFA LABORATORIE-FORSKRIFT:</span>
-                <p class="chem-instruction-text">${mission.chemicalInstructions}</p>
-                <p class="room-shout">📢 Fortæl Skolen at fremkaldertiden skal være præcis <strong>12 sekunder</strong>!</p>
+                <span class="calc-box-title">🧪 ${lang === 'da' ? 'AGFA 16MM LABORATORIETABEL:' : 'AGFA 16MM LAB TABLE:'}</span>
+                <table class="vintage-mini-table">
+                    <thead>
+                        <tr>
+                            <th>Temp.</th>
+                            <th>${lang === 'da' ? 'Grundtid' : 'Base'}</th>
+                            <th>${lang === 'da' ? 'Filmlængde' : 'Length'}</th>
+                            <th>${lang === 'da' ? 'Genbrug' : 'Re-use'}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${mission.chemTable.map(r => `
+                            <tr>
+                                <td><strong>${r.temp}</strong></td>
+                                <td>${r.baseSec}</td>
+                                <td>${r.lengthAdd}</td>
+                                <td>${r.reuseAdd}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+                <p class="small-instrux" style="margin: 8px 0 0;"><em>${pick(mission.chemNote)}</em></p>
             </div>
 
-            <!-- FASE 2: HISTORISK LOGBOG & KLIPPE-MONTAGE -->
-            <div class="editing-console-wrapper">
+            <div class="editing-console-wrapper" style="margin-top: 16px;">
                 <div class="logbook-timeline">
-                    <h4>📅 MODSTANDENS HISTORISKE TIDSREVUE:</h4>
+                    <h4>📅 ${lang === 'da' ? 'KLIPPEPLAN TIL FRIHEDSFONDENS FILM:' : 'SPLICING PLAN FOR THE FREEDOM FUND FILM:'}</h4>
                     <div class="log-entries-list">
-                        ${mission.logbook.map(entry => `
+                        ${mission.logbook.map(e => `
                             <div class="log-entry-item">
-                                <span class="entry-stage">${entry.stage}</span>
-                                <strong class="entry-title">${entry.title}</strong>
-                                <small class="entry-desc">${entry.desc}</small>
+                                <span class="entry-stage">${pick(e.stage)}</span>
+                                <strong class="entry-title">${pick(e.title)}</strong>
+                                <small class="entry-desc">${pick(e.desc)}</small>
                             </div>
                         `).join('')}
                     </div>
                 </div>
 
-                <!-- Klippebordets monteringsrække -->
-                <div class="splicing-bench">
-                    <h4>MONTAGE AF DOKUMENTARFILMEN:</h4>
-                    <p class="splice-hint">Klik på filmstrimlerne i den kronologiske rækkefølge ud fra logbogen:</p>
-
+                <div class="splicing-bench" style="margin-top: 14px;">
+                    <h4>${lang === 'da' ? 'SAMMENKLIP RULLERNE (1–4):' : 'SPLICE THE REELS (1–4):'}</h4>
                     <div class="splicing-buttons-grid">
-                        ${mission.darkroom.strips.map(s => {
-                            const chosenIndex = state.cutOrder.indexOf(s.id);
-                            const isChosen = chosenIndex !== -1;
+                        ${mission.strips.map(s => {
+                            const idx = state.cutOrder.indexOf(s.id);
+                            const chosen = idx !== -1;
                             return `
-                                <button class="btn btn-splice ${isChosen ? 'spliced' : ''}" data-strip-id="${s.id}">
-                                    <strong>${s.label}</strong>${isChosen ? `<span class="splice-tag">Del ${chosenIndex + 1}</span>` : '<small>+ Klip ind</small>'}
+                                <button type="button" class="btn btn-splice ${chosen ? 'spliced' : ''}" data-strip-id="${s.id}" ${state.filmProjected ? 'disabled' : ''}>
+                                    <strong>${pick(s.label)}</strong>
+                                    ${chosen ? `<span class="splice-tag">#${idx + 1}</span>` : `<small>+ ${lang === 'da' ? 'Klip ind' : 'Splice'}</small>`}
                                 </button>
                             `;
                         }).join('')}
                     </div>
 
-                    <div class="splicing-action-bar">
-                        <button id="btn-reset-splicing" class="btn btn-sm btn-muted" ${state.cutOrder.length === 0 ? 'disabled' : ''}>Nulstil klip</button>
-                        <button id="btn-lock-splicing" class="btn btn-primary" ${state.cutOrder.length === 4 ? '' : 'disabled'}>
-                            GODKEND HISTORISK MONTAGE
-                        </button>
-                    </div>
+                    ${!state.filmProjected ? `
+                        <div class="splicing-action-bar" style="margin-top: 12px;">
+                            <button type="button" id="btn-reset-m6-splice" class="btn btn-sm btn-muted" ${state.cutOrder.length === 0 ? 'disabled' : ''}>
+                                ${lang === 'da' ? 'Nulstil klip' : 'Reset'}
+                            </button>
+                            <button type="button" id="btn-lock-m6-splice" class="btn btn-primary" ${state.cutOrder.length === 4 ? '' : 'disabled'}>
+                                ${lang === 'da' ? 'GODKEND KLIPNING 📽️' : 'APPROVE SPLICE 📽️'}
+                            </button>
+                        </div>
+                    ` : ''}
                 </div>
             </div>
 
-            ${state.filmProjected ? renderEpilogueScreen() : ''}
+            ${state.filmProjected ? renderEpilogue(mission) : ''}
         </div>
     `;
 }
 
-// ==================== EPILOG-VISNING NÅR FILMEN STARTER ====================
-function renderEpilogueScreen() {
-    return `
-        <div class="epilogue-theatre-card fade-in">
-            <div class="film-flicker-header">
-                <span class="projector-indicator">● 16MM FREMVISER KØRER: »FLÆSKESTEGEN« (1944-1945)</span>
-            </div>
-            
-            <div class="epilogue-body">
-                <h3>DEN JYSKE IDRÆTSSKOLES MODSTANDSFOLK</h3>
-                <p>Optagelserne ruller over lærredet i mørket: De hemmelige elever på Jomsborg, sprængstofferne under Ross' seng, håndboldkursets våbeninstruktion og ambulancen med den illegale radiosender.</p>
-                
-                <div class="hero-roster">
-                    <div class="hero-card">
-                        <strong>Svend Aage Thomsen</strong>
-                        <small>Forstanderen der risikerede hele skolen for at beskytte det danske politi og modstandskampen.</small>
-                    </div>
-                    <div class="hero-card">
-                        <strong>Thormod Petersen</strong>
-                        <small>Eleven der holdt gemmestederne hemmelige og bevarede historien for eftertiden.</small>
-                    </div>
-                    <div class="hero-card">
-                        <strong>Willy Eisfeldt</strong>
-                        <small>Overbetjenten der ledede den underjordiske politigruppe fra Jomsborg.</small>
-                    </div>
-                    <div class="hero-card">
-                        <strong>Holger Dencker</strong>
-                        <small>Kompagnichefen og sabotøren der sikrede byens forsyninger og våbendepoter.</small>
-                    </div>
-                </div>
-
-                <div class="final-words">
-                    <em>»De risikerede alt bag en facade af gymnastik, håndbold og højskoleliv. Friheden blev vundet i fællesskab.«</em>
-                </div>
-            </div>
-        </div>
-    `;
-}
-
-// ==================== INTERAKTIONS-LOGIK ====================
-function setupSchoolDarkroomInteractions(container, mission, state, onComplete) {
+function setupSchoolM6(container, char, mission, state, onComplete) {
+    const lang = getLang();
     const saveAndRefresh = () => {
-        localStorage.setItem('vih_m6_state', JSON.stringify(state));
-        initMission6(container, { team: 'Skole' }, mission, onComplete);
+        localStorage.setItem('vih_m6_v4_state', JSON.stringify(state));
+        initMission6(container, char, mission, onComplete);
     };
 
-    // Timer knapper
-    const addBtn = container.querySelector('#btn-timer-add');
-    const subBtn = container.querySelector('#btn-timer-sub');
-    const runBtn = container.querySelector('#btn-run-bath');
+    const addBtn = container.querySelector('#btn-t-add');
+    const subBtn = container.querySelector('#btn-t-sub');
+    const runBtn = container.querySelector('#btn-run-m6-bath');
 
     if (addBtn && subBtn) {
-        addBtn.addEventListener('click', () => {
-            state.bathTimer += 2;
-            saveAndRefresh();
-        });
-        subBtn.addEventListener('click', () => {
-            if (state.bathTimer >= 2) state.bathTimer -= 2;
-            saveAndRefresh();
-        });
+        addBtn.addEventListener('click', () => { if (state.bathTimer < 25) { state.bathTimer += 1; saveAndRefresh(); } });
+        subBtn.addEventListener('click', () => { if (state.bathTimer > 8) { state.bathTimer -= 1; saveAndRefresh(); } });
     }
 
     if (runBtn) {
         runBtn.addEventListener('click', () => {
-            if (state.bathTimer === mission.darkroom.requiredBathSeconds) {
+            if (state.bathTimer === mission.requiredBathSeconds) {
                 state.stripsDeveloped = true;
                 saveAndRefresh();
             } else {
-                showNotice("Emulsionen tager skade! Tjek badetiden med Modstandsholdets Agfa-instruktion (skal være 12 sekunder).");
+                showNotice(lang === 'da'
+                    ? "Forkert fremkaldertid! Oplys både temperatur, filmlængde OG om væsken er frisk eller genbrugt (2. bad) til Eisfeldt!"
+                    : "Wrong time! Report bath temperature, film length, AND whether the solution is fresh or 2nd-batch to Eisfeldt!");
             }
         });
     }
 
-    // Tænd projektor
-    const startProjBtn = container.querySelector('#btn-start-projector');
-    if (startProjBtn) {
-        startProjBtn.addEventListener('click', () => {
-            state.filmProjected = true;
-            saveAndRefresh();
-            onComplete();
+    const projBtn = container.querySelector('#btn-start-m6-proj');
+    if (projBtn) {
+        projBtn.addEventListener('click', () => {
+            const raw = (container.querySelector('#m6-reel-order-input').value || '').toUpperCase().replace(/[^A-D]/g, '');
+            if (raw === mission.expectedReelLetters) {
+                state.filmProjected = true;
+                saveAndRefresh();
+            } else {
+                showNotice(lang === 'da'
+                    ? "Forkert rulle-rækkefølge! Få de 4 bogstaver fra Eisfeldts godkendte klippeplan."
+                    : "Wrong reel sequence! Get the 4 letters from Eisfeldt's approved splicing bench.");
+            }
         });
     }
 
@@ -257,24 +238,24 @@ function setupSchoolDarkroomInteractions(container, mission, state, onComplete) 
     }
 }
 
-function setupResistanceEditingInteractions(container, mission, state, onComplete) {
+function setupResistanceM6(container, char, mission, state, onComplete) {
+    const lang = getLang();
     const saveAndRefresh = () => {
-        localStorage.setItem('vih_m6_state', JSON.stringify(state));
-        initMission6(container, { team: 'Modstand' }, mission, onComplete);
+        localStorage.setItem('vih_m6_v4_state', JSON.stringify(state));
+        initMission6(container, char, mission, onComplete);
     };
 
-    // Klippebord knapper
     container.querySelectorAll('.btn-splice').forEach(btn => {
         btn.addEventListener('click', () => {
-            const stripId = btn.getAttribute('data-strip-id');
-            if (!state.cutOrder.includes(stripId) && state.cutOrder.length < 4) {
-                state.cutOrder.push(stripId);
+            const id = btn.getAttribute('data-strip-id');
+            if (!state.cutOrder.includes(id) && state.cutOrder.length < 4) {
+                state.cutOrder.push(id);
                 saveAndRefresh();
             }
         });
     });
 
-    const resetBtn = container.querySelector('#btn-reset-splicing');
+    const resetBtn = container.querySelector('#btn-reset-m6-splice');
     if (resetBtn) {
         resetBtn.addEventListener('click', () => {
             state.cutOrder = [];
@@ -282,18 +263,17 @@ function setupResistanceEditingInteractions(container, mission, state, onComplet
         });
     }
 
-    const lockBtn = container.querySelector('#btn-lock-splicing');
+    const lockBtn = container.querySelector('#btn-lock-m6-splice');
     if (lockBtn) {
         lockBtn.addEventListener('click', () => {
-            const isOrderCorrect = state.cutOrder.length === 4 && 
-                state.cutOrder.every((id, idx) => id === mission.correctFilmOrder[idx]);
-
-            if (isOrderCorrect) {
+            const ok = state.cutOrder.length === 4 && state.cutOrder.every((id, i) => id === mission.correctFilmOrder[i]);
+            if (ok) {
                 state.filmProjected = true;
                 saveAndRefresh();
-                onComplete();
             } else {
-                showNotice("Filmens scener springer i tid! Sammenhold Skolens billedbeskrivelser med aktionerne i logbogen (Efterår 1944 -> April 1945 -> Ross' seng -> Ambulancen).");
+                showNotice(lang === 'da'
+                    ? "Klipperækkefølgen passer ikke til den historiske tidslinje! Læg mærke til årstiden i skoven, natte-ambulancen, gråpapiret i Vejle og bilen ved grænsen."
+                    : "Reel sequence doesn't match the timeline! Check the winter trees, the night ambulance, the grey paper in Vejle, and the post-surrender border car.");
                 state.cutOrder = [];
                 saveAndRefresh();
             }

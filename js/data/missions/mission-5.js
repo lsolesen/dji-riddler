@@ -2,30 +2,96 @@
 
 export const mission5Data = {
     id: 5,
-    title: "M5: Befrielsens Minutter & Afvæbningen",
-    period: "4.-5. maj 1945",
     banner: "./images/mission-5.jpg",
-    desc: "Klokken er 20:34 den 4. maj 1945. BBC i London sender frihedsbudskabet, men tyskerne forsøger at overdøve frekvensen med støjsendere. I skal tune radiobølgerne ind, modtage overgivelsesordren og koordinere afvæbningen i Vejle, mens stearinlysene tændes i vinduerne.",
-
-    // FASE 1: Radio-synkronisering
-    targetFrequency: 480, // kHz
-    targetGain: 65,        // dB
-
-    // Hold Modstand: Pejlerens data (skal læses op og matches)
-    jammerIntel: {
-        targetFreqHint: "Frekvensen for London-særmeldingen ligger på præcis 480 kHz.",
-        targetGainHint: "Signalforstærkningen skal tunes op til præcis 65 dB for at gennembryde støjsenderen."
+    title: {
+        da: "M5: Razziaen d. 3. maj & Frihedsbudskabet",
+        en: "M5: The May 3rd Raid & Liberation Broadcast"
     },
-
-    // FASE 2: De 4 afvæbningsposter i Vejle
-    posts: [
-        { id: "raadhus", name: "Vejle Rådhus", task: "Hejsning af Dannebrog og sikring af civil administration", code: "7" },
-        { id: "bane", name: "Banegården", task: "Afvæbning af de tyske jernbanevagter", code: "4" },
-        { id: "havn", name: "Vejle Havn", task: "Sikring af kornlagre og minesprængningsdepoter", code: "9" },
-        { id: "gestapo", name: "Gestapos Skjulested", task: "Beslaglæggelse af stikker-kartoteker inden afbrænding", code: "2" }
+    period: {
+        da: "3.–4. maj 1945 – Jomsborg & Horsensvejen",
+        en: "May 3–4, 1945 – Jomsborg & Horsensvej"
+    },
+    desc: {
+        da: "Aftenen den 3. maj kl. 21:30 er fire bevæbnede grupper gået fra Jomsborg mod Horsensvejen. Kun kompagnichef Holger Dencker er alene tilbage – med frakkelommerne fulde af patroner! Ti minutter efter stormer en afvæbnet tysk officer og 10 soldater Jomsborg på razzia, mens Eigil Aasbergs åbne dagbog ligger midt på bordet...",
+        en: "On May 3 at 21:30, four armed squads leave Jomsborg for Horsensvej. Only Commander Holger Dencker remains behind — his coat pockets heavy with cartridges! Ten minutes later, a disarmed German officer and 10 soldiers storm Jomsborg while Eigil Aasberg's open diary lies on the table..."
+    },
+    hints: {
+        da: [
+            "Trin 1 (Razziaen): Alle muligheder lyder tilforladelige, så lyt til Thormods præcise observationer! 1) Soldaterne er østpreussere, der IKKE kan ét ord dansk, men tjekker stempler -> lad bogen ligge åben som dansk kost-/træningsbog (B). 2) Officeren blev afvæbnet i mørket uden at se gerningsmændene, og Denckers lommer klirrer hvis han går -> bliv stående stille og beklag overfaldet på flydende tysk (C). 3) De 3 vagter udenfor har kun ordre om at anholde folk, der løber eller bærer pakker -> gå roligt ud uden oppakning midt under skabsransagningen og løb først ude i mørket mod Horsensvej (A).",
+            "Trin 2 (4. maj – Radiosenderen): Thormod aflæser kaldesignalet »•••-   -••   •---« (3 bogstaver: V, D, J). I Eisfeldts kodenøgle giver 1. bogstav (V) grundfrekvens 410 kHz, 2. bogstav (D) korrektion +30 kHz (= 440 kHz), og 3. bogstav (J) forstærkning 75 dB! Kodeord: DANMARK ER FRIT."
+        ],
+        en: [
+            "Step 1 (The Raid): Listen closely to Thormod's exact details! 1) The soldiers cannot read Danish -> leave the open notebook in plain sight as a Danish gymnastics log (B). 2) Dencker's pockets clink if he moves, and the officer didn't see faces in the dark -> stand motionless and sympathize in fluent German (C). 3) The 3 outside sentries only stop men running or carrying bundles -> walk calmly out empty-handed while soldiers search closets inside, then warn Horsensvej (A).",
+            "Step 2 (May 4 Radio): Thormod reads the 3-letter Morse callsign '•••-   -••   •---' (V, D, J). On Eisfeldt's chart: 1st letter (V) = 410 kHz base, 2nd letter (D) = +30 kHz offset (= 440 kHz), 3rd letter (J) = 75 dB gain! Phrase: DENMARK IS FREE."
+        ]
+    },
+    // FASE 1: 3 subtile, plausible valgmuligheder i hvert trin – umulige at gætte uden Thormods specifikke observation!
+    raidMoments: [
+        {
+            step: 1,
+            title: { da: "1. EIGIL AASBERGS ÅBNE DAGBOG PÅ BORDET", en: "1. EIGIL AASBERG'S OPEN DIARY ON THE TABLE" },
+            thormodSees: {
+                da: "Bogen ligger opslået på dansk skråskrift (»3. maj: Organiseret revolvere...«) uden løse bilag eller kort. Underofficeren bladrer i den på hovedet – ingen af de ti tyskere forstår ét ord dansk, men de leder specifikt efter tyske stempler eller skjulte papirer!",
+                en: "The notebook lies open in Danish cursive ('May 3: Seized revolvers...') with no maps or stamps. The NCO flips a page upside down — none of the ten Germans can read a word of Danish, and they are only checking for German stamps or hidden papers!"
+            },
+            eisfeldtOptions: [
+                { id: "A", text: { da: "A: Luk roligt bogen i og læg den ind i reolen med ordene, at det er forstanderens private regnskab.", en: "A: Calmly close the book and shelve it, saying it is the Principal's private ledger." } },
+                { id: "B", text: { da: "B: Rør slet ikke bogen – lad dem bare kigge frit i de danske sider og nævn henkastet på tysk, at det er en elevs gymnastik- og kostoptegnelser.", en: "B: Don't touch the book at all — let them look freely at the Danish pages and casually remark in German that it is a student's gymnastics notes." } },
+                { id: "C", text: { da: "C: Peg på bogen og sig på tysk, at det er gæsteprotokollen kontrolleret af Værnemagten i Nørreskoven.", en: "C: Point to the book and state in German that it is the guest register inspected by the Wehrmacht in Nørreskoven." } }
+            ],
+            correct: "B"
+        },
+        {
+            step: 2,
+            title: { da: "2. AMMUNITIONEN I DENCKERS FRAKKELOMMER", en: "2. AMMUNITION IN DENCKER'S COAT POCKETS" },
+            thormodSees: {
+                da: "Begge Denckers yderlommer er tæt pakket med løse 9mm-patroner i messing – ét skridt hen over trægulvet eller et buk med kroppen får dem til at rasle højt! Den afvæbnede officer raser over sin stjålne pistol i skovmørket, men indrømmer, at han ikke så gerningsmændenes ansigter.",
+                en: "Both of Dencker's coat pockets are packed with loose brass 9mm rounds — taking a step or bending over will make them clink! The disarmed officer fumes about his stolen pistol in the dark woods, admitting he never saw the culprits' faces."
+            },
+            eisfeldtOptions: [
+                { id: "A", text: { da: "A: Tilbyd høfligt at gå forrest rundt på gangene og låse alle skabe op for soldaterne.", en: "A: Politely offer to walk ahead down the halls unlocking every closet for the soldiers." } },
+                { id: "B", text: { da: "B: Tag frakken af med en rolig bevægelse og hæng den på knagen ved døren, så du står i skjorteærmer.", en: "B: Calmly slip off the overcoat and hang it on the wall peg so you stand in shirt-sleeves." } },
+                { id: "C", text: { da: "C: Bliv stående helt stille på pletten med hænderne fri og tal dem uafbrudt et øre af på formfuldendt tysk om »banditterne ude på landevejen«, mens patruljen selv gennemsøger rummene.", en: "C: Stand completely still on the spot and talk their ears off in rapid, sympathetic German about 'highway bandits' while the squad searches the rooms themselves." } }
+            ],
+            correct: "C"
+        },
+        {
+            step: 3,
+            title: { da: "3. ADVARSLEN TIL DE 4 GRUPPER PÅ HORSENSVEJ", en: "3. WARNING THE 4 SQUADS ON HORSENSVEJ" },
+            thormodSees: {
+                da: "Inde i Jomsborg larmer soldaterne med skabe og senge uden at holde øje med Dencker. Ved udgangene udenfor står 3 tyske vagtposter med gevær – de har kun fået ordre på at standse enhver, der småløber, hvisker eller bærer på tasker/pakker.",
+                en: "Inside, the soldiers noisily overturn closets without watching Dencker. Outside stand 3 armed German sentries ordered strictly to halt anyone running, whispering, or carrying bags."
+            },
+            eisfeldtOptions: [
+                { id: "A", text: { da: "A: Spadser ubesværet og tomhændet ud ad døren i almindeligt gangtempo lige forbi de 3 vagtposter, og sæt først i løb mod Horsensvej når skovmørket dækker.", en: "A: Stroll unhurriedly and empty-handed right past the 3 sentries at normal walking pace, breaking into a run toward Horsensvej only once hidden by the trees." } },
+                { id: "B", text: { da: "B: Tag en mappe under armen som alibi og sig til vagtposten, at officeren har sendt dig til Skovridergården.", en: "B: Carry a folder under your arm as an alibi and tell the sentry the officer sent you to Skovridergården." } },
+                { id: "C", text: { da: "C: Klem dig lydløst ud gennem toiletvinduet på bagsiden af Jomsborg og kravl langs muren.", en: "C: Squeeze silently out through Jomsborg's rear washroom window and crawl along the brick wall." } }
+            ],
+            correct: "A"
+        }
     ],
 
-    // Korrekt afkodnings-sekvens (Rådhus -> Bane -> Havn -> Gestapo = 7-4-9-2)
-    correctPostOrder: ["raadhus", "bane", "havn", "gestapo"],
-    finalPasscode: "DANMARK ER FRIT"
+    // FASE 2: 3-bogstavs Morse-beregning (Base + Offset + Gain) -> nul diktat!
+    // Morse på Thormods skærm: "•••-   -••   •---" = V, D, J
+    // V -> 410 kHz, D -> +30 kHz (= 440 kHz), J -> 75 dB!
+    morseSignalShownOnSchool: "•••-    -••    •---",
+    targetFrequency: 440,
+    targetGain: 75,
+    cipherTable: [
+        { letter: "S", morse: "•••", baseFreq: "380 kHz", offset: "-20 kHz", gain: "50 dB" },
+        { letter: "V", morse: "•••-", baseFreq: "410 kHz", offset: "+10 kHz", gain: "60 dB" },
+        { letter: "D", morse: "-••", baseFreq: "490 kHz", offset: "+30 kHz", gain: "55 dB" },
+        { letter: "J", morse: "•---", baseFreq: "460 kHz", offset: "-10 kHz", gain: "75 dB" },
+        { letter: "U", morse: "••-", baseFreq: "430 kHz", offset: "+20 kHz", gain: "65 dB" },
+        { letter: "K", morse: "-•-", baseFreq: "510 kHz", offset: "-30 kHz", gain: "80 dB" }
+    ],
+    cipherRule: {
+        da: "KODENØGLE (3 MORSETEGN): 1. bogstav = Grundfrekvens • 2. bogstav = Frekvens-tillæg (+/-) • 3. bogstav = Forstærkning (dB).",
+        en: "CIPHER KEY (3 MORSE LETTERS): 1st letter = Base Freq • 2nd letter = Freq Offset (+/-) • 3rd letter = Gain (dB)."
+    },
+    validLiberationWords: ["DANMARK ER FRIT", "DENMARK IS FREE", "FRIHED", "FREEDOM"],
+    expectedPhrasePrompt: {
+        da: "DANMARK ER FRIT",
+        en: "DENMARK IS FREE"
+    }
 };

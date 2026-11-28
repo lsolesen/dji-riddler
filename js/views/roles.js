@@ -1,80 +1,88 @@
 // js/views/roles.js
-import { updateState } from '../app.js';
+import { updateState, renderLangSwitcher, bindLangSwitcher } from '../app.js';
 import { characters } from '../data/characters.js';
+import { t, pick, getLang } from '../i18n.js';
 
 export function showRoleChooser(container) {
-    const html = `
+    const lang = getLang();
+    const clickPrompt = lang === 'da'
+        ? 'Tryk direkte på din person på billedet – eller vælg nedenfor:'
+        : 'Tap your character directly on the illustration — or choose below:';
+
+    container.innerHTML = `
         <div class="scene-container fade-in">
-            <header class="vintage-header">
-                <h2>VÆLG DIT PERSPEKTIV</h2>
-                <p>Spillet spilles på to skærme i tæt samarbejde. Aftal hvem der tager hvem:</p>
+            <div class="top-utility-bar">
+                <span class="archive-tag">VIH // DJI 1944–1945</span>
+                ${renderLangSwitcher()}
+            </div>
+
+            <header class="vintage-header compact-mobile">
+                <h2>${t('choosePerspective')}</h2>
+                <p>${clickPrompt}</p>
             </header>
 
-            <div class="visual-wrapper">
-                <img src="./images/role-chooser.jpg" alt="Thormod Petersen og Willy Eisfeldt 1944" class="role-chooser-img">
+            <div class="interactive-role-banner">
+                <img src="./images/role-chooser.jpg" alt="Thormod Petersen & Willy Eisfeldt" class="role-base-img">
+                <div class="role-split-hotspots">
+                    <button type="button" class="portrait-half-hotspot left-half" data-choose-role="thormod" aria-label="Thormod Petersen">
+                        <span class="hotspot-name-pill skole-pill">Thormod Petersen ➔</span>
+                    </button>
+                    <button type="button" class="portrait-half-hotspot right-half" data-choose-role="eisfelt" aria-label="Willy Eisfeldt">
+                        <span class="hotspot-name-pill modstand-pill">Willy Eisfeldt ➔</span>
+                    </button>
+                </div>
             </div>
 
-            <div class="tracks-selection-grid">
-                <!-- Person 1: Thormod Petersen -->
-                <div class="track-card skole-track" id="card-thormod">
-                    <div class="track-header">
-                        <span class="track-device-tag">SKÆRM 1 // VENSTRE</span>
+            <div class="clean-roles-grid">
+                <div class="clean-role-card skole-track" data-choose-role="thormod">
+                    <div class="clean-role-head">
                         <h3>${characters.thormod.name}</h3>
-                        <small class="track-names">${characters.thormod.title}</small>
+                        <span class="clean-role-sub">${pick(characters.thormod.title)}</span>
                     </div>
-                    <p class="track-desc">
-                        ${characters.thormod.description}
-                    </p>
-                    <div class="track-focus-box">
-                        <strong>Historisk netværk:</strong> ${characters.thormod.network}.<br>
-                        <strong>Fokus i opgaverne:</strong> Bygningen, værelserne, gulvrummene under sengen og 16mm-mørkekammeret.
-                    </div>
-                    <button class="btn btn-primary btn-large btn-choose-track" data-track="thormod">
-                        SPIL SOM THORMOD ➔
+                    <p class="clean-role-text">${pick(characters.thormod.description)}</p>
+                    <button type="button" class="btn btn-primary btn-choose-track" data-choose-role="thormod">
+                        ${t('playAsThormod')}
                     </button>
                 </div>
 
-                <!-- Person 2: Willy Eisfeldt -->
-                <div class="track-card modstand-track" id="card-eisfelt">
-                    <div class="track-header">
-                        <span class="track-device-tag">SKÆRM 2 // HØJRE</span>
+                <div class="clean-role-card modstand-track" data-choose-role="eisfelt">
+                    <div class="clean-role-head">
                         <h3>${characters.eisfelt.name}</h3>
-                        <small class="track-names">${characters.eisfelt.title}</small>
+                        <span class="clean-role-sub">${pick(characters.eisfelt.title)}</span>
                     </div>
-                    <p class="track-desc">
-                        ${characters.eisfelt.description}
-                    </p>
-                    <div class="track-focus-box">
-                        <strong>Historisk netværk:</strong> ${characters.eisfelt.network}.<br>
-                        <strong>Fokus i opgaverne:</strong> Gestapo-efterretninger, SOE-bombemanualer, radiobølger og kodeord.
-                    </div>
-                    <button class="btn btn-primary btn-large btn-choose-track" data-track="eisfelt">
-                        SPIL SOM EISFELDT ➔
+                    <p class="clean-role-text">${pick(characters.eisfelt.description)}</p>
+                    <button type="button" class="btn btn-primary btn-choose-track" data-choose-role="eisfelt">
+                        ${t('playAsEisfeldt')}
                     </button>
                 </div>
             </div>
 
-            <div class="action-bar" style="justify-content: center; margin-top: 20px;">
-                <button id="back-btn" class="btn btn-muted">Tilbage til start</button>
+            <div class="action-bar" style="justify-content: center; margin-top: 14px;">
+                <button id="back-btn" class="btn btn-muted">${t('backToStart')}</button>
             </div>
         </div>
     `;
 
-    container.innerHTML = html;
+    bindLangSwitcher(container);
 
-    container.querySelectorAll('.btn-choose-track').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const trackId = btn.getAttribute('data-track');
-            const chosen = characters[trackId];
-            updateState({
-                role: chosen.id,
-                team: chosen.team,
-                chapter: 1
-            });
+    const selectRole = (trackId) => {
+        const chosen = characters[trackId];
+        if (!chosen) return;
+        updateState({
+            role: chosen.id,
+            team: chosen.team,
+            chapter: 1
+        });
+    };
+
+    container.querySelectorAll('[data-choose-role]').forEach(el => {
+        el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectRole(el.getAttribute('data-choose-role'));
         });
     });
 
-    document.getElementById('back-btn').addEventListener('click', () => {
+    container.querySelector('#back-btn').addEventListener('click', () => {
         updateState({ chapter: 0, role: null, team: null });
     });
 }

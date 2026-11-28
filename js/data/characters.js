@@ -4,19 +4,29 @@ export const characters = {
     thormod: {
         id: "thormod",
         name: "Thormod Petersen",
-        title: "Idrætselev",
+        title: {
+            da: "Idrætselev på Vinterholdet",
+            en: "Winter Term Student"
+        },
         team: "Skole",
-        network: "Forstander Svend Aage Thomsen & Lærer Ross Sørensen",
-        description: "Du færdes frit på skolen som civil elev. Sammen med forstander Thomsen holder du facaden over for tyskerne, har adgang til bygningens hemmeligheder, hulrummet under lærer Ross Sørensens seng og 'Flæskestegs'-kameraet.",
-        avatar: "./images/role-chooser.jpg"
+        description: {
+            da: "Du er netop ankommet som elev på Den Jyske Idrætsskole. Udadtil passer du gymnastikken og højskolelivet – men bag kulisserne er du forstander Thomsens betroede mand på skolen.",
+            en: "You have just arrived as a student at Den Jyske Idrætsskole. Outwardly you attend gymnastics and folk high school life — quietly serving as Principal Thomsen's trusted man inside the school."
+        },
+        avatar: "./images/avatar-thormod.jpg"
     },
     eisfelt: {
         id: "eisfelt",
         name: "Willy Eisfeldt",
-        title: "Overbetjent",
+        title: {
+            da: "Overbetjent under jorden",
+            en: "Underground Police Inspector"
+        },
         team: "Modstand",
-        network: "Sabotør Holger Dencker & politifolkene under jorden",
-        description: "Eftersøgt af Gestapo. Du leder modstandsarbejdet fra Jomsborg og sidder med SOE-instrukserne, sprængstofferne, felt-radioen og de hemmelige koder.",
-        avatar: "./images/role-chooser.jpg"
+        description: {
+            da: "Tyskerne har opløst politiet, og du er gået under jorden som elev på skolen. I dybeste hemmelighed samler du trådene til Vejles efterretningstjeneste og modstandsgrupper.",
+            en: "Following the German crackdown on the Danish police, you have gone underground as a student. In strict secrecy, you coordinate intelligence and local resistance cells in Vejle."
+        },
+        avatar: "./images/avatar-eisfelt.jpg"
     }
 };

@@ -6,7 +6,7 @@ import { mission2Data } from './missions/mission-2.js';
 import { mission3Data } from './missions/mission-3.js';
 import { mission4Data } from './missions/mission-4.js';
 import { mission5Data } from './missions/mission-5.js';
-import { mission6Data } from './missions/mission-6.js'; // <-- Tilføjet
+import { mission6Data } from './missions/mission-6.js';
 
 export { characters };
 
@@ -17,5 +17,5 @@ export const missions = {
     3: mission3Data,
     4: mission4Data,
     5: mission5Data,
-    6: mission6Data // <-- Tilføjet
+    6: mission6Data
 };

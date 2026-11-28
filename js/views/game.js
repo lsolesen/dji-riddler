@@ -1,6 +1,7 @@
 // js/views/game.js
-import { updateState, resetGameStorage, showNotice } from '../app.js';
+import { updateState, resetGameStorage, showNotice, renderLangSwitcher, bindLangSwitcher } from '../app.js';
 import { characters, missions } from '../data/index.js';
+import { t, pick } from '../i18n.js';
 import { initMission1 } from './missions/mission-1.js';
 import { initMission2 } from './missions/mission-2.js';
 import { initMission3 } from './missions/mission-3.js';
@@ -20,44 +21,60 @@ const missionViews = {
 export function showMission(container, chapter, role) {
     const char = characters[role] || characters['thormod'];
     const mission = missions[chapter];
+    const hintsList = pick(mission.hints) || [];
 
-    const html = `
+    container.innerHTML = `
         <div class="scene-container fade-in">
             <header class="game-header">
-                <div class="avatar-badge clickable ${char.team.toLowerCase()}" id="avatar-badge-btn" title="Klik for at skifte identitet">
+                <div class="avatar-badge clickable ${char.team.toLowerCase()}" id="avatar-badge-btn" title="${t('switchIdentityTitle')}">
                     <div class="avatar-circle">
-                        <!-- Her er det rigtige avatar-billede tilbage! -->
                         <img src="${char.avatar}" alt="${char.name}" class="avatar-crop ${char.id}">
                     </div>
                     <div class="avatar-meta">
                         <span class="avatar-name">${char.name}</span>
-                        <span class="avatar-role">${char.title}</span>
+                        <span class="avatar-role">${pick(char.title)}</span>
                     </div>
                 </div>
-                <div class="chapter-stamp">MISSION ${chapter}</div>
+
+                <div class="header-right-controls">
+                    ${renderLangSwitcher()}
+                    <div class="chapter-stamp">${t('missionBadge')} ${chapter}/6</div>
+                </div>
             </header>
 
-            <div class="mission-banner">
-                <img src="${mission.banner}" alt="${mission.title}" class="mission-img">
+            <div class="mission-hero-card">
+                <div class="mission-banner">
+                    <img src="${mission.banner}" alt="${pick(mission.title)}" class="mission-img">
+                </div>
+                <div class="briefing-box collapsible" id="briefing-card">
+                    <div class="briefing-header-row">
+                        <div>
+                            <span class="mission-period">${pick(mission.period)}</span>
+                            <h2>${pick(mission.title)}</h2>
+                        </div>
+                        <button type="button" id="btn-hint-open" class="btn btn-sm btn-hint">${t('hintBtnLabel')}</button>
+                    </div>
+                    <p class="briefing-desc" id="briefing-desc-text">${pick(mission.desc)}</p>
+                </div>
             </div>
 
             <div id="mission-content-mount"></div>
 
-            <div class="action-bar">
-                <div></div>
-                <button id="next-mission-btn" class="btn btn-primary" style="display: none;">
-                    ${chapter === 6 ? 'AFSLUT SPILLET OG VEND TILBAGE TIL START 🏆' : 'GÅ TIL NÆSTE MISSION ➔'}
+            <div class="action-bar sticky-mobile-next" id="next-action-bar" style="display: none;">
+                <button id="next-mission-btn" class="btn btn-primary btn-large" style="width: 100%;">
+                    ${chapter === 6 ? t('finishGameBtn') : t('nextMissionBtn')}
                 </button>
             </div>
         </div>
 
+        <!-- Skift rolle / Nulstil spil modal -->
         <div id="role-modal-overlay" class="modal-overlay" style="display: none;">
             <div class="modal-card">
                 <div class="modal-header">
-                    <h3>SKIFT IDENTITET</h3>
+                    <h3>${t('switchIdentityTitle')}</h3>
                     <button id="close-modal-btn" class="modal-close-btn">&times;</button>
                 </div>
-                <p class="modal-intro">Er du havnet på den forkerte person i forhold til din makker?</p>
+                <p class="modal-intro">${t('switchIdentityIntro')}</p>
                 <div class="modal-roles-list">
                     <div class="modal-role-card ${char.id === 'thormod' ? 'active-role' : ''} skole" data-track-id="thormod">
                         <div class="avatar-circle">
@@ -65,9 +82,9 @@ export function showMission(container, chapter, role) {
                         </div>
                         <div class="modal-role-meta">
                             <div class="modal-role-name">${characters.thormod.name}</div>
-                            <div class="modal-role-title">${characters.thormod.title}</div>
+                            <div class="modal-role-title">${pick(characters.thormod.title)}</div>
                         </div>
-                        ${char.id === 'thormod' ? '<span class="current-label">Aktiv nu</span>' : '<button class="btn btn-sm">Vælg Thormod</button>'}
+                        ${char.id === 'thormod' ? `<span class="current-label">${t('activeNow')}</span>` : `<button class="btn btn-sm">${t('selectRoleBtn')}</button>`}
                     </div>
 
                     <div class="modal-role-card ${char.id === 'eisfelt' ? 'active-role' : ''} modstand" data-track-id="eisfelt">
@@ -76,20 +93,47 @@ export function showMission(container, chapter, role) {
                         </div>
                         <div class="modal-role-meta">
                             <div class="modal-role-name">${characters.eisfelt.name}</div>
-                            <div class="modal-role-title">${characters.eisfelt.title}</div>
+                            <div class="modal-role-title">${pick(characters.eisfelt.title)}</div>
                         </div>
-                        ${char.id === 'eisfelt' ? '<span class="current-label">Aktiv nu</span>' : '<button class="btn btn-sm">Vælg Eisfeldt</button>'}
+                        ${char.id === 'eisfelt' ? `<span class="current-label">${t('activeNow')}</span>` : `<button class="btn btn-sm">${t('selectRoleBtn')}</button>`}
                     </div>
+                </div>
+                <div class="modal-reset-footer">
+                    <button id="btn-reset-game" class="btn btn-danger-outline btn-sm">${t('resetGameBtn')}</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hint modal fra Svend Aage Thomsen -->
+        <div id="hint-modal-overlay" class="modal-overlay" style="display: none;">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h3>${t('hintModalTitle')}</h3>
+                    <button id="close-hint-btn" class="modal-close-btn">&times;</button>
+                </div>
+                <div class="hint-steps-box">
+                    <div class="hint-item">
+                        <button id="btn-reveal-hint-1" class="btn btn-sm btn-primary">${t('hintStep1Btn')}</button>
+                        <p id="hint-text-1" class="hint-revealed-text" style="display: none;">${hintsList[0] || ''}</p>
+                    </div>
+                    ${hintsList[1] ? `
+                        <div class="hint-item" style="margin-top: 12px;">
+                            <button id="btn-reveal-hint-2" class="btn btn-sm btn-muted">${t('hintStep2Btn')}</button>
+                            <p id="hint-text-2" class="hint-revealed-text" style="display: none;">${hintsList[1]}</p>
+                        </div>
+                    ` : ''}
                 </div>
             </div>
         </div>
     `;
 
-    container.innerHTML = html;
+    bindLangSwitcher(container);
 
+    // Role & Reset Modal
     const modal = container.querySelector('#role-modal-overlay');
     const badgeBtn = container.querySelector('#avatar-badge-btn');
     const closeBtn = container.querySelector('#close-modal-btn');
+    const resetBtn = container.querySelector('#btn-reset-game');
 
     badgeBtn.addEventListener('click', () => { modal.style.display = 'flex'; });
     closeBtn.addEventListener('click', () => { modal.style.display = 'none'; });
@@ -107,19 +151,42 @@ export function showMission(container, chapter, role) {
         });
     });
 
+    resetBtn.addEventListener('click', () => {
+        modal.style.display = 'none';
+        resetGameStorage();
+    });
+
+    // Hint Modal
+    const hintModal = container.querySelector('#hint-modal-overlay');
+    const openHintBtn = container.querySelector('#btn-hint-open');
+    const closeHintBtn = container.querySelector('#close-hint-btn');
+    openHintBtn.addEventListener('click', () => { hintModal.style.display = 'flex'; });
+    closeHintBtn.addEventListener('click', () => { hintModal.style.display = 'none'; });
+    hintModal.addEventListener('click', (e) => { if (e.target === hintModal) hintModal.style.display = 'none'; });
+
+    const h1Btn = container.querySelector('#btn-reveal-hint-1');
+    const h1Txt = container.querySelector('#hint-text-1');
+    if (h1Btn && h1Txt) {
+        h1Btn.addEventListener('click', () => { h1Txt.style.display = 'block'; h1Btn.style.display = 'none'; });
+    }
+    const h2Btn = container.querySelector('#btn-reveal-hint-2');
+    const h2Txt = container.querySelector('#hint-text-2');
+    if (h2Btn && h2Txt) {
+        h2Btn.addEventListener('click', () => { h2Txt.style.display = 'block'; h2Btn.style.display = 'none'; });
+    }
+
     const missionMount = container.querySelector('#mission-content-mount');
+    const nextBar = container.querySelector('#next-action-bar');
     const nextBtn = container.querySelector('#next-mission-btn');
 
     const onMissionComplete = () => {
-        nextBtn.style.display = 'inline-block';
+        nextBar.style.display = 'flex';
         nextBtn.onclick = () => {
             if (chapter === 6) {
-                showNotice(
-                    "Tillykke! I har fuldført modstandskampen på Den Jyske Idrætsskole. Dokumentarfilmen 'Flæskestegen' er sikret for eftertiden!",
-                    'success'
-                );
+                showNotice(t('victoryToast'), 'success');
                 resetGameStorage();
             } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
                 updateState({ chapter: chapter + 1 });
             }
         };
