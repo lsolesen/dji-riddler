@@ -3,9 +3,10 @@ import { showNotice } from '../../app.js';
 import { getLang, pick, matchesCode } from '../../i18n.js';
 
 export function initMission3(container, char, missionData, onComplete) {
-    let state = JSON.parse(localStorage.getItem('vih_m3_v5_state') || JSON.stringify({
+    let state = JSON.parse(localStorage.getItem('vih_m3_v8_state') || JSON.stringify({
         selectedPipes: [],
         pipesCleared: false,
+        cratesReceived: false,
         latches: [...missionData.initialLatches],
         clicksUsed: 0,
         hatchOpen: false,
@@ -14,7 +15,7 @@ export function initMission3(container, char, missionData, onComplete) {
 
     container.innerHTML = `
         <div class="asymmetric-playfield">
-            ${char.team === 'Skole' ? renderSchoolPipesAndHatch(missionData, state) : renderResistanceForestAndBlueprint(missionData, state)}
+            ${char.team === 'Skole' ? renderSchoolTerrainAndHatch(missionData, state) : renderResistancePipesAndBlueprint(missionData, state)}
         </div>
     `;
 
@@ -25,49 +26,44 @@ export function initMission3(container, char, missionData, onComplete) {
     }
 }
 
-function renderSchoolPipesAndHatch(mission, state) {
+function renderSchoolTerrainAndHatch(mission, state) {
     const lang = getLang();
     return `
         <div class="dossier-workstation">
-            <div class="phase-card ${state.pipesCleared ? 'phase-solved' : ''}">
-                <div class="phase-title-bar">
-                    <strong>🕳️ ${lang === 'da' ? 'CEMENTRØRENE I NØRRESKOVEN' : 'CONCRETE PIPES IN NØRRESKOVEN'}</strong>
-                    ${state.pipesCleared ? `<span class="badge-ok">✓ ${lang === 'da' ? 'TØMT' : 'CLEARED'}</span>` : ''}
+            ${!state.cratesReceived ? `
+                <div class="dossiers-list">
+                    <span class="calc-box-title">🌲 ${lang === 'da' ? 'LOKALKENDSKAB TIL NØRRESKOVEN (THORMOD & LØFTING):' : 'LOCAL TERRAIN INTEL FOR NØRRESKOVEN:'}</span>
+                    ${mission.loftingNotes.map(n => `
+                        <div class="officer-dossier-card">
+                            <div class="officer-header"><strong>${pick(n.place)}</strong></div>
+                            <p class="officer-intel">${pick(n.note)}</p>
+                        </div>
+                    `).join('')}
                 </div>
 
-                ${!state.pipesCleared ? `
-                    <div class="pipes-grid">
-                        ${mission.pipes.map(p => {
-                            const active = state.selectedPipes.includes(p.id);
-                            return `
-                                <button type="button" class="pipe-select-btn ${active ? 'active' : ''}" data-pipe-id="${p.id}">
-                                    <strong>🕳️ ${pick(p.label)}</strong>
-                                    <small>${pick(p.location)}</small>
-                                </button>
-                            `;
-                        }).join('')}
+                <div class="phase-card" style="margin-top: 14px;">
+                    <div class="phase-title-bar">
+                        <strong>📦 ${lang === 'da' ? 'MODTAGELSE VED BAGDØREN PÅ JOMSBORG' : 'BACK-DOOR HANDOFF AT JOMSBORG'}</strong>
                     </div>
-                    <div style="margin-top: 12px; text-align: right;">
-                        <button type="button" id="btn-confirm-pipes" class="btn btn-primary" ${state.selectedPipes.length > 0 ? '' : 'disabled'}>
-                            ${lang === 'da' ? 'HEJS SPRÆNGSTOF OP ➔' : 'HOIST EXPLOSIVES ➔'}
-                        </button>
+                    <div class="stamp-input-group">
+                        <input type="text" id="m3-crate-input" autocapitalize="characters" autocomplete="off" spellcheck="false"
+                            placeholder="${lang === 'da' ? 'STEMPEL PÅ OPHEJSTE KASSER...' : 'STAMP ON HOISTED CRATES...'}">
+                        <button type="button" id="btn-receive-crates" class="btn btn-primary">${lang === 'da' ? 'TAG IMOD' : 'RECEIVE'}</button>
                     </div>
-                ` : `
-                    <p class="solved-note">✓ ${lang === 'da'
-                        ? 'Sprængstoffet er hejst op fra de tørre cementrør uden at vække opmærksomhed.'
-                        : 'Explosives hoisted silently from the dry concrete pipes.'}</p>
-                `}
-            </div>
-
-            <div class="phase-card ${state.pipesCleared ? '' : 'locked-phase'}" style="margin-top: 16px;">
-                <div class="phase-title-bar">
-                    <strong>🛏️ ${lang === 'da' ? 'GULVLEMMEN UNDER JENS ROSS SØRENSENS SENG' : 'FLOOR HATCH BENEATH ROSS SØRENSEN\'S BED'}</strong>
-                    ${state.pipesCleared && !state.hatchOpen ? `
-                        <span class="noise-meter">${lang === 'da' ? 'Støj:' : 'Noise:'} <strong>${state.clicksUsed}/${mission.maxSilentClicks}</strong></span>
-                    ` : ''}
+                </div>
+            ` : `
+                <div class="step-done-strip">
+                    <span>✓ ${lang === 'da' ? 'Kasserne (Nobel 808) er båret lydløst ind på Jomsborg' : 'Crates (Nobel 808) carried silently into Jomsborg'}</span>
                 </div>
 
-                ${state.pipesCleared ? `
+                <div class="phase-card fade-in" style="margin-top: 12px;">
+                    <div class="phase-title-bar">
+                        <strong>🛏️ ${lang === 'da' ? 'GULVLEMMEN UNDER JENS ROSS SØRENSENS SENG' : 'FLOOR HATCH BENEATH ROSS SØRENSEN\'S BED'}</strong>
+                        ${!state.hatchOpen ? `
+                            <span class="noise-meter">${lang === 'da' ? 'Støj:' : 'Noise:'} <strong>${state.clicksUsed}/${mission.maxSilentClicks}</strong></span>
+                        ` : ''}
+                    </div>
+
                     <div class="latches-grid">
                         ${mission.latches.map((l, idx) => {
                             const isOpen = state.latches[idx];
@@ -97,62 +93,81 @@ function renderSchoolPipesAndHatch(mission, state) {
                             </div>
                         </div>
                     `}
-                ` : `
-                    <div class="locked-phase-msg">🔒 ${lang === 'da' ? 'Sprængstoffet i skoven skal hentes først.' : 'Retrieve the forest explosives first.'}</div>
-                `}
-            </div>
+                </div>
+            `}
         </div>
     `;
 }
 
-function renderResistanceForestAndBlueprint(mission, state) {
+function renderResistancePipesAndBlueprint(mission, state) {
     const lang = getLang();
     return `
         <div class="dossier-workstation">
-            <div class="dossiers-list">
-                <span class="calc-box-title">🌲 ${lang === 'da' ? 'SKOVRIDER LØFTINGS OPTTEGNELSER:' : 'FORESTER LØFTING\'S NOTES:'}</span>
-                ${mission.loftingNotes.map(n => `
-                    <div class="officer-dossier-card">
-                        <div class="officer-header"><strong>${pick(n.place)}</strong></div>
-                        <p class="officer-intel">${pick(n.note)}</p>
+            ${!state.pipesCleared ? `
+                <div class="phase-card">
+                    <div class="phase-title-bar">
+                        <strong>🕳️ ${lang === 'da' ? 'NATPATRULJE VED CEMENTRØRENE I NØRRESKOVEN' : 'NIGHT SQUAD AT THE CONCRETE PIPES'}</strong>
                     </div>
-                `).join('')}
-            </div>
 
-            <div class="hydraulics-calc-box" style="margin-top: 16px;">
-                <span class="calc-box-title">📐 ${lang === 'da' ? 'THOMSENS FJEDERSKITSE (SENGENS BUND):' : 'THOMSEN\'S SPRING BLUEPRINT (BED FRAME):'}</span>
-                <div class="rules-list-compact">
-                    ${mission.blueprintRules.map(r => `
-                        <div class="calc-row">
-                            <strong>${r.latch}:</strong> <span>${pick(r.effect)}</span>
-                        </div>
-                    `).join('')}
+                    <div class="pipes-grid">
+                        ${mission.pipes.map(p => {
+                            const active = state.selectedPipes.includes(p.id);
+                            return `
+                                <button type="button" class="pipe-select-btn ${active ? 'active' : ''}" data-pipe-id="${p.id}">
+                                    <strong>🕳️ ${pick(p.label)}</strong>
+                                    <small>${pick(p.location)}</small>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                    <div style="margin-top: 12px; text-align: right;">
+                        <button type="button" id="btn-confirm-pipes" class="btn btn-primary" ${state.selectedPipes.length > 0 ? '' : 'disabled'}>
+                            ${lang === 'da' ? 'HEJS SPRÆNGSTOF OP ➔' : 'HOIST EXPLOSIVES ➔'}
+                        </button>
+                    </div>
                 </div>
-            </div>
-
-            <div class="safe-container" style="margin-top: 16px;">
-                <div class="safe-header">
-                    <h4>🌾 ${lang === 'da' ? 'REGISTRERING AF RESERVEDEPOT' : 'LOG OVERFLOW DEPOT'}</h4>
-                    <p>${lang === 'da'
-                        ? 'Indtast navnet på gården fra sedlen i bjælkelaget:'
-                        : 'Enter the farm name found inside the floor joists:'}</p>
+            ` : `
+                <div class="step-done-strip">
+                    <span>✓ ${lang === 'da'
+                        ? `Rør tømt — Kassestempel til Thormod ved bagdøren: ${mission.crateStampReveal}`
+                        : `Pipes cleared — Crate stamp for Thormod: ${mission.crateStampReveal}`}</span>
                 </div>
 
-                ${!state.depotConfirmed ? `
-                    <div class="safe-keypad">
-                        <input type="text" id="m3-farm-input" autocapitalize="characters" autocomplete="off" spellcheck="false"
-                            placeholder="${lang === 'da' ? 'STEDNAVN...' : 'LOCATION NAME...'}" class="safe-input" style="width: 230px;">
-                        <button type="button" id="btn-confirm-m3" class="btn btn-primary">${lang === 'da' ? 'REGISTRÉR' : 'CONFIRM'}</button>
+                <div class="hydraulics-calc-box fade-in" style="margin-top: 12px;">
+                    <span class="calc-box-title">📐 ${lang === 'da' ? 'THOMSENS FJEDERSKITSE (SENGENS BUND):' : 'THOMSEN\'S SPRING BLUEPRINT (BED FRAME):'}</span>
+                    <div class="rules-list-compact">
+                        ${mission.blueprintRules.map(r => `
+                            <div class="calc-row">
+                                <strong>${r.latch}:</strong> <span>${pick(r.effect)}</span>
+                            </div>
+                        `).join('')}
                     </div>
-                ` : `
-                    <div class="safe-opened-box fade-in">
-                        <div class="stamp-reveal">
-                            <span class="stamp-title">${lang === 'da' ? 'DEPOTER SIKRET:' : 'DEPOTS SECURED:'}</span>
-                            <div class="big-stamp" style="color: #4ade80; border-color: #4ade80;">ROSS & NØRREMARKSGÅRDEN</div>
+                </div>
+
+                <div class="safe-container fade-in" style="margin-top: 14px;">
+                    <div class="safe-header">
+                        <h4>🌾 ${lang === 'da' ? 'REGISTRERING AF RESERVEDEPOT' : 'LOG OVERFLOW DEPOT'}</h4>
+                        <p>${lang === 'da'
+                            ? 'Indtast navnet på gården fra sedlen i bjælkelaget:'
+                            : 'Enter the farm name found inside the floor joists:'}</p>
+                    </div>
+
+                    ${!state.depotConfirmed ? `
+                        <div class="safe-keypad">
+                            <input type="text" id="m3-farm-input" autocapitalize="characters" autocomplete="off" spellcheck="false"
+                                placeholder="${lang === 'da' ? 'STEDNAVN...' : 'LOCATION NAME...'}" class="safe-input safe-input-word">
+                            <button type="button" id="btn-confirm-m3" class="btn btn-primary">${lang === 'da' ? 'REGISTRÉR' : 'CONFIRM'}</button>
                         </div>
-                    </div>
-                `}
-            </div>
+                    ` : `
+                        <div class="safe-opened-box fade-in">
+                            <div class="stamp-reveal">
+                                <span class="stamp-title">${lang === 'da' ? 'DEPOTER SIKRET:' : 'DEPOTS SECURED:'}</span>
+                                <div class="big-stamp" style="color: #4ade80; border-color: #4ade80;">ROSS & NØRREMARKSGÅRDEN</div>
+                            </div>
+                        </div>
+                    `}
+                </div>
+            `}
         </div>
     `;
 }
@@ -160,37 +175,21 @@ function renderResistanceForestAndBlueprint(mission, state) {
 function setupSchoolM3(container, char, mission, state, onComplete) {
     const lang = getLang();
     const saveAndRefresh = () => {
-        localStorage.setItem('vih_m3_v5_state', JSON.stringify(state));
+        localStorage.setItem('vih_m3_v8_state', JSON.stringify(state));
         initMission3(container, char, mission, onComplete);
     };
 
-    container.querySelectorAll('.pipe-select-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const pid = btn.getAttribute('data-pipe-id');
-            if (state.selectedPipes.includes(pid)) {
-                state.selectedPipes = state.selectedPipes.filter(x => x !== pid);
-            } else {
-                state.selectedPipes.push(pid);
-            }
-            saveAndRefresh();
-        });
-    });
-
-    const confirmPipesBtn = container.querySelector('#btn-confirm-pipes');
-    if (confirmPipesBtn) {
-        confirmPipesBtn.addEventListener('click', () => {
-            const sorted = [...state.selectedPipes].sort();
-            const target = [...mission.correctPipes].sort();
-            const exact = sorted.length === target.length && sorted.every((val, i) => val === target[i]);
-            if (exact) {
-                state.pipesCleared = true;
+    const receiveBtn = container.querySelector('#btn-receive-crates');
+    if (receiveBtn) {
+        receiveBtn.addEventListener('click', () => {
+            const val = container.querySelector('#m3-crate-input').value;
+            if (matchesCode(val, mission.validCrateStamps)) {
+                state.cratesReceived = true;
                 saveAndRefresh();
             } else {
                 showNotice(lang === 'da'
-                    ? "FEJLSLAGEN AFHENTNING! Enten krydsede I tyske poster, ramte et oversvømmet rør, eller lod et aktivt hoveddepot ligge tilbage!"
-                    : "RETRIEVAL FAILED! Either you crossed German posts, hit a flooded pipe, or left an active depot behind!");
-                state.selectedPipes = [];
-                saveAndRefresh();
+                    ? "Ukendt kassestempel."
+                    : "Unrecognized crate stamp.");
             }
         });
     }
@@ -233,14 +232,49 @@ function setupSchoolM3(container, char, mission, state, onComplete) {
 
 function setupResistanceM3(container, char, mission, state, onComplete) {
     const lang = getLang();
+    const saveAndRefresh = () => {
+        localStorage.setItem('vih_m3_v8_state', JSON.stringify(state));
+        initMission3(container, char, mission, onComplete);
+    };
+
+    container.querySelectorAll('.pipe-select-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const pid = btn.getAttribute('data-pipe-id');
+            if (state.selectedPipes.includes(pid)) {
+                state.selectedPipes = state.selectedPipes.filter(x => x !== pid);
+            } else {
+                state.selectedPipes.push(pid);
+            }
+            saveAndRefresh();
+        });
+    });
+
+    const confirmPipesBtn = container.querySelector('#btn-confirm-pipes');
+    if (confirmPipesBtn) {
+        confirmPipesBtn.addEventListener('click', () => {
+            const sorted = [...state.selectedPipes].sort();
+            const target = [...mission.correctPipes].sort();
+            const exact = sorted.length === target.length && sorted.every((val, i) => val === target[i]);
+            if (exact) {
+                state.pipesCleared = true;
+                saveAndRefresh();
+            } else {
+                showNotice(lang === 'da'
+                    ? "FEJLSLAGEN AFHENTNING! Enten krydsede I tyske poster, ramte et oversvømmet rør, eller lod et aktivt hoveddepot ligge tilbage!"
+                    : "RETRIEVAL FAILED! Either you crossed German posts, hit a flooded pipe, or left an active depot behind!");
+                state.selectedPipes = [];
+                saveAndRefresh();
+            }
+        });
+    }
+
     const confirmBtn = container.querySelector('#btn-confirm-m3');
     if (confirmBtn) {
         confirmBtn.addEventListener('click', () => {
             const input = container.querySelector('#m3-farm-input');
             if (matchesCode(input.value, mission.validPasscodes)) {
                 state.depotConfirmed = true;
-                localStorage.setItem('vih_m3_v5_state', JSON.stringify(state));
-                initMission3(container, char, mission, onComplete);
+                saveAndRefresh();
             } else {
                 showNotice(lang === 'da'
                     ? "Forkert stednavn."

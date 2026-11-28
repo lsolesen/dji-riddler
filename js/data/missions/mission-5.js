@@ -17,11 +17,11 @@ export const mission5Data = {
     },
     hints: {
         da: [
-            "Trin 1 (Razziaen): Alle muligheder lyder tilforladelige, så lyt til Thormods præcise observationer! 1) Soldaterne er østpreussere, der IKKE kan ét ord dansk, men tjekker stempler -> lad bogen ligge åben som dansk kost-/træningsbog (B). 2) Officeren blev afvæbnet i mørket uden at se gerningsmændene, og Denckers lommer klirrer hvis han går -> bliv stående stille og beklag overfaldet på flydende tysk (C). 3) De 3 vagter udenfor har kun ordre om at anholde folk, der løber eller bærer pakker -> gå roligt ud uden oppakning midt under skabsransagningen og løb først ude i mørket mod Horsensvej (A).",
+            "Trin 1 (Razziaen): Alle muligheder lyder tilforladelige, så lyt til Thormods præcise observationer! 1) Soldaterne er østpreussere, der IKKE kan ét ord dansk, men tjekker stempler -> lad bogen ligge åben som dansk kost-/træningsbog (B hos Eisfeldt). 2) Officeren blev afvæbnet i mørket uden at se gerningsmændene, og Denckers lommer klirrer hvis han går -> bliv stående stille og beklag overfaldet på flydende tysk (C). 3) De 3 vagter udenfor har kun ordre om at anholde folk, der løber eller bærer pakker -> gå roligt ud uden oppakning midt under skabsransagningen og løb først ude i mørket mod Horsensvej (A) -> adgangsordet HORSENSVEJ låser Thormods radioskab op!",
             "Trin 2 (4. maj – Radiosenderen): Thormod aflæser kaldesignalet »•••-   -••   •---« (3 bogstaver: V, D, J). I Eisfeldts kodenøgle giver 1. bogstav (V) grundfrekvens 410 kHz, 2. bogstav (D) korrektion +30 kHz (= 440 kHz), og 3. bogstav (J) forstærkning 75 dB! Kodeord: DANMARK ER FRIT."
         ],
         en: [
-            "Step 1 (The Raid): Listen closely to Thormod's exact details! 1) The soldiers cannot read Danish -> leave the open notebook in plain sight as a Danish gymnastics log (B). 2) Dencker's pockets clink if he moves, and the officer didn't see faces in the dark -> stand motionless and sympathize in fluent German (C). 3) The 3 outside sentries only stop men running or carrying bundles -> walk calmly out empty-handed while soldiers search closets inside, then warn Horsensvej (A).",
+            "Step 1 (The Raid): Listen closely to Thormod's exact details! 1) The soldiers cannot read Danish -> leave the open notebook in plain sight as a Danish gymnastics log (B). 2) Dencker's pockets clink if he moves, and the officer didn't see faces in the dark -> stand motionless and sympathize in fluent German (C). 3) The 3 outside sentries only stop men running or carrying bundles -> walk calmly out empty-handed while soldiers search closets inside, then warn Horsensvej (A) -> codeword HORSENSVEJ unlocks Thormod's radio cabinet!",
             "Step 2 (May 4 Radio): Thormod reads the 3-letter Morse callsign '•••-   -••   •---' (V, D, J). On Eisfeldt's chart: 1st letter (V) = 410 kHz base, 2nd letter (D) = +30 kHz offset (= 440 kHz), 3rd letter (J) = 75 dB gain! Phrase: DENMARK IS FREE."
         ]
     },
@@ -89,6 +89,8 @@ export const mission5Data = {
         da: "KODENØGLE (3 MORSETEGN): 1. bogstav = Grundfrekvens • 2. bogstav = Frekvens-tillæg (+/-) • 3. bogstav = Forstærkning (dB).",
         en: "CIPHER KEY (3 MORSE LETTERS): 1st letter = Base Freq • 2nd letter = Freq Offset (+/-) • 3rd letter = Gain (dB)."
     },
+    radioUnlockWord: "HORSENSVEJ",
+    validRadioUnlockWords: ["HORSENSVEJ", "HORSENSVEJEN"],
     validLiberationWords: ["DANMARK ER FRIT", "DENMARK IS FREE", "FRIHED", "FREEDOM"],
     expectedPhrasePrompt: {
         da: "DANMARK ER FRIT",

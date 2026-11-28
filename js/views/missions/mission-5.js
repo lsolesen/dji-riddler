@@ -3,9 +3,10 @@ import { showNotice } from '../../app.js';
 import { getLang, pick, matchesCode } from '../../i18n.js';
 
 export function initMission5(container, char, missionData, onComplete) {
-    let state = JSON.parse(localStorage.getItem('vih_m5_v5_state') || JSON.stringify({
+    let state = JSON.parse(localStorage.getItem('vih_m5_v8_state') || JSON.stringify({
         raidChoices: { 1: null, 2: null, 3: null },
         raidSurvived: false,
+        radioUnlocked: false,
         freq: 360,
         gain: 50,
         signalSynced: false,
@@ -14,7 +15,7 @@ export function initMission5(container, char, missionData, onComplete) {
 
     container.innerHTML = `
         <div class="asymmetric-playfield">
-            ${char.team === 'Skole' ? renderSchoolRaidAndScope(missionData, state) : renderResistanceBluffAndMorse(missionData, state)}
+            ${char.team === 'Skole' ? renderSchoolObservationsAndScope(missionData, state) : renderResistanceRaidAndMorse(missionData, state)}
         </div>
     `;
 
@@ -25,50 +26,43 @@ export function initMission5(container, char, missionData, onComplete) {
     }
 }
 
-function renderSchoolRaidAndScope(mission, state) {
+function renderSchoolObservationsAndScope(mission, state) {
     const lang = getLang();
     return `
         <div class="dossier-workstation">
-            <div class="phase-card ${state.raidSurvived ? 'phase-solved' : ''}">
-                <div class="phase-title-bar">
-                    <strong>🚨 ${lang === 'da' ? 'RAZZIAEN PÅ JOMSBORG (3. MAJ KL. 21:40)' : 'THE RAID ON JOMSBORG (MAY 3, 21:40)'}</strong>
-                    ${state.raidSurvived ? `<span class="badge-ok">✓ ${lang === 'da' ? 'AFVÆRGET' : 'CLEARED'}</span>` : ''}
+            ${!state.radioUnlocked ? `
+                <div class="dossiers-list">
+                    <span class="calc-box-title">👀 ${lang === 'da' ? 'HVAD DU OBSERVERER I JOMSBORG (3. MAJ KL. 21:40):' : 'WHAT YOU OBSERVE INSIDE JOMSBORG (MAY 3, 21:40):'}</span>
+                    ${mission.raidMoments.map(m => `
+                        <div class="officer-dossier-card">
+                            <strong>${pick(m.title)}</strong>
+                            <p class="officer-intel" style="margin: 6px 0 0;">${pick(m.thormodSees)}</p>
+                        </div>
+                    `).join('')}
                 </div>
 
-                ${!state.raidSurvived ? `
-                    <div class="dossiers-list">
-                        ${mission.raidMoments.map(m => `
-                            <div class="officer-dossier-card">
-                                <strong>${pick(m.title)}</strong>
-                                <p class="officer-intel" style="margin: 6px 0 10px;">${pick(m.thormodSees)}</p>
-                                <div class="abc-pill-row">
-                                    <span>${lang === 'da' ? 'Handling:' : 'Action:'}</span>
-                                    ${['A', 'B', 'C'].map(letter => `
-                                        <button type="button" class="btn btn-sm abc-choice-btn ${state.raidChoices[m.step] === letter ? 'active' : ''}"
-                                            data-raid-step="${m.step}" data-letter="${letter}">${letter}</button>
-                                    `).join('')}
-                                </div>
-                            </div>
-                        `).join('')}
+                <div class="phase-card" style="margin-top: 14px;">
+                    <div class="phase-title-bar">
+                        <strong>🔐 ${lang === 'da' ? 'FORSTANDERENS AFLÅSTE RADIOSKAB (4. MAJ)' : 'PRINCIPAL\'S LOCKED RADIO CABINET (MAY 4)'}</strong>
                     </div>
-                    <div style="margin-top: 12px; text-align: right;">
-                        <button type="button" id="btn-execute-bluff" class="btn btn-primary">
-                            ${lang === 'da' ? 'UDFØR AFLEDNING ➔' : 'EXECUTE MANEUVER ➔'}
-                        </button>
+                    <div class="stamp-input-group">
+                        <input type="text" id="m5-cabinet-input" autocapitalize="characters" autocomplete="off" spellcheck="false"
+                            placeholder="${lang === 'da' ? 'MELDING FRA DENCKERS FLUGT...' : 'SIGNAL FROM DENCKER\'S ESCAPE...'}">
+                        <button type="button" id="btn-unlock-cabinet" class="btn btn-primary">${lang === 'da' ? 'ÅBN SKAB' : 'OPEN CABINET'}</button>
                     </div>
-                ` : `
-                    <p class="solved-note">✓ ${lang === 'da'
-                        ? 'Tyskerne overser Aasbergs danske dagbog og visiterer aldrig Dencker – han slipper ud forbi vagtposterne og advarer Horsensvej!'
-                        : 'The Germans overlook Aasberg\'s Danish diary and never search Dencker — he slips past the sentries to warn Horsensvej!'}</p>
-                `}
-            </div>
-
-            <div class="phase-card ${state.raidSurvived ? '' : 'locked-phase'}" style="margin-top: 16px;">
-                <div class="phase-title-bar">
-                    <strong>📻 ${lang === 'da' ? '4. MAJ AFTEN – RADIOSENDEREN FRA AMBULANCEN' : 'MAY 4 EVENING – THE AMBULANCE RADIO'}</strong>
+                </div>
+            ` : `
+                <div class="step-done-strip">
+                    <span>✓ ${lang === 'da'
+                        ? 'Razziaen d. 3. maj er afværget — radiosenderen fra ambulancen er taget frem!'
+                        : 'May 3rd raid cleared — the ambulance radio transmitter is out!'}</span>
                 </div>
 
-                ${state.raidSurvived ? `
+                <div class="phase-card fade-in" style="margin-top: 12px;">
+                    <div class="phase-title-bar">
+                        <strong>📻 ${lang === 'da' ? '4. MAJ AFTEN – RADIOSENDEREN FRA AMBULANCEN' : 'MAY 4 EVENING – THE AMBULANCE RADIO'}</strong>
+                    </div>
+
                     <div class="morse-banner-box">
                         <span>${lang === 'da' ? 'OPSNAPPET MORSE-KALDESIGNAL:' : 'INTERCEPTED MORSE CALLSIGN:'}</span>
                         <strong class="morse-code-big">${mission.morseSignalShownOnSchool}</strong>
@@ -102,78 +96,98 @@ function renderSchoolRaidAndScope(mission, state) {
                                 : '\'AT THIS MOMENT IT IS ANNOUNCED THAT MONTGOMERY...\' — DENMARK IS FREE!'}
                         </div>
                     `}
-                ` : `
-                    <div class="locked-phase-msg">🔒 ${lang === 'da' ? 'Afværg først razziaen den 3. maj.' : 'Clear the May 3rd raid first.'}</div>
-                `}
-            </div>
+                </div>
+            `}
         </div>
     `;
 }
 
-function renderResistanceBluffAndMorse(mission, state) {
+function renderResistanceRaidAndMorse(mission, state) {
     const lang = getLang();
     return `
         <div class="dossier-workstation">
-            <div class="dossiers-list">
-                <span class="calc-box-title">🗣️ ${lang === 'da' ? 'MULIGE HANDLINGER FOR HOLGER DENCKER (3. MAJ):' : 'POSSIBLE MANEUVERS FOR HOLGER DENCKER (MAY 3):'}</span>
-                ${mission.raidMoments.map(m => `
-                    <div class="officer-dossier-card">
-                        <strong>${pick(m.title)}</strong>
-                        <div class="bluff-options-list">
-                            ${m.eisfeldtOptions.map(opt => `
-                                <div class="bluff-option-item">${pick(opt.text)}</div>
-                            `).join('')}
-                        </div>
+            ${!state.raidSurvived ? `
+                <div class="phase-card">
+                    <div class="phase-title-bar">
+                        <strong>🚨 ${lang === 'da' ? 'STYR DENCKERS AFLEDNING (3. MAJ KL. 21:40)' : 'DIRECT DENCKER\'S MANEUVER (MAY 3, 21:40)'}</strong>
                     </div>
-                `).join('')}
-            </div>
 
-            <div class="hydraulics-calc-box" style="margin-top: 16px;">
-                <span class="calc-box-title">📡 ${lang === 'da' ? 'KODENØGLE TIL RADIOSENDEREN (4. MAJ):' : 'CIPHER KEY FOR RADIO TRANSMITTER (MAY 4):'}</span>
-                <p class="small-instrux" style="margin-bottom: 8px;">${pick(mission.cipherRule)}</p>
-                <table class="vintage-mini-table">
-                    <thead>
-                        <tr>
-                            <th>${lang === 'da' ? 'Tegn' : 'Char'}</th>
-                            <th>Morse</th>
-                            <th>1. Grund</th>
-                            <th>2. Tillæg</th>
-                            <th>3. dB</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${mission.cipherTable.map(row => `
-                            <tr>
-                                <td><strong>${row.letter}</strong></td>
-                                <td class="mono-cell">${row.morse}</td>
-                                <td>${row.baseFreq}</td>
-                                <td>${row.offset}</td>
-                                <td>${row.gain}</td>
-                            </tr>
+                    <div class="stages-grid">
+                        ${mission.raidMoments.map(m => `
+                            <div class="stage-card">
+                                <span class="stage-tag">${pick(m.title)}</span>
+                                <div class="raid-choice-stack">
+                                    ${m.eisfeldtOptions.map(opt => `
+                                        <button type="button" class="route-btn ${state.raidChoices[m.step] === opt.id ? 'active' : ''}"
+                                            data-raid-step="${m.step}" data-letter="${opt.id}">
+                                            <span style="font-size: 0.85rem; line-height: 1.38; color: #22201c;">${pick(opt.text)}</span>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
                         `).join('')}
-                    </tbody>
-                </table>
-            </div>
+                    </div>
 
-            <div class="safe-container" style="margin-top: 16px;">
-                <div class="safe-header">
-                    <h4>🇩🇰 ${lang === 'da' ? 'BEKRÆFT SÆRMELDINGEN (4. MAJ KL. 20:36)' : 'CONFIRM BROADCAST (MAY 4, 20:36)'}</h4>
+                    <div style="margin-top: 12px; text-align: right;">
+                        <button type="button" id="btn-execute-bluff" class="btn btn-primary">
+                            ${lang === 'da' ? 'UDFØR AFLEDNING ➔' : 'EXECUTE MANEUVER ➔'}
+                        </button>
+                    </div>
+                </div>
+            ` : `
+                <div class="step-done-strip">
+                    <span>✓ ${lang === 'da'
+                        ? `Dencker slap forbi vagterne! Kodeord til Thormods radioskab: ${mission.radioUnlockWord}`
+                        : `Dencker slipped past the sentries! Codeword for Thormod's radio cabinet: ${mission.radioUnlockWord}`}</span>
                 </div>
 
-                ${!state.liberationComplete ? `
-                    <div class="safe-keypad">
-                        <input type="text" id="m5-lib-input" autocapitalize="characters" autocomplete="off" spellcheck="false"
-                            placeholder="${lang === 'da' ? 'SÆRMELDING...' : 'BROADCAST MESSAGE...'}" class="safe-input" style="width: 240px;">
-                        <button type="button" id="btn-confirm-m5" class="btn btn-primary">${lang === 'da' ? 'BEKRÆFT' : 'CONFIRM'}</button>
+                <div class="hydraulics-calc-box fade-in" style="margin-top: 12px;">
+                    <span class="calc-box-title">📡 ${lang === 'da' ? 'KODENØGLE TIL RADIOSENDEREN (4. MAJ):' : 'CIPHER KEY FOR RADIO TRANSMITTER (MAY 4):'}</span>
+                    <p class="small-instrux" style="margin-bottom: 8px;">${pick(mission.cipherRule)}</p>
+                    <table class="vintage-mini-table">
+                        <thead>
+                            <tr>
+                                <th>${lang === 'da' ? 'Tegn' : 'Char'}</th>
+                                <th>Morse</th>
+                                <th>1. Grund</th>
+                                <th>2. Tillæg</th>
+                                <th>3. dB</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${mission.cipherTable.map(row => `
+                                <tr>
+                                    <td><strong>${row.letter}</strong></td>
+                                    <td class="mono-cell">${row.morse}</td>
+                                    <td>${row.baseFreq}</td>
+                                    <td>${row.offset}</td>
+                                    <td>${row.gain}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="safe-container fade-in" style="margin-top: 14px;">
+                    <div class="safe-header">
+                        <h4>🇩🇰 ${lang === 'da' ? 'BEKRÆFT SÆRMELDINGEN (4. MAJ KL. 20:36)' : 'CONFIRM BROADCAST (MAY 4, 20:36)'}</h4>
                     </div>
-                ` : `
-                    <div class="approved-banner victory fade-in">
-                        🎉 ${lang === 'da'
-                            ? 'DANMARK ER FRIT! Undergrundsorganisationen træder frem i lyset!'
-                            : 'DENMARK IS FREE! The underground organization steps into the light!'}
-                    </div>
-                `}
-            </div>
+
+                    ${!state.liberationComplete ? `
+                        <div class="safe-keypad">
+                            <input type="text" id="m5-lib-input" autocapitalize="characters" autocomplete="off" spellcheck="false"
+                                placeholder="${lang === 'da' ? 'SÆRMELDING...' : 'BROADCAST MESSAGE...'}" class="safe-input safe-input-word">
+                            <button type="button" id="btn-confirm-m5" class="btn btn-primary">${lang === 'da' ? 'BEKRÆFT' : 'CONFIRM'}</button>
+                        </div>
+                    ` : `
+                        <div class="approved-banner victory fade-in">
+                            🎉 ${lang === 'da'
+                                ? 'DANMARK ER FRIT! Undergrundsorganisationen træder frem i lyset!'
+                                : 'DENMARK IS FREE! The underground organization steps into the light!'}
+                        </div>
+                    `}
+                </div>
+            `}
         </div>
     `;
 }
@@ -197,30 +211,21 @@ function drawWave(freq, gain, isSynced) {
 function setupSchoolM5(container, char, mission, state, onComplete) {
     const lang = getLang();
     const saveAndRefresh = () => {
-        localStorage.setItem('vih_m5_v5_state', JSON.stringify(state));
+        localStorage.setItem('vih_m5_v8_state', JSON.stringify(state));
         initMission5(container, char, mission, onComplete);
     };
 
-    container.querySelectorAll('.abc-choice-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const st = btn.getAttribute('data-raid-step');
-            const lt = btn.getAttribute('data-letter');
-            state.raidChoices[st] = lt;
-            saveAndRefresh();
-        });
-    });
-
-    const bluffBtn = container.querySelector('#btn-execute-bluff');
-    if (bluffBtn) {
-        bluffBtn.addEventListener('click', () => {
-            const allOk = mission.raidMoments.every(m => state.raidChoices[m.step] === m.correct);
-            if (allOk) {
-                state.raidSurvived = true;
+    const unlockCabBtn = container.querySelector('#btn-unlock-cabinet');
+    if (unlockCabBtn) {
+        unlockCabBtn.addEventListener('click', () => {
+            const val = container.querySelector('#m5-cabinet-input').value;
+            if (matchesCode(val, mission.validRadioUnlockWords)) {
+                state.radioUnlocked = true;
                 saveAndRefresh();
             } else {
                 showNotice(lang === 'da'
-                    ? "MISTANKE VAKT! Soldaterne fattede mistanke til en af manøvrerne."
-                    : "SUSPICION AROUSED! One of the maneuvers alerted the soldiers.");
+                    ? "Forkert adgangsord til radioskabet."
+                    : "Wrong codeword for the radio cabinet.");
             }
         });
     }
@@ -261,14 +266,42 @@ function setupSchoolM5(container, char, mission, state, onComplete) {
 
 function setupResistanceM5(container, char, mission, state, onComplete) {
     const lang = getLang();
+    const saveAndRefresh = () => {
+        localStorage.setItem('vih_m5_v8_state', JSON.stringify(state));
+        initMission5(container, char, mission, onComplete);
+    };
+
+    container.querySelectorAll('[data-raid-step]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const st = btn.getAttribute('data-raid-step');
+            const lt = btn.getAttribute('data-letter');
+            state.raidChoices[st] = lt;
+            saveAndRefresh();
+        });
+    });
+
+    const bluffBtn = container.querySelector('#btn-execute-bluff');
+    if (bluffBtn) {
+        bluffBtn.addEventListener('click', () => {
+            const allOk = mission.raidMoments.every(m => state.raidChoices[m.step] === m.correct);
+            if (allOk) {
+                state.raidSurvived = true;
+                saveAndRefresh();
+            } else {
+                showNotice(lang === 'da'
+                    ? "MISTANKE VAKT! Soldaterne fattede mistanke til en af manøvrerne."
+                    : "SUSPICION AROUSED! One of the maneuvers alerted the soldiers.");
+            }
+        });
+    }
+
     const confirmBtn = container.querySelector('#btn-confirm-m5');
     if (confirmBtn) {
         confirmBtn.addEventListener('click', () => {
             const val = container.querySelector('#m5-lib-input').value;
             if (matchesCode(val, mission.validLiberationWords)) {
                 state.liberationComplete = true;
-                localStorage.setItem('vih_m5_v5_state', JSON.stringify(state));
-                initMission5(container, char, mission, onComplete);
+                saveAndRefresh();
             } else {
                 showNotice(lang === 'da'
                     ? "Ukendt kodeord."

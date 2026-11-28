@@ -3,10 +3,11 @@ import { showNotice } from '../../app.js';
 import { getLang, pick, matchesCode } from '../../i18n.js';
 
 export function initMission2(container, char, missionData, onComplete) {
-    let state = JSON.parse(localStorage.getItem('vih_m2_v5_state') || JSON.stringify({
+    let state = JSON.parse(localStorage.getItem('vih_m2_v7_state') || JSON.stringify({
         doorUnlocked: false,
         assemblyQueue: [],
         benchVerified: false,
+        activeTab: 1,
         batchApproved: false
     }));
 
@@ -36,35 +37,32 @@ function renderSchoolCourseAndBench(mission, state) {
         <div class="dossier-workstation">
             <div class="weather-clue-banner">${pick(mission.weatherObservation)}</div>
 
-            <div class="phase-card ${state.doorUnlocked ? 'phase-solved' : ''}">
-                <div class="phase-title-bar">
-                    <strong>${lang === 'da' ? 'JOMSBORGS YDERDØR' : 'JOMSBORG OUTER DOOR'}</strong>
-                    ${state.doorUnlocked ? `<span class="badge-ok">✓ ${lang === 'da' ? 'ÅBNET' : 'UNLOCKED'}</span>` : ''}
-                </div>
-                ${!state.doorUnlocked ? `
+            ${!state.doorUnlocked ? `
+                <div class="phase-card">
+                    <div class="phase-title-bar">
+                        <strong>🚪 ${lang === 'da' ? 'JOMSBORGS YDERDØR' : 'JOMSBORG OUTER DOOR'}</strong>
+                    </div>
                     <div class="stamp-input-group">
                         <input type="text" id="m2-door-input" autocapitalize="characters" autocomplete="off" spellcheck="false"
                             placeholder="${lang === 'da' ? 'DØRVAGTENS ADGANGSORD...' : 'DOOR PASSCODE...'}">
                         <button type="button" id="btn-unlock-jomsborg" class="btn btn-primary">${lang === 'da' ? 'LUK OP' : 'ENTER'}</button>
                     </div>
-                ` : `
-                    <p class="solved-note">✓ ${lang === 'da'
-                        ? 'Døren til det indendørs kursus på Jomsborg er åben.'
-                        : 'The door to the indoor course at Jomsborg is open.'}</p>
-                `}
-            </div>
-
-            <div class="phase-card ${state.doorUnlocked ? '' : 'locked-phase'}" style="margin-top: 16px;">
-                <div class="phase-title-bar">
-                    <strong>💣 ${lang === 'da' ? 'ARBEJDSBÆNKEN PÅ JOMSBORG' : 'JOMSBORG WORKBENCH'}</strong>
-                    ${state.doorUnlocked && !state.benchVerified ? `
-                        <button type="button" id="btn-reset-m2-bench" class="btn btn-sm btn-muted" ${state.assemblyQueue.length === 0 ? 'disabled' : ''}>
-                            ${lang === 'da' ? 'Tøm bænken' : 'Clear bench'}
-                        </button>
-                    ` : ''}
+                </div>
+            ` : `
+                <div class="step-done-strip">
+                    <span>✓ ${lang === 'da' ? 'Yderdøren på Jomsborg er låst op (»Græshopper«)' : 'Jomsborg outer door unlocked (\'Grasshoppers\')'}</span>
                 </div>
 
-                ${state.doorUnlocked ? `
+                <div class="phase-card fade-in" style="margin-top: 12px;">
+                    <div class="phase-title-bar">
+                        <strong>💣 ${lang === 'da' ? 'ARBEJDSBÆNKEN PÅ JOMSBORG' : 'JOMSBORG WORKBENCH'}</strong>
+                        ${!state.benchVerified ? `
+                            <button type="button" id="btn-reset-m2-bench" class="btn btn-sm btn-muted" ${state.assemblyQueue.length === 0 ? 'disabled' : ''}>
+                                ${lang === 'da' ? 'Tøm bænken' : 'Clear bench'}
+                            </button>
+                        ` : ''}
+                    </div>
+
                     <div class="open-bench-tray">
                         ${state.assemblyQueue.length === 0 ? `
                             <span class="slot-placeholder">${lang === 'da' ? 'Arbejdsbænken er tom' : 'Workbench is empty'}</span>
@@ -107,64 +105,84 @@ function renderSchoolCourseAndBench(mission, state) {
                             </div>
                         </div>
                     `}
-                ` : `
-                    <div class="locked-phase-msg">🔒 ${lang === 'da' ? 'Yderdøren til Jomsborg er låst.' : 'Jomsborg\'s outer door is locked.'}</div>
-                `}
-            </div>
+                </div>
+            `}
         </div>
     `;
 }
 
 function renderResistanceScheduleAndSOE(mission, state) {
     const lang = getLang();
+    const tab = state.activeTab || 1;
+
     return `
         <div class="dossier-workstation">
-            <div class="schedule-box">
-                <span class="calc-box-title">📅 ${lang === 'da' ? 'KURSUSPLAN FOR DÆKKURSET:' : 'COVER COURSE SCHEDULE:'}</span>
-                <div class="schedule-cards">
-                    ${mission.coverSchedule.map(row => `
-                        <div class="schedule-row-card">
-                            <strong>${pick(row.condition)}</strong>
-                            <div>${pick(row.subject)}</div>
+            <div class="folder-tabs-bar">
+                <button type="button" class="folder-tab-btn ${tab === 1 ? 'active' : ''}" data-m2-tab="1">
+                    1. ${lang === 'da' ? 'Kursusplan' : 'Course Schedule'}
+                </button>
+                <button type="button" class="folder-tab-btn ${tab === 2 ? 'active' : ''}" data-m2-tab="2">
+                    2. ${lang === 'da' ? 'Sabotageforskrifter' : 'Sabotage Manual'}
+                </button>
+            </div>
+
+            ${tab === 1 ? `
+                <div class="folder-tab-pane fade-in">
+                    <div class="schedule-box">
+                        <span class="calc-box-title">📅 ${lang === 'da' ? 'KURSUSPLAN FOR DÆKKURSET:' : 'COVER COURSE SCHEDULE:'}</span>
+                        <div class="schedule-cards">
+                            ${mission.coverSchedule.map(row => `
+                                <div class="schedule-row-card">
+                                    <strong>${pick(row.condition)}</strong>
+                                    <div>${pick(row.subject)}</div>
+                                </div>
+                            `).join('')}
                         </div>
-                    `).join('')}
-                </div>
-                <p class="small-instrux" style="margin: 8px 0 0;"><em>${pick(mission.scheduleNote)}</em></p>
-            </div>
-
-            <div class="manual-rules-list" style="margin-top: 16px;">
-                <span class="calc-box-title">📖 ${lang === 'da' ? 'DENCKERS SABOTAGEFORSKRIFTER:' : 'DENCKER\'S SABOTAGE MANUAL:'}</span>
-                ${mission.soeRules.map(r => `
-                    <div class="manual-rule-card">
-                        <div class="rule-title">${pick(r.title)}</div>
-                        <p class="rule-text">${pick(r.text)}</p>
+                        <p class="small-instrux" style="margin: 8px 0 0;"><em>${pick(mission.scheduleNote)}</em></p>
                     </div>
-                `).join('')}
-            </div>
-
-            <div class="safe-container">
-                <div class="safe-header">
-                    <h4>📻 ${lang === 'da' ? 'KVITTERING FOR NATTENS LADNING' : 'AUTHORIZE TONIGHT\'S CHARGE'}</h4>
-                    <p>${lang === 'da'
-                        ? 'Indtast sabotagegruppens kodenavn fra ammunitionskassen på Jomsborg:'
-                        : 'Enter the sabotage group codename from the ammunition crate at Jomsborg:'}</p>
-                </div>
-
-                ${!state.batchApproved ? `
-                    <div class="safe-keypad">
-                        <input type="text" id="m2-batch-input" autocapitalize="characters" autocomplete="off" spellcheck="false"
-                            placeholder="${lang === 'da' ? 'KODENAVN...' : 'CODENAME...'}" class="safe-input" style="width: 210px;">
-                        <button type="button" id="btn-approve-m2" class="btn btn-primary">${lang === 'da' ? 'GODKEND' : 'AUTHORIZE'}</button>
+                    <div style="margin-top: 12px; text-align: right;">
+                        <button type="button" class="btn btn-sm btn-muted" data-m2-tab="2">
+                            ${lang === 'da' ? 'Gå til 2. Sabotageforskrifter ➔' : 'Go to 2. Sabotage Manual ➔'}
+                        </button>
                     </div>
-                ` : `
-                    <div class="safe-opened-box fade-in">
-                        <div class="stamp-reveal">
-                            <span class="stamp-title">${lang === 'da' ? 'GODKENDT AF DENCKER:' : 'APPROVED BY DENCKER:'}</span>
-                            <div class="big-stamp" style="color: #4ade80; border-color: #4ade80;">»RADISERNE« KLAR</div>
+                </div>
+            ` : `
+                <div class="folder-tab-pane fade-in">
+                    <div class="manual-rules-list" style="margin-top: 4px;">
+                        <span class="calc-box-title">📖 ${lang === 'da' ? 'DENCKERS SABOTAGEFORSKRIFTER:' : 'DENCKER\'S SABOTAGE MANUAL:'}</span>
+                        ${mission.soeRules.map(r => `
+                            <div class="manual-rule-card">
+                                <div class="rule-title">${pick(r.title)}</div>
+                                <p class="rule-text">${pick(r.text)}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="safe-container">
+                        <div class="safe-header">
+                            <h4>📻 ${lang === 'da' ? 'KVITTERING FOR NATTENS LADNING' : 'AUTHORIZE TONIGHT\'S CHARGE'}</h4>
+                            <p>${lang === 'da'
+                                ? 'Indtast sabotagegruppens kodenavn fra ammunitionskassen på Jomsborg:'
+                                : 'Enter the sabotage group codename from the ammunition crate at Jomsborg:'}</p>
                         </div>
+
+                        ${!state.batchApproved ? `
+                            <div class="safe-keypad">
+                                <input type="text" id="m2-batch-input" autocapitalize="characters" autocomplete="off" spellcheck="false"
+                                    placeholder="${lang === 'da' ? 'KODENAVN...' : 'CODENAME...'}" class="safe-input safe-input-word">
+                                <button type="button" id="btn-approve-m2" class="btn btn-primary">${lang === 'da' ? 'GODKEND' : 'AUTHORIZE'}</button>
+                            </div>
+                        ` : `
+                            <div class="safe-opened-box fade-in">
+                                <div class="stamp-reveal">
+                                    <span class="stamp-title">${lang === 'da' ? 'GODKENDT AF DENCKER:' : 'APPROVED BY DENCKER:'}</span>
+                                    <div class="big-stamp" style="color: #4ade80; border-color: #4ade80;">»RADISERNE« KLAR</div>
+                                </div>
+                            </div>
+                        `}
                     </div>
-                `}
-            </div>
+                </div>
+            `}
         </div>
     `;
 }
@@ -172,7 +190,7 @@ function renderResistanceScheduleAndSOE(mission, state) {
 function setupSchoolM2(container, char, mission, state, onComplete) {
     const lang = getLang();
     const saveAndRefresh = () => {
-        localStorage.setItem('vih_m2_v5_state', JSON.stringify(state));
+        localStorage.setItem('vih_m2_v7_state', JSON.stringify(state));
         initMission2(container, char, mission, onComplete);
     };
 
@@ -232,14 +250,25 @@ function setupSchoolM2(container, char, mission, state, onComplete) {
 
 function setupResistanceM2(container, char, mission, state, onComplete) {
     const lang = getLang();
+    const saveAndRefresh = () => {
+        localStorage.setItem('vih_m2_v7_state', JSON.stringify(state));
+        initMission2(container, char, mission, onComplete);
+    };
+
+    container.querySelectorAll('[data-m2-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            state.activeTab = parseInt(btn.getAttribute('data-m2-tab'), 10);
+            saveAndRefresh();
+        });
+    });
+
     const approveBtn = container.querySelector('#btn-approve-m2');
     if (approveBtn) {
         approveBtn.addEventListener('click', () => {
             const input = container.querySelector('#m2-batch-input');
             if (matchesCode(input.value, mission.validBatchCodes)) {
                 state.batchApproved = true;
-                localStorage.setItem('vih_m2_v5_state', JSON.stringify(state));
-                initMission2(container, char, mission, onComplete);
+                saveAndRefresh();
             } else {
                 showNotice(lang === 'da'
                     ? "Forkert kodenavn."

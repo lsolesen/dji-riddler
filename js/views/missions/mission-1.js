@@ -3,7 +3,7 @@ import { showNotice } from '../../app.js';
 import { getLang, pick, matchesCode } from '../../i18n.js';
 
 export function initMission1(container, char, missionData, onComplete) {
-    let state = JSON.parse(localStorage.getItem('vih_m1_v5_state') || JSON.stringify({
+    let state = JSON.parse(localStorage.getItem('vih_m1_v7_state') || JSON.stringify({
         assignments: { r12: null, r15: null, r18: null, r24: null },
         inspectedId: "thomsen",
         roomsVerified: false,
@@ -33,71 +33,71 @@ function renderSchoolYearbookAndRooms(mission, state) {
 
     return `
         <div class="dossier-workstation">
-            <div class="yearbook-board-frame">
-                <div class="yearbook-title-strip">DEN JYSKE IDRÆTSSKOLE • VINTERHOLDET 1944–45</div>
-                <div class="yearbook-photo-stage">
-                    <img src="${mission.classPhoto}" alt="Vinterholdet 1944-45" class="yearbook-board-img">
-                    <div class="yearbook-grid-overlay">
-                        ${mission.portraits.map(p => {
-                            const isInspected = state.inspectedId === p.id;
-                            const isAssigned = assignedIds.includes(p.id);
+            ${!state.roomsVerified ? `
+                <div class="yearbook-board-frame">
+                    <div class="yearbook-title-strip">DEN JYSKE IDRÆTSSKOLE • VINTERHOLDET 1944–45</div>
+                    <div class="yearbook-photo-stage">
+                        <img src="${mission.classPhoto}" alt="Vinterholdet 1944-45" class="yearbook-board-img">
+                        <div class="yearbook-grid-overlay">
+                            ${mission.portraits.map(p => {
+                                const isInspected = state.inspectedId === p.id;
+                                const isAssigned = assignedIds.includes(p.id);
+                                return `
+                                    <button type="button"
+                                        class="yearbook-hotspot ${isInspected ? 'inspected' : ''} ${isAssigned ? 'assigned' : ''}"
+                                        data-person-id="${p.id}">
+                                        ${isAssigned ? `<span class="yb-check-badge">✓</span>` : ''}
+                                        <span class="yb-script-caption">${p.nameOnBoard}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="inspected-person-card ${activePerson.selectable ? 'selectable-person' : 'landmark-person'}">
+                    <div class="inspected-person-head">
+                        <div>
+                            <strong>${activePerson.nameOnBoard}</strong>
+                            ${activePerson.roleBadge
+                                ? `<span class="landmark-role-pill" style="margin-left: 8px;">${pick(activePerson.roleBadge)}</span>`
+                                : `<span class="photo-coord-tag" style="margin-left: 8px;">${pick(activePerson.tag)}</span>`}
+                        </div>
+                    </div>
+                    <p class="inspected-person-bio">${pick(activePerson.visualNote)}</p>
+                </div>
+
+                <div class="slots-assignment-box">
+                    <div class="box-sub-header">
+                        <span>🔑 ${lang === 'da' ? 'LEDIGE VÆRELSER I HOVEDBYGNINGEN:' : 'AVAILABLE ROOMS IN MAIN BUILDING:'}</span>
+                    </div>
+                    <div class="role-slots-stack">
+                        ${mission.roomsToFill.map(room => {
+                            const chosenId = state.assignments[room.roomId];
+                            const chosenPerson = mission.portraits.find(x => x.id === chosenId);
                             return `
-                                <button type="button"
-                                    class="yearbook-hotspot ${isInspected ? 'inspected' : ''} ${isAssigned ? 'assigned' : ''}"
-                                    data-person-id="${p.id}">
-                                    ${isAssigned ? `<span class="yb-check-badge">✓</span>` : ''}
-                                    <span class="yb-script-caption">${p.nameOnBoard}</span>
-                                </button>
+                                <div class="role-target-slot ${chosenPerson ? 'filled' : 'empty'} ${canAssignActive ? 'ready-to-place' : ''}" data-room-id="${room.roomId}">
+                                    <div class="slot-label-col">
+                                        <strong>${pick(room.label)}</strong>
+                                        <small class="room-sub-line">${pick(room.sub)}</small>
+                                    </div>
+                                    <div class="slot-value-col">
+                                        ${chosenPerson ? `
+                                            <span class="placed-person-chip">
+                                                ${chosenPerson.nameOnBoard}
+                                                <em class="chip-clear" data-clear-room="${room.roomId}">&times;</em>
+                                            </span>
+                                        ` : `
+                                            <span class="tap-to-place-hint">${canAssignActive
+                                                ? (lang === 'da' ? `➔ Indkvarter ${activePerson.nameOnBoard}` : `➔ Place ${activePerson.nameOnBoard}`)
+                                                : (lang === 'da' ? 'Ledigt' : 'Vacant')}</span>
+                                        `}
+                                    </div>
+                                </div>
                             `;
                         }).join('')}
                     </div>
-                </div>
-            </div>
 
-            <div class="inspected-person-card ${activePerson.selectable ? 'selectable-person' : 'landmark-person'}">
-                <div class="inspected-person-head">
-                    <div>
-                        <strong>${activePerson.nameOnBoard}</strong>
-                        ${activePerson.roleBadge
-                            ? `<span class="landmark-role-pill" style="margin-left: 8px;">${pick(activePerson.roleBadge)}</span>`
-                            : `<span class="photo-coord-tag" style="margin-left: 8px;">${pick(activePerson.tag)}</span>`}
-                    </div>
-                </div>
-                <p class="inspected-person-bio">${pick(activePerson.visualNote)}</p>
-            </div>
-
-            <div class="slots-assignment-box">
-                <div class="box-sub-header">
-                    <span>🔑 ${lang === 'da' ? 'LEDIGE VÆRELSER I HOVEDBYGNINGEN:' : 'AVAILABLE ROOMS IN MAIN BUILDING:'}</span>
-                </div>
-                <div class="role-slots-stack">
-                    ${mission.roomsToFill.map(room => {
-                        const chosenId = state.assignments[room.roomId];
-                        const chosenPerson = mission.portraits.find(x => x.id === chosenId);
-                        return `
-                            <div class="role-target-slot ${chosenPerson ? 'filled' : 'empty'} ${canAssignActive ? 'ready-to-place' : ''}" data-room-id="${room.roomId}">
-                                <div class="slot-label-col">
-                                    <strong>${pick(room.label)}</strong>
-                                    <small class="room-sub-line">${pick(room.sub)}</small>
-                                </div>
-                                <div class="slot-value-col">
-                                    ${chosenPerson ? `
-                                        <span class="placed-person-chip">
-                                            ${chosenPerson.nameOnBoard}
-                                            ${!state.roomsVerified ? `<em class="chip-clear" data-clear-room="${room.roomId}">&times;</em>` : ''}
-                                        </span>
-                                    ` : `
-                                        <span class="tap-to-place-hint">${canAssignActive
-                                            ? (lang === 'da' ? `➔ Indkvarter ${activePerson.nameOnBoard}` : `➔ Place ${activePerson.nameOnBoard}`)
-                                            : (lang === 'da' ? 'Ledigt' : 'Vacant')}</span>
-                                    `}
-                                </div>
-                            </div>
-                        `;
-                    }).join('')}
-                </div>
-
-                ${!state.roomsVerified ? `
                     <div style="margin-top: 12px; display: flex; justify-content: flex-end; gap: 8px;">
                         <button type="button" id="btn-clear-all-rooms" class="btn btn-sm btn-muted" ${filledCount > 0 ? '' : 'disabled'}>
                             ${lang === 'da' ? 'Ryd alle' : 'Clear all'}
@@ -106,35 +106,54 @@ function renderSchoolYearbookAndRooms(mission, state) {
                             ${lang === 'da' ? 'GODKEND VÆRELSESPLAN ➔' : 'APPROVE ROOM PLAN ➔'}
                         </button>
                     </div>
-                ` : ''}
-            </div>
+                </div>
+            ` : `
+                <div class="step-done-strip">
+                    <span>✓ ${lang === 'da'
+                        ? 'Værelsesplan: Vær. 12 (Holger Dencker) • Vær. 18 (Ole Lind) • Vær. 24 (Eigil Aasberg)'
+                        : 'Room Plan: Rm 12 (Holger Dencker) • Rm 18 (Ole Lind) • Rm 24 (Eigil Aasberg)'}</span>
+                </div>
 
-            ${state.roomsVerified ? `
-                <div class="resolution-box unlocked fade-in">
-                    <div class="clue-content">
-                        <h4>✓ ${lang === 'da' ? 'VÆRELSESPLAN GODKENDT' : 'ROOM PLAN APPROVED'}</h4>
+                ${!state.registryStamped ? `
+                    <div class="phase-card fade-in" style="margin-top: 12px;">
+                        <div class="phase-title-bar">
+                            <strong>📖 ${lang === 'da' ? 'FORSTANDERENS FORTROLIGE PROTOKOL' : 'PRINCIPAL\'S CONFIDENTIAL REGISTER'}</strong>
+                        </div>
                         <p class="small-instrux">${lang === 'da'
-                            ? 'Forstanderens lukkede elevprotokol kræver det virkelige borgerlige navn bag dæknavnet i Hovedbygningen:'
-                            : 'The Principal\'s confidential register requires the true civilian name behind the alias in the Main Building:'}</p>
+                            ? 'Notér det virkelige borgerlige navn bag dæknavnet i Hovedbygningen:'
+                            : 'Record the true civilian name behind the alias in the Main Building:'}</p>
 
                         <div class="stamp-input-group">
                             <input type="text" id="m1-realname-input" autocapitalize="characters" autocomplete="off" spellcheck="false"
-                                placeholder="${lang === 'da' ? 'FULDE BORGERLIGE NAVN...' : 'FULL REAL NAME...'}" ${state.registryStamped ? 'disabled' : ''}>
-                            <button type="button" id="btn-stamp-m1" class="btn btn-primary" ${state.registryStamped ? 'disabled' : ''}>
-                                ${lang === 'da' ? 'FORSEGL PROTOKOL' : 'SEAL REGISTER'}
+                                placeholder="${lang === 'da' ? 'FULDE BORGERLIGE NAVN...' : 'FULL REAL NAME...'}">
+                            <button type="button" id="btn-stamp-m1" class="btn btn-primary">
+                                ${lang === 'da' ? 'FORSEGL' : 'SEAL'}
                             </button>
                         </div>
                     </div>
-                </div>
-            ` : ''}
-
-            ${state.registryStamped ? `
-                <div class="approved-banner fade-in">
-                    ✓ ${lang === 'da'
-                        ? `PROTOKOL FORSEGLET: <strong>${mission.revealedIdentityDisplay}</strong> arbejder videre som Ole Lind.`
-                        : `REGISTER SEALED: <strong>${mission.revealedIdentityDisplay}</strong> continues undisturbed as Ole Lind.`}
-                </div>
-            ` : ''}
+                ` : `
+                    <div class="ledger-certificate-card fade-in" style="margin-top: 12px;">
+                        <div class="ledger-cert-top">
+                            <span class="ledger-school-mark">DEN JYSKE IDRÆTSSKOLE • FORTROLIGT BILAG</span>
+                            <span class="ledger-ink-stamp">${lang === 'da' ? 'FORSEGLET' : 'SEALED'}</span>
+                        </div>
+                        <div class="ledger-cert-grid">
+                            <div>
+                                <small>${lang === 'da' ? 'Indskrevet dæknavn' : 'Enrolled Alias'}</small>
+                                <strong>Ole Lind</strong>
+                            </div>
+                            <div>
+                                <small>${lang === 'da' ? 'Borgerligt navn' : 'True Identity'}</small>
+                                <strong>${mission.revealedIdentityDisplay}</strong>
+                            </div>
+                            <div>
+                                <small>${lang === 'da' ? 'Kvarter' : 'Quarters'}</small>
+                                <strong>${lang === 'da' ? 'Værelse 18 (Bagtrappen)' : 'Room 18 (Back Stairway)'}</strong>
+                            </div>
+                        </div>
+                    </div>
+                `}
+            `}
         </div>
     `;
 }
@@ -183,7 +202,7 @@ function renderResistanceDossiers(mission, state) {
 function setupSchoolInteractions(container, char, mission, state, onComplete) {
     const lang = getLang();
     const saveAndRefresh = () => {
-        localStorage.setItem('vih_m1_v5_state', JSON.stringify(state));
+        localStorage.setItem('vih_m1_v7_state', JSON.stringify(state));
         initMission1(container, char, mission, onComplete);
     };
 
@@ -277,7 +296,7 @@ function setupResistanceInteractions(container, char, mission, state, onComplete
             const input = container.querySelector('#m1-safe-input');
             if (input.value.trim() === mission.safeSumCode) {
                 state.safeUnlocked = true;
-                localStorage.setItem('vih_m1_v5_state', JSON.stringify(state));
+                localStorage.setItem('vih_m1_v7_state', JSON.stringify(state));
                 initMission1(container, char, mission, onComplete);
             } else {
                 showNotice(lang === 'da'

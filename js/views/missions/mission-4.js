@@ -3,7 +3,7 @@ import { showNotice } from '../../app.js';
 import { getLang, pick } from '../../i18n.js';
 
 export function initMission4(container, char, missionData, onComplete) {
-    let state = JSON.parse(localStorage.getItem('vih_m4_v5_state') || JSON.stringify({
+    let state = JSON.parse(localStorage.getItem('vih_m4_v7_state') || JSON.stringify({
         selectedRoutes: { 1: null, 2: null, 3: null },
         routeCleared: false,
         manifestVerified: false
@@ -21,45 +21,38 @@ export function initMission4(container, char, missionData, onComplete) {
 function renderRouteSection(mission, state, isModstand) {
     const lang = getLang();
     return `
-        <div class="phase-card ${state.routeCleared ? 'phase-solved' : ''}">
+        <div class="phase-card">
             <div class="phase-title-bar">
                 <strong>🚑 ${lang === 'da' ? 'RUTEN GENNEM VEJLE & NØRRESKOVEN' : 'ROUTE THROUGH VEJLE & NØRRESKOVEN'}</strong>
-                ${state.routeCleared ? `<span class="badge-ok">✓ ${lang === 'da' ? 'ANKOMMET' : 'ARRIVED'}</span>` : ''}
             </div>
 
-            ${!state.routeCleared ? `
-                <div class="stages-grid">
-                    ${mission.routes.map(r => {
-                        const list = isModstand ? r.resistanceChoices : r.schoolIntel;
-                        return `
-                            <div class="stage-card">
-                                <span class="stage-tag">${pick(r.title)}</span>
-                                <div class="stage-options">
-                                    ${list.map(c => `
-                                        <button type="button" class="route-btn ${state.selectedRoutes[r.stage] === c.id ? 'active' : ''}"
-                                            data-stage="${r.stage}" data-choice="${c.id}">
-                                            <strong>${pick(c.name)}</strong>
-                                            <small class="route-neutral-note">
-                                                ${pick(isModstand ? c.note : c.status)}
-                                            </small>
-                                        </button>
-                                    `).join('')}
-                                </div>
+            <div class="stages-grid">
+                ${mission.routes.map(r => {
+                    const list = isModstand ? r.resistanceChoices : r.schoolIntel;
+                    return `
+                        <div class="stage-card">
+                            <span class="stage-tag">${pick(r.title)}</span>
+                            <div class="stage-options">
+                                ${list.map(c => `
+                                    <button type="button" class="route-btn ${state.selectedRoutes[r.stage] === c.id ? 'active' : ''}"
+                                        data-stage="${r.stage}" data-choice="${c.id}">
+                                        <strong>${pick(c.name)}</strong>
+                                        <small class="route-neutral-note">
+                                            ${pick(isModstand ? c.note : c.status)}
+                                        </small>
+                                    </button>
+                                `).join('')}
                             </div>
-                        `;
-                    }).join('')}
-                </div>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
 
-                <div style="margin-top: 12px; text-align: right;">
-                    <button type="button" id="btn-confirm-route" class="btn btn-primary">
-                        ${lang === 'da' ? 'KØR VALGT RUTE ➔' : 'DRIVE SELECTED ROUTE ➔'}
-                    </button>
-                </div>
-            ` : `
-                <p class="solved-note">✓ ${lang === 'da'
-                    ? 'Ambulancen holder skærmet bag Jomsborg – 5 minutter før Gestapo når det gamle gemmested!'
-                    : 'The ambulance is parked unseen behind Jomsborg — 5 minutes ahead of the Gestapo!'}</p>
-            `}
+            <div style="margin-top: 12px; text-align: right;">
+                <button type="button" id="btn-confirm-route" class="btn btn-primary">
+                    ${lang === 'da' ? 'KØR VALGT RUTE ➔' : 'DRIVE SELECTED ROUTE ➔'}
+                </button>
+            </div>
         </div>
     `;
 }
@@ -68,20 +61,25 @@ function renderAmbulanceView(mission, state) {
     const lang = getLang();
     return `
         <div class="dossier-workstation">
-            <div class="weather-clue-banner">
-                🚑 ${lang === 'da'
-                    ? 'VOGNDATA (FORD V8 AMBULANCE): Totalvægt m. last: <strong>2,9 tons</strong> • Bredde over skærme: <strong>1,95 m</strong>'
-                    : 'VEHICLE SPECS (FORD V8 AMBULANCE): Loaded weight: <strong>2.9 tons</strong> • Total width: <strong>1.95 m</strong>'}
-            </div>
-
-            ${renderRouteSection(mission, state, true)}
-
-            <div class="phase-card ${state.routeCleared ? '' : 'locked-phase'}" style="margin-top: 16px;">
-                <div class="phase-title-bar">
-                    <strong>📦 ${lang === 'da' ? 'FRAGTSEDLEN BAGI AMBULANCEN' : 'CARGO MANIFEST IN AMBULANCE'}</strong>
+            ${!state.routeCleared ? `
+                <div class="weather-clue-banner">
+                    🚑 ${lang === 'da'
+                        ? 'VOGNDATA (FORD V8 AMBULANCE): Totalvægt m. last: <strong>2,9 tons</strong> • Bredde over skærme: <strong>1,95 m</strong>'
+                        : 'VEHICLE SPECS (FORD V8 AMBULANCE): Loaded weight: <strong>2.9 tons</strong> • Total width: <strong>1.95 m</strong>'}
+                </div>
+                ${renderRouteSection(mission, state, true)}
+            ` : `
+                <div class="step-done-strip">
+                    <span>✓ ${lang === 'da'
+                        ? 'Ford V8 ambulancen holder skærmet bag Jomsborg (5 min. forspring!)'
+                        : 'Ford V8 ambulance parked unseen behind Jomsborg (5 min lead!)'}</span>
                 </div>
 
-                ${state.routeCleared ? `
+                <div class="phase-card fade-in" style="margin-top: 12px;">
+                    <div class="phase-title-bar">
+                        <strong>📦 ${lang === 'da' ? 'FRAGTSEDLEN BAGI AMBULANCEN' : 'CARGO MANIFEST IN AMBULANCE'}</strong>
+                    </div>
+
                     <div class="dossiers-list">
                         ${mission.ambulanceCrates.map(cr => `
                             <div class="officer-dossier-card">
@@ -101,15 +99,11 @@ function renderAmbulanceView(mission, state) {
                         </div>
                     ` : `
                         <div class="approved-banner fade-in" style="margin-top: 14px;">
-                            ✓ ${lang === 'da'
-                                ? 'LASTEN ER FORDELT OG SKJULT!'
-                                : 'CARGO DISTRIBUTED AND CONCEALED!'}
+                            ✓ ${lang === 'da' ? 'LASTEN ER FORDELT OG SKJULT!' : 'CARGO DISTRIBUTED AND CONCEALED!'}
                         </div>
                     `}
-                ` : `
-                    <div class="locked-phase-msg">🔒 ${lang === 'da' ? 'Få først ambulancen frem til Jomsborg.' : 'Reach Jomsborg with the ambulance first.'}</div>
-                `}
-            </div>
+                </div>
+            `}
         </div>
     `;
 }
@@ -118,14 +112,20 @@ function renderSchoolUnloadView(mission, state) {
     const lang = getLang();
     return `
         <div class="dossier-workstation">
-            ${renderRouteSection(mission, state, false)}
-
-            <div class="phase-card ${state.routeCleared ? '' : 'locked-phase'}" style="margin-top: 16px;">
-                <div class="phase-title-bar">
-                    <strong>🏠 ${lang === 'da' ? 'SKOLENS MULIGE GEMMESTEDER' : 'AVAILABLE SCHOOL HIDING SPOTS'}</strong>
+            ${!state.routeCleared ? `
+                ${renderRouteSection(mission, state, false)}
+            ` : `
+                <div class="step-done-strip">
+                    <span>✓ ${lang === 'da'
+                        ? 'Ford V8 ambulancen holder skærmet bag Jomsborg (5 min. forspring!)'
+                        : 'Ford V8 ambulance parked unseen behind Jomsborg (5 min lead!)'}</span>
                 </div>
 
-                ${state.routeCleared ? `
+                <div class="phase-card fade-in" style="margin-top: 12px;">
+                    <div class="phase-title-bar">
+                        <strong>🏠 ${lang === 'da' ? 'SKOLENS MULIGE GEMMESTEDER' : 'AVAILABLE SCHOOL HIDING SPOTS'}</strong>
+                    </div>
+
                     <div class="dossiers-list">
                         ${mission.hidingSpots.map(sp => `
                             <div class="officer-dossier-card">
@@ -150,10 +150,8 @@ function renderSchoolUnloadView(mission, state) {
                                 : '5 MINUTES AHEAD OF THE GESTAPO — ALL HIDDEN!'}
                         </div>
                     `}
-                ` : `
-                    <div class="locked-phase-msg">🔒 ${lang === 'da' ? 'Få først ambulancen frem til Jomsborg.' : 'Reach Jomsborg with the ambulance first.'}</div>
-                `}
-            </div>
+                </div>
+            `}
         </div>
     `;
 }
@@ -161,7 +159,7 @@ function renderSchoolUnloadView(mission, state) {
 function setupM4Interactions(container, char, mission, state, onComplete) {
     const lang = getLang();
     const saveAndRefresh = () => {
-        localStorage.setItem('vih_m4_v5_state', JSON.stringify(state));
+        localStorage.setItem('vih_m4_v7_state', JSON.stringify(state));
         initMission4(container, char, mission, onComplete);
     };
 

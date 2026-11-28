@@ -32,15 +32,7 @@ body {
 }
 
 /* Vintage overlay for korn og papirstruktur */
-.vintage-overlay {
-    position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background-image: radial-gradient(circle, transparent 50%, rgba(0,0,0,0.15)), 
-                      url('https://www.transparenttextures.com/patterns/cardboard-flat.png');
-    pointer-events: none;
-    z-index: 999;
-    opacity: 0.8;
-}
+.vintage-overlay { display: none !important; }
 
 /* Skrift */
 h1, h2, h3, .stamp {
@@ -460,7 +452,7 @@ h1, h2, h3, .stamp {
     width: 100vw;
     height: 100vh;
     background: rgba(15, 14, 12, 0.75);
-    backdrop-filter: blur(2px);
+    
     z-index: 1000;
     display: flex;
     align-items: center;
@@ -4543,4 +4535,1026 @@ h1, h2, h3, .stamp {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+}
+
+/* ==================== V6: QR-PLAKAT, KOMPAKT TOPBAR, NUL MOBIL-OVERFLOW & NUL SCROLL-LAG ==================== */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html, body {
+    overflow-x: hidden;
+    max-width: 100vw;
+}
+
+/* Statisk papir-look direkte på #app (ingen fixed overlay = 60fps glidende scroll på mobil!) */
+#app {
+    background-color: var(--bg-paper);
+    background-image:
+        radial-gradient(ellipse at center, rgba(255,253,245,0.35) 0%, rgba(196,186,158,0.28) 100%),
+        repeating-linear-gradient(0deg, rgba(59,58,54,0.015) 0px, rgba(59,58,54,0.015) 1px, transparent 1px, transparent 3px);
+    padding: 18px 22px 26px;
+    overflow-x: hidden;
+}
+
+.scene-container,
+.dossier-workstation,
+.asymmetric-playfield,
+.phase-card,
+.safe-container,
+.safe-opened-box,
+.resolution-box,
+.secret-box,
+.approved-banner {
+    max-width: 100%;
+}
+
+/* 1. STORSKÆRMS-PLAKAT ("FORSIDE FØR FORSIDEN" MED QR-KODE) */
+.poster-header {
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+}
+
+.poster-header h1 {
+    margin: 4px 0 4px 0;
+    font-size: clamp(1.45rem, 4.5vw, 2.2rem);
+    letter-spacing: 0.03em;
+}
+
+.poster-header .subtitle {
+    margin: 0;
+    font-size: 0.95rem;
+    color: #4a463d;
+}
+
+.poster-main-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 0.95fr;
+    gap: 20px;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.poster-hero-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border: 3px solid var(--border-color);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+}
+
+.poster-qr-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: stretch;
+}
+
+.qr-frame-box {
+    background: #fffdf8;
+    border: 2px solid var(--border-color);
+    border-radius: 6px;
+    padding: 14px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.qr-svg-wrap {
+    width: min(195px, 58vw);
+    margin: 0 auto 8px auto;
+    border: 1px solid #d4cfc0;
+    line-height: 0;
+}
+
+.qr-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.qr-scan-caption {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.35;
+    color: #2f2d28;
+    font-weight: bold;
+}
+
+.poster-start-btn {
+    padding: 14px 18px;
+    font-size: 1.05rem;
+}
+
+.poster-link-btn {
+    background: transparent;
+    border: 1px solid rgba(59, 58, 54, 0.45);
+    border-radius: 4px;
+    padding: 4px 9px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.75rem;
+    color: #4a463d;
+    cursor: pointer;
+}
+
+.poster-link-btn:hover {
+    background: rgba(0,0,0,0.06);
+}
+
+/* 2. SLANK 1-LINJES TOPBJÆLKE PÅ MISSIONER */
+.game-header.slim-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 0 0 8px 0;
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(59, 58, 54, 0.4);
+}
+
+.slim-player-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #dfdac3;
+    border: 2px solid var(--border-color);
+    border-radius: 30px;
+    padding: 3px 11px 3px 4px;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--text-dark);
+    min-height: 36px;
+    max-width: calc(100% - 78px);
+}
+
+.slim-player-pill.skole { border-color: var(--blue-army); }
+.slim-player-pill.modstand { border-color: var(--green-resist); }
+
+.slim-avatar-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1.5px solid var(--border-color);
+    flex-shrink: 0;
+    background: #111;
+}
+
+.slim-avatar-circle img.avatar-crop {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    transform: none !important;
+    display: block;
+}
+
+.slim-player-name {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.86rem;
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.slim-caret {
+    font-size: 0.75rem;
+    color: #555;
+    flex-shrink: 0;
+}
+
+.slim-chapter-stamp {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.82rem;
+    font-weight: bold;
+    background: #2b2a27;
+    color: #f4efe1;
+    padding: 4px 9px;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+}
+
+/* 3. KOMPAKT BILLEDE + TÆT AFSTAND MELLEM OVERSKRIFT OG TEKST */
+.mission-banner {
+    position: relative;
+    margin-bottom: 8px;
+    border-width: 2px;
+}
+
+.banner-period-tag {
+    position: absolute;
+    bottom: 6px;
+    left: 6px;
+    background: rgba(24, 23, 20, 0.86);
+    color: #f6eed9;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.72rem;
+    padding: 3px 8px;
+    border-radius: 3px;
+    border: 1px solid rgba(255,255,255,0.22);
+    max-width: calc(100% - 12px);
+}
+
+.briefing-box.compact-briefing {
+    margin-bottom: 10px;
+}
+
+.briefing-box.compact-briefing h2,
+.briefing-box h2 {
+    margin: 0 0 4px 0;
+    font-size: clamp(1.08rem, 4.4vw, 1.38rem);
+    line-height: 1.22;
+}
+
+.briefing-box.compact-briefing .briefing-desc,
+.briefing-box p {
+    margin: 0 0 8px 0;
+    font-size: 0.94rem;
+    line-height: 1.42;
+}
+
+.vintage-header.compact-mobile {
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+}
+
+.vintage-header.compact-mobile h1,
+.vintage-header.compact-mobile h2 {
+    margin: 2px 0 4px 0;
+    font-size: clamp(1.25rem, 5vw, 1.75rem);
+}
+
+.vintage-header.compact-mobile p {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.visual-wrapper {
+    margin: 10px 0;
+}
+
+/* 4. SPILLERMENU MODAL MED SKJULTE HINTS */
+.modal-card {
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 18px;
+}
+
+.menu-section-block {
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed rgba(59, 58, 54, 0.25);
+}
+
+.menu-section-label {
+    display: block;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.78rem;
+    color: #555046;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+}
+
+.menu-bottom-row {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* 5. GARANTI MOD AT SVARBOKSE, KODER & TABELLER GÅR UD OVER MOBILKANTEN */
+.big-stamp {
+    font-size: clamp(1rem, 4.6vw, 1.75rem);
+    padding: 6px 12px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    transform: rotate(-1.5deg);
+    line-height: 1.2;
+}
+
+.big-code {
+    font-size: clamp(1.08rem, 4.8vw, 1.75rem);
+    letter-spacing: clamp(1px, 0.7vw, 4px);
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    display: inline-block;
+    line-height: 1.25;
+}
+
+.morse-code-big {
+    font-size: clamp(1.1rem, 4.8vw, 1.55rem);
+    letter-spacing: 0.12em;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.stamp-input-group {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    max-width: 100%;
+}
+
+.stamp-input-group input[type="text"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    font-family: 'Special Elite', monospace;
+    font-size: 16px; /* Forhindrer iOS auto-zoom! */
+    padding: 9px 10px;
+    border: 2px solid var(--border-color);
+    background: #fffdf9;
+    border-radius: 3px;
+}
+
+.safe-keypad {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    max-width: 100%;
+}
+
+.safe-input {
+    font-size: 1.5rem;
+    width: 120px;
+    max-width: 100%;
+    letter-spacing: 5px;
+    padding: 7px 8px;
+}
+
+.safe-input.safe-input-word {
+    width: min(100%, 240px);
+    font-size: 16px;
+    letter-spacing: 1.5px;
+    padding: 9px 10px;
+}
+
+.vintage-mini-table {
+    width: 100%;
+    max-width: 100%;
+    font-size: clamp(0.74rem, 2.7vw, 0.84rem);
+}
+
+.vintage-mini-table th,
+.vintage-mini-table td {
+    padding: 5px 6px;
+    overflow-wrap: anywhere;
+}
+
+/* 6. MOBIL-FINPUDSNING */
+@media (max-width: 640px) {
+    #app {
+        padding: 10px 11px 22px;
+    }
+
+    .poster-main-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .phase-card {
+        padding: 11px 10px;
+    }
+
+    .safe-container {
+        padding: 14px 12px;
+    }
+
+    .stamp-input-group,
+    .safe-keypad {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .stamp-input-group .btn,
+    .safe-keypad .btn,
+    .safe-input,
+    .safe-input.safe-input-word {
+        width: 100% !important;
+    }
+
+    .epilogue-theatre-card {
+        padding: 14px 12px;
+    }
+
+    .menu-bottom-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+/* ==================== V7: KANTFRI BILLEDER, FLOATING OVERLAY, PLAKAT & ROLIG MENU ==================== */
+
+/* 1. KANTFRI FULL-BLEED TOPBILLEDER PÅ ALLE SIDER */
+.hero-bleed-wrap {
+    position: relative;
+    margin: -18px -22px 14px -22px;
+    line-height: 0;
+    overflow: hidden;
+    background: #1c1b18;
+    border-bottom: 1px solid rgba(59, 58, 54, 0.25);
+}
+
+.hero-bleed-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.hero-top-gradient {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 68px;
+    background: linear-gradient(to bottom, rgba(14, 13, 11, 0.68) 0%, rgba(14, 13, 11, 0) 100%);
+    pointer-events: none;
+    z-index: 3;
+}
+
+.hero-overlay-bar {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    z-index: 8;
+    line-height: 1.2;
+}
+
+.overlay-player-chip,
+.overlay-glass-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(24, 23, 20, 0.78);
+    color: #f6f1e3;
+    border: 1px solid rgba(255, 250, 235, 0.28);
+    border-radius: 999px;
+    padding: 4px 11px 4px 5px;
+    cursor: pointer;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.78rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    transition: background-color 0.15s ease, transform 0.12s ease;
+    min-height: 34px;
+}
+
+.overlay-glass-pill {
+    padding: 5px 12px;
+}
+
+.overlay-player-chip:hover,
+.overlay-glass-pill:hover {
+    background: rgba(24, 23, 20, 0.92);
+}
+
+.overlay-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    flex-shrink: 0;
+}
+
+.overlay-avatar img.avatar-crop {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    transform: none !important;
+}
+
+.overlay-player-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 165px;
+    letter-spacing: 0.02em;
+}
+
+.overlay-caret {
+    font-size: 0.7rem;
+    opacity: 0.8;
+}
+
+.overlay-mission-pill {
+    background: rgba(24, 23, 20, 0.78);
+    color: #f6f1e3;
+    border: 1px solid rgba(255, 250, 235, 0.26);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.76rem;
+    letter-spacing: 0.05em;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.overlay-lang-wrap .lang-switcher {
+    border: 1px solid rgba(255, 250, 235, 0.35);
+    background: rgba(24, 23, 20, 0.75);
+    border-radius: 999px;
+}
+
+.overlay-lang-wrap .lang-btn {
+    color: #e8e2d2;
+    padding: 4px 9px;
+    font-size: 0.74rem;
+    min-height: 28px;
+}
+
+.overlay-lang-wrap .lang-btn.active {
+    background: #efebd8;
+    color: #1c1b18;
+}
+
+.hero-bleed-wrap .banner-period-tag {
+    bottom: 8px;
+    left: 10px;
+    z-index: 6;
+    background: rgba(24, 23, 20, 0.8);
+    border: 1px solid rgba(255, 250, 235, 0.2);
+    border-radius: 4px;
+    line-height: 1.2;
+}
+
+.clean-page-title {
+    text-align: center;
+    margin: 2px 0 12px 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(59, 58, 54, 0.25);
+}
+
+.clean-page-title h1,
+.clean-page-title h2 {
+    margin: 0 0 4px 0;
+    font-size: clamp(1.3rem, 4.8vw, 1.85rem);
+}
+
+.clean-page-title p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: #4d4940;
+}
+
+/* 2. NY STILREN STORSKÆRMS-PLAKAT ("FORSIDE FØR FORSIDEN") */
+.poster-bleed {
+    margin-bottom: 10px;
+    border-bottom: none;
+}
+
+.poster-hero-fade {
+    position: absolute;
+    inset: 38% 0 0 0;
+    background: linear-gradient(to bottom, rgba(239, 235, 216, 0) 0%, rgba(28, 26, 22, 0.68) 65%, rgba(28, 26, 22, 0.88) 100%);
+    pointer-events: none;
+}
+
+.poster-title-overlay {
+    position: absolute;
+    bottom: 14px;
+    left: 16px;
+    right: 16px;
+    text-align: center;
+    color: #fbf8ef;
+    line-height: 1.2;
+    z-index: 5;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+}
+
+.poster-eyebrow {
+    display: block;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.76rem;
+    letter-spacing: 0.14em;
+    color: #e6dec8;
+    margin-bottom: 4px;
+}
+
+.poster-title-overlay h1 {
+    margin: 0;
+    font-size: clamp(1.45rem, 4.8vw, 2.35rem);
+    letter-spacing: 0.04em;
+    color: #ffffff;
+}
+
+.poster-lead {
+    text-align: center;
+    font-size: 0.98rem;
+    color: #3f3c35;
+    margin: 6px 0 16px 0;
+}
+
+.poster-invite-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    background: #f8f5ea;
+    border: 1.5px solid rgba(59, 58, 54, 0.35);
+    border-radius: 8px;
+    padding: 18px 22px;
+    max-width: 620px;
+    margin: 0 auto;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.poster-qr-badge {
+    width: 148px;
+    flex-shrink: 0;
+    background: #ffffff;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #d5cfc0;
+    line-height: 0;
+}
+
+.poster-invite-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+}
+
+.poster-scan-instrux {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.42;
+    color: #2b2924;
+}
+
+.poster-cta-btn {
+    align-self: flex-start;
+    padding: 12px 22px;
+    border-radius: 4px;
+    font-size: 0.98rem;
+}
+
+/* 3. ROLIG, AFDÆMPET SPILLERMENU MODAL */
+.calm-menu-card {
+    background: #f5f1e4;
+    border: 2px solid #4a473f;
+    border-radius: 8px;
+    max-width: 430px;
+    padding: 18px 18px 14px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+}
+
+.calm-menu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(59, 58, 54, 0.25);
+}
+
+.calm-menu-header h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    letter-spacing: 0.04em;
+    color: #262420;
+}
+
+.calm-close-btn {
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: #555046;
+    cursor: pointer;
+    padding: 2px 6px;
+}
+
+.calm-menu-section {
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(59, 58, 54, 0.16);
+}
+
+.calm-label {
+    display: block;
+    font-size: 0.75rem;
+    font-family: 'Special Elite', monospace;
+    color: #635e52;
+    margin-bottom: 8px;
+    letter-spacing: 0.04em;
+}
+
+.calm-roles-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.calm-role-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-align: left;
+    background: #fcfaf3;
+    border: 1.5px solid #c5beab;
+    border-radius: 6px;
+    padding: 9px 11px;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--text-dark);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.calm-role-row:hover {
+    background: #f0ead9;
+}
+
+.calm-role-row.is-active {
+    border-color: #2f4f30;
+    background: #eef3ed;
+    cursor: default;
+}
+
+.calm-role-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1.5px solid #5a554a;
+    flex-shrink: 0;
+}
+
+.calm-role-avatar img.avatar-crop {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    transform: none !important;
+}
+
+.calm-role-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.calm-role-info strong {
+    font-size: 0.95rem;
+    color: #1f1e1b;
+}
+
+.calm-role-info small {
+    font-size: 0.78rem;
+    color: #5c574c;
+    font-style: italic;
+}
+
+.calm-active-pill {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.74rem;
+    color: #234225;
+    background: #d8e7d8;
+    padding: 4px 8px;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.calm-switch-pill {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.74rem;
+    color: #3b3933;
+    background: #e5dfd0;
+    border: 1px solid #b5ae9c;
+    padding: 4px 9px;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.calm-accordion-trigger {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ebe5d3;
+    border: 1px solid #bfb8a4;
+    border-radius: 5px;
+    padding: 9px 12px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.82rem;
+    color: #2f2d28;
+    cursor: pointer;
+}
+
+.calm-accordion-trigger:hover {
+    background: #e2dbc6;
+}
+
+.calm-hints-drawer {
+    padding-top: 10px;
+}
+
+.calm-sub-btn {
+    background: #fcfaf3;
+    border: 1px solid #8c8573;
+    border-radius: 4px;
+    padding: 6px 11px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.76rem;
+    color: #2b2924;
+    cursor: pointer;
+}
+
+.calm-menu-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.8rem;
+    color: #5c574c;
+}
+
+.calm-lang-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.calm-text-link,
+.calm-reset-link {
+    background: transparent;
+    border: none;
+    padding: 3px 4px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    color: #5c574c;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.calm-text-link.current {
+    font-weight: bold;
+    color: #1f1e1b;
+    text-decoration: none;
+}
+
+.calm-reset-link {
+    color: #7a2e28;
+}
+
+/* 4. PROGRES-STRIPS, FANEBLADE HOS EISFELDT & M1 PROTOKOL-BEVIS */
+.step-done-strip {
+    background: #e6efe6;
+    border: 1px solid #7ea380;
+    border-left: 4px solid var(--green-resist);
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    color: #1f3d21;
+}
+
+.step-done-strip.darkroom-done-strip {
+    background: #281919;
+    border-color: #4ade80;
+    color: #bbf7d0;
+}
+
+.folder-tabs-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 12px;
+    background: #dfd9c5;
+    padding: 4px;
+    border-radius: 6px;
+    border: 1px solid #b8b09c;
+}
+
+.folder-tab-btn {
+    border: none;
+    background: transparent;
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.8rem;
+    color: #4a463d;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.folder-tab-btn.active {
+    background: #fcfaf3;
+    color: #1a1917;
+    font-weight: bold;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+.ledger-certificate-card {
+    background: #fbf8ee;
+    border: 2px solid #4a463d;
+    border-radius: 6px;
+    padding: 14px 16px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.ledger-cert-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    border-bottom: 1px dashed #aba492;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+}
+
+.ledger-school-mark {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.74rem;
+    color: #5c574c;
+    letter-spacing: 0.05em;
+}
+
+.ledger-ink-stamp {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.78rem;
+    font-weight: bold;
+    color: var(--green-resist);
+    border: 2px solid var(--green-resist);
+    padding: 2px 8px;
+    border-radius: 3px;
+    transform: rotate(-2deg);
+}
+
+.ledger-cert-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+}
+
+.ledger-cert-grid small {
+    display: block;
+    font-size: 0.74rem;
+    color: #666055;
+    margin-bottom: 2px;
+}
+
+.ledger-cert-grid strong {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.95rem;
+    color: #1c1b18;
+}
+
+.interactive-role-bleed .role-split-hotspots {
+    top: 44px; /* Giver plads til Tilbage-knappen øverst til venstre */
+}
+
+@media (max-width: 640px) {
+    .hero-bleed-wrap {
+        margin: -10px -11px 10px -11px;
+    }
+
+    .hero-overlay-bar {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+    }
+
+    .poster-invite-card {
+        flex-direction: column;
+        text-align: center;
+        padding: 16px 14px;
+        gap: 14px;
+    }
+
+    .poster-cta-btn {
+        align-self: stretch;
+        width: 100%;
+    }
+
+    .folder-tab-btn {
+        font-size: 0.73rem;
+        padding: 7px 6px;
+    }
+}
+
+
+/* ==================== V8: 50/50 ROLLEBALANCE I M3 & M5 ==================== */
+.raid-choice-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 6px;
 }

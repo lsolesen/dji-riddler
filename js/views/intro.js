@@ -9,25 +9,25 @@ export function showIntro(container) {
 
     container.innerHTML = `
         <div class="scene-container fade-in">
-            <div class="top-utility-bar">
-                <span class="archive-tag">VIH // DJI ARKIV 1944–1945</span>
-                ${renderLangSwitcher()}
+            <div class="hero-bleed-wrap">
+                <img src="./images/intro-school.jpg" alt="Den Jyske Idrætsskole 1944" class="hero-bleed-img">
+                <div class="hero-top-gradient"></div>
+                <div class="hero-overlay-bar">
+                    <button type="button" id="btn-open-poster" class="overlay-glass-pill">${t('showPosterLink')}</button>
+                    <div class="overlay-lang-wrap">${renderLangSwitcher()}</div>
+                </div>
             </div>
 
-            <header class="vintage-header compact-mobile">
+            <header class="clean-page-title">
                 <h1>${t('appTitle')}</h1>
                 <p class="subtitle">${t('appSubtitle')}</p>
             </header>
 
-            <div class="visual-wrapper">
-                <img src="./images/intro-school.jpg" alt="Den Jyske Idrætsskole 1944" class="role-chooser-img">
-            </div>
-
-            <section class="briefing-box">
+            <section class="briefing-box compact-briefing">
                 <h2>${pick(introData.title)}</h2>
                 <p>${pick(introData.desc)}</p>
                 <p class="historical-credit">${pick(introData.subdesc)}</p>
-                <div class="secret-box" style="margin-top: 14px;">
+                <div class="secret-box" style="margin-top: 10px;">
                     <strong>${t('coopRuleTitle')}</strong> ${t('coopRuleText')}
                 </div>
             </section>
@@ -43,6 +43,10 @@ export function showIntro(container) {
 
     bindLangSwitcher(container);
 
+    container.querySelector('#btn-open-poster').addEventListener('click', () => {
+        updateState({ chapter: -1 });
+    });
+
     const contBtn = container.querySelector('#btn-continue-game');
     if (contBtn) {
         contBtn.addEventListener('click', () => {
@@ -51,7 +55,6 @@ export function showIntro(container) {
     }
 
     container.querySelector('#btn-start-game').addEventListener('click', () => {
-        resetGame();
-        updateState({ chapter: 1, role: null, team: null });
+        resetGame(1);
     });
 }

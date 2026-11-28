@@ -1,16 +1,28 @@
 // js/app.js
+import { showPoster } from './views/poster.js';
 import { showIntro } from './views/intro.js';
 import { showRoleChooser } from './views/roles.js';
 import { showMission } from './views/game.js';
 
 const defaultState = {
-    chapter: 0,   // 0 = Prolog/Intro, 1-6 = Missioner
-    role: null,    // thormod, eisfelt
-    team: null,    // Skole, Modstand
-    lang: 'da'     // 'da' | 'en'
+    chapter: -1,  // -1 = Storskærms-plakat med QR, 0 = Prolog/Forside, 1-6 = Missioner
+    role: null,   // thormod, eisfelt
+    team: null,   // Skole, Modstand
+    lang: 'da'    // 'da' | 'en'
 };
 
 export let gameState = { ...defaultState, ...JSON.parse(localStorage.getItem('vih_game_state') || '{}') };
+
+// Hvis spilleren har scannet QR-koden (?start=1), springes QR-plakaten over til Prolog (side 1)
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('start') === '1') {
+    if (gameState.chapter === -1) {
+        gameState.chapter = 0;
+        localStorage.setItem('vih_game_state', JSON.stringify(gameState));
+    }
+    const cleanUrl = window.location.origin + window.location.pathname;
+    window.history.replaceState({}, '', cleanUrl);
+}
 
 export function updateState(newState) {
     gameState = { ...gameState, ...newState };
@@ -25,20 +37,22 @@ export function setLanguage(lang) {
     }
 }
 
-// Rydder alle gåders fremskridt men bevarer valgt sprog
-export function resetGameStorage() {
+// Nulstiller alle missioner og sender spilleren tilbage til Prolog (chapter 0)
+export function resetGameStorage(targetChapter = 0) {
     const currentLang = gameState.lang || 'da';
     for (let i = 1; i <= 6; i++) {
         localStorage.removeItem(`vih_m${i}_v2_state`);
         localStorage.removeItem(`vih_m${i}_v3_state`);
         localStorage.removeItem(`vih_m${i}_v4_state`);
         localStorage.removeItem(`vih_m${i}_v5_state`);
+        localStorage.removeItem(`vih_m${i}_v7_state`);
+        localStorage.removeItem(`vih_m${i}_v8_state`);
         localStorage.removeItem(`vih_m${i}_state`);
         localStorage.removeItem(`vih_m${i}_puzzle_state`);
         localStorage.removeItem(`vih_m${i}_sabotage_state`);
         localStorage.removeItem(`vih_m${i}_progress`);
     }
-    updateState({ ...defaultState, lang: currentLang });
+    updateState({ ...defaultState, chapter: targetChapter, lang: currentLang });
 }
 
 export const resetGame = resetGameStorage;
@@ -47,6 +61,11 @@ export function render() {
     const app = document.getElementById('app');
     if (!app) return;
     document.documentElement.lang = gameState.lang || 'da';
+
+    if (gameState.chapter === -1) {
+        showPoster(app);
+        return;
+    }
 
     if (gameState.chapter === 0) {
         showIntro(app);
@@ -63,10 +82,9 @@ export function render() {
         return;
     }
 
-    resetGameStorage();
+    resetGameStorage(0);
 }
 
-// In-page besked-banner i 1940'er-stil (ingen browser alert())
 export function showNotice(message, type = 'error') {
     const existing = document.getElementById('game-notice-toast');
     if (existing) existing.remove();
@@ -86,10 +104,9 @@ export function showNotice(message, type = 'error') {
 
     setTimeout(() => {
         if (toast.parentNode) removeToast();
-    }, 5200);
+    }, 5000);
 }
 
-// Render sprog-omskifter til topbar
 export function renderLangSwitcher() {
     const current = gameState.lang || 'da';
     return `
