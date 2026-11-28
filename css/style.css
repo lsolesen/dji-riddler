@@ -4520,3 +4520,27 @@ h1, h2, h3, .stamp {
         padding: 1px 3px;
     }
 }
+
+/* ==================== V5 ÅBEN ARBEJDSBÆNK UDEN SLOT-TÆLLER ==================== */
+.open-bench-tray {
+    min-height: 54px;
+    background: #e9e4d3;
+    border: 2px dashed #7a7567;
+    border-radius: 5px;
+    padding: 10px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.bench-step-chip {
+    background: #fffdf7;
+    border: 2px solid var(--green-resist);
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 0.84rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}

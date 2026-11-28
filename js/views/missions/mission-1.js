@@ -3,7 +3,7 @@ import { showNotice } from '../../app.js';
 import { getLang, pick, matchesCode } from '../../i18n.js';
 
 export function initMission1(container, char, missionData, onComplete) {
-    let state = JSON.parse(localStorage.getItem('vih_m1_v4_state') || JSON.stringify({
+    let state = JSON.parse(localStorage.getItem('vih_m1_v5_state') || JSON.stringify({
         assignments: { r12: null, r15: null, r18: null, r24: null },
         inspectedId: "thomsen",
         roomsVerified: false,
@@ -62,16 +62,13 @@ function renderSchoolYearbookAndRooms(mission, state) {
                             ? `<span class="landmark-role-pill" style="margin-left: 8px;">${pick(activePerson.roleBadge)}</span>`
                             : `<span class="photo-coord-tag" style="margin-left: 8px;">${pick(activePerson.tag)}</span>`}
                     </div>
-                    ${canAssignActive ? `<span class="ready-assign-tag">${lang === 'da' ? 'Vælg et værelse herunder ▾' : 'Pick a room below ▾'}</span>` : ''}
                 </div>
                 <p class="inspected-person-bio">${pick(activePerson.visualNote)}</p>
             </div>
 
             <div class="slots-assignment-box">
                 <div class="box-sub-header">
-                    <span>🔑 ${lang === 'da'
-                        ? `LEDIGE VÆRELSER I HOVEDBYGNINGEN ( Indkvarter præcis 3 personer — ${filledCount}/3 valgt ):`
-                        : `AVAILABLE ROOMS IN MAIN BUILDING ( Quarter exactly 3 men — ${filledCount}/3 placed ):`}</span>
+                    <span>🔑 ${lang === 'da' ? 'LEDIGE VÆRELSER I HOVEDBYGNINGEN:' : 'AVAILABLE ROOMS IN MAIN BUILDING:'}</span>
                 </div>
                 <div class="role-slots-stack">
                     ${mission.roomsToFill.map(room => {
@@ -105,7 +102,7 @@ function renderSchoolYearbookAndRooms(mission, state) {
                         <button type="button" id="btn-clear-all-rooms" class="btn btn-sm btn-muted" ${filledCount > 0 ? '' : 'disabled'}>
                             ${lang === 'da' ? 'Ryd alle' : 'Clear all'}
                         </button>
-                        <button type="button" id="btn-verify-rooms" class="btn btn-primary" ${filledCount === 3 ? '' : 'disabled'}>
+                        <button type="button" id="btn-verify-rooms" class="btn btn-primary" ${filledCount > 0 ? '' : 'disabled'}>
                             ${lang === 'da' ? 'GODKEND VÆRELSESPLAN ➔' : 'APPROVE ROOM PLAN ➔'}
                         </button>
                     </div>
@@ -115,10 +112,10 @@ function renderSchoolYearbookAndRooms(mission, state) {
             ${state.roomsVerified ? `
                 <div class="resolution-box unlocked fade-in">
                     <div class="clue-content">
-                        <h4>✓ ${lang === 'da' ? 'INDKVARTERINGEN ER GODKENDT!' : 'ROOM ALLOCATION APPROVED!'}</h4>
-                        <p class="room-shout">📢 ${lang === 'da'
-                            ? 'Oplys nu Eisfeldt hvilket værelsesnummer hver af de tre profiler har fået, så han kan udregne koden til Bylederens skuffe. Indtast derefter Ole Linds virkelige borgerlige navn her:'
-                            : 'Tell Eisfeldt which room number each of the three profiles received so he can calculate the drawer code. Then enter Ole Lind\'s real civilian name here:'}</p>
+                        <h4>✓ ${lang === 'da' ? 'VÆRELSESPLAN GODKENDT' : 'ROOM PLAN APPROVED'}</h4>
+                        <p class="small-instrux">${lang === 'da'
+                            ? 'Forstanderens lukkede elevprotokol kræver det virkelige borgerlige navn bag dæknavnet i Hovedbygningen:'
+                            : 'The Principal\'s confidential register requires the true civilian name behind the alias in the Main Building:'}</p>
 
                         <div class="stamp-input-group">
                             <input type="text" id="m1-realname-input" autocapitalize="characters" autocomplete="off" spellcheck="false"
@@ -134,8 +131,8 @@ function renderSchoolYearbookAndRooms(mission, state) {
             ${state.registryStamped ? `
                 <div class="approved-banner fade-in">
                     ✓ ${lang === 'da'
-                        ? `DÆKIDENTITET SIKRET: Journalisten <strong>${mission.revealedIdentityDisplay}</strong> arbejder videre som Ole Lind!`
-                        : `COVER SECURED: Journalist <strong>${mission.revealedIdentityDisplay}</strong> continues undisturbed as Ole Lind!`}
+                        ? `PROTOKOL FORSEGLET: <strong>${mission.revealedIdentityDisplay}</strong> arbejder videre som Ole Lind.`
+                        : `REGISTER SEALED: <strong>${mission.revealedIdentityDisplay}</strong> continues undisturbed as Ole Lind.`}
                 </div>
             ` : ''}
         </div>
@@ -173,12 +170,9 @@ function renderResistanceDossiers(mission, state) {
                 ` : `
                     <div class="safe-opened-box fade-in">
                         <div class="stamp-reveal">
-                            <span class="stamp-title">${lang === 'da' ? 'SAND IDENTITET BAG DÆKNAVNET OLE LIND:' : 'TRUE IDENTITY BEHIND ALIAS OLE LIND:'}</span>
+                            <span class="stamp-title">${lang === 'da' ? 'PERSONMAPPE — DÆKNAVN OLE LIND:' : 'PERSONNEL FILE — ALIAS OLE LIND:'}</span>
                             <div class="big-stamp">${mission.revealedIdentityDisplay}</div>
                         </div>
-                        <p class="room-shout">📢 ${lang === 'da'
-                            ? `Fortæl Thormod navnet <strong>${mission.revealedIdentityDisplay}</strong>, så han kan forsegle protokollen!`
-                            : `Tell Thormod the name <strong>${mission.revealedIdentityDisplay}</strong> so he can seal the register!`}</p>
                     </div>
                 `}
             </div>
@@ -189,7 +183,7 @@ function renderResistanceDossiers(mission, state) {
 function setupSchoolInteractions(container, char, mission, state, onComplete) {
     const lang = getLang();
     const saveAndRefresh = () => {
-        localStorage.setItem('vih_m1_v4_state', JSON.stringify(state));
+        localStorage.setItem('vih_m1_v5_state', JSON.stringify(state));
         initMission1(container, char, mission, onComplete);
     };
 
@@ -222,16 +216,9 @@ function setupSchoolInteractions(container, char, mission, state, onComplete) {
             if (state.roomsVerified) return;
             const roomId = slot.getAttribute('data-room-id');
             const activePerson = mission.portraits.find(p => p.id === state.inspectedId);
-            const currentCount = Object.values(state.assignments).filter(Boolean).length;
 
             if (activePerson && activePerson.selectable) {
                 const alreadyPlacedKey = Object.keys(state.assignments).find(k => state.assignments[k] === activePerson.id);
-                if (!state.assignments[roomId] && !alreadyPlacedKey && currentCount >= 3) {
-                    showNotice(lang === 'da'
-                        ? "Der skal kun indkvarteres 3 personer! Fjern en person først (×), før du vælger et andet værelse."
-                        : "Only 3 men are to be quartered! Remove one (×) before placing another.");
-                    return;
-                }
                 if (alreadyPlacedKey) state.assignments[alreadyPlacedKey] = null;
                 state.assignments[roomId] = activePerson.id;
                 saveAndRefresh();
@@ -240,8 +227,8 @@ function setupSchoolInteractions(container, char, mission, state, onComplete) {
                 saveAndRefresh();
             } else {
                 showNotice(lang === 'da'
-                    ? "Forstander Thomsen bor allerede i forstanderboligen – vælg en af de øvrige på årsbilledet."
-                    : "Principal Thomsen lives in the Principal's residence — select one of the others on the yearbook board.");
+                    ? "Forstander Thomsen bor fast i forstanderboligen."
+                    : "Principal Thomsen lives permanently in the Principal's residence.");
             }
         });
     });
@@ -255,8 +242,8 @@ function setupSchoolInteractions(container, char, mission, state, onComplete) {
                 saveAndRefresh();
             } else {
                 showNotice(lang === 'da'
-                    ? "SIKKERHEDSBRUD I VÆRELSESPLANEN! Enten er et usikkert værelse taget i brug, en forkert person fra holdet er valgt, eller mændene passer ikke til værelsernes adgangsforhold."
-                    : "SECURITY BREACH IN ROOM PLAN! Either an unsafe dorm was used, the wrong person was picked, or the men do not match the room layouts.");
+                    ? "SIKKERHEDSBRUD I VÆRELSESPLANEN! Indkvarteringen kompromitterer gruppen."
+                    : "SECURITY BREACH! This room allocation compromises the group.");
             }
         });
     }
@@ -270,8 +257,8 @@ function setupSchoolInteractions(container, char, mission, state, onComplete) {
                 saveAndRefresh();
             } else {
                 showNotice(lang === 'da'
-                    ? "Forkert navn! Giv de 3 værelsesnumre til Eisfeldt, så han kan udregne koden til Bylederens skuffe."
-                    : "Wrong name! Give the 3 room numbers to Eisfeldt so he can calculate the drawer code.");
+                    ? "Forkert navn i protokollen."
+                    : "Incorrect name in the register.");
                 input.value = '';
             }
         });
@@ -290,12 +277,12 @@ function setupResistanceInteractions(container, char, mission, state, onComplete
             const input = container.querySelector('#m1-safe-input');
             if (input.value.trim() === mission.safeSumCode) {
                 state.safeUnlocked = true;
-                localStorage.setItem('vih_m1_v4_state', JSON.stringify(state));
+                localStorage.setItem('vih_m1_v5_state', JSON.stringify(state));
                 initMission1(container, char, mission, onComplete);
             } else {
                 showNotice(lang === 'da'
-                    ? "Forkert talkode! Husk formlen: (Værelsesnr. for Profil I × 2) + Profil II + Profil III."
-                    : "Wrong code! Check the formula: (Room # of Profile I × 2) + Profile II + Profile III.");
+                    ? "Skuffelåsen gav sig ikke – forkert talkode."
+                    : "The drawer lock did not budge — wrong code.");
                 input.value = '';
             }
         });

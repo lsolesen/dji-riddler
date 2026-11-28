@@ -2,7 +2,7 @@
 
 export const uiStrings = {
     da: {
-        appTitle: "KODENAVN: FLÆSKESTEGEN",
+        appTitle: "SKYGGERNE PÅ VINTERHOLDET",
         appSubtitle: "Den Jyske Idrætsskole & Modstandskampen 1944–1945",
         coopRuleTitle: "Samarbejdsregel i Globen:",
         coopRuleText: "Spillet spilles af to spillere på hver sin telefon/skærm. Kig aldrig på makkerens skærm – tal sammen, kryds jeres oplysninger, og knæk koderne i fællesskab!",

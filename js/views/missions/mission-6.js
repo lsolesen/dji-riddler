@@ -3,7 +3,7 @@ import { showNotice } from '../../app.js';
 import { getLang, pick } from '../../i18n.js';
 
 export function initMission6(container, char, missionData, onComplete) {
-    let state = JSON.parse(localStorage.getItem('vih_m6_v4_state') || JSON.stringify({
+    let state = JSON.parse(localStorage.getItem('vih_m6_v5_state') || JSON.stringify({
         bathTimer: 12,
         stripsDeveloped: false,
         cutOrder: [],
@@ -65,22 +65,22 @@ function renderSchoolDarkroom(mission, state) {
 
             <div class="chemical-station-box">
                 <div class="timer-control-panel">
-                    <span class="timer-label">${lang === 'da' ? 'Indstil nøjagtig fremkaldertid ud fra alle 3 målinger ovenfor:' : 'Set exact developing time from all 3 readings above:'}</span>
+                    <span class="timer-label">${lang === 'da' ? 'Fremkalderur (Agfa Rodinal):' : 'Developer Timer (Agfa Rodinal):'}</span>
                     <div class="timer-display">${state.bathTimer} ${lang === 'da' ? 'sekunder' : 'seconds'}</div>
 
                     ${!state.stripsDeveloped ? `
                         <div class="timer-btn-row">
                             <button type="button" class="btn btn-sm" id="btn-t-sub">- 1s</button>
-                            <button type="button" class="btn btn-sm" id="btn-t-add">+ 1s</button>
-                            <button type="button" class="btn btn-primary" id="btn-run-m6-bath">${lang === 'da' ? 'FREMKALD RULLERNE' : 'DEVELOP REELS'}</button>
+                            <button type="button" id="btn-t-add">+ 1s</button>
+                            <button type="button" id="btn-run-m6-bath">${lang === 'da' ? 'FREMKALD RULLERNE' : 'DEVELOP REELS'}</button>
                         </div>
-                    ` : `<span class="developed-status-badge">✓ ${lang === 'da' ? '2.800 METER FILM FREMKALDT FEJLFRIT!' : '2,800 METERS DEVELOPED FLAWLESSLY!'}</span>`}
+                    ` : `<span class="developed-status-badge">✓ ${lang === 'da' ? '2.800 METER FILM FREMKALDT' : '2,800 METERS DEVELOPED'}</span>`}
                 </div>
             </div>
 
             ${state.stripsDeveloped ? `
                 <div class="film-strips-viewer visible" style="margin-top: 16px;">
-                    <h4>🎞️ ${lang === 'da' ? 'DE 4 NYFREMKALDTE 16MM-RULLER' : 'THE 4 DEVELOPED 16MM REELS'}</h4>
+                    <h4>🎞️ ${lang === 'da' ? 'NYFREMKALDTE 16MM-RULLER' : 'DEVELOPED 16MM REELS'}</h4>
                     <div class="strips-grid">
                         ${mission.strips.map(s => `
                             <div class="strip-item-card">
@@ -95,12 +95,9 @@ function renderSchoolDarkroom(mission, state) {
 
                     ${!state.filmProjected ? `
                         <div class="projector-sync-box" style="margin-top: 16px;">
-                            <p class="small-instrux" style="color: #fecaca;">${lang === 'da'
-                                ? 'Når Eisfeldt har klippet de 4 ruller sammen på klippebordet, indtaster du de 4 rulle-bogstaver i rækkefølge for at starte fremviseren:'
-                                : 'Once Eisfeldt splices the 4 reels on the bench, enter the 4 reel letters in order to start the projector:'}</p>
                             <div class="stamp-input-group">
                                 <input type="text" id="m6-reel-order-input" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false"
-                                    placeholder="${lang === 'da' ? '4 BOGSTAVER...' : '4 LETTERS...'}">
+                                    placeholder="${lang === 'da' ? 'RULLERÆKKEFØLGE...' : 'REEL SEQUENCE...'}">
                                 <button type="button" id="btn-start-m6-proj" class="btn btn-primary">
                                     ${lang === 'da' ? 'START FREMVISER 📽️' : 'START PROJECTOR 📽️'}
                                 </button>
@@ -144,7 +141,7 @@ function renderResistanceEditor(mission, state) {
 
             <div class="editing-console-wrapper" style="margin-top: 16px;">
                 <div class="logbook-timeline">
-                    <h4>📅 ${lang === 'da' ? 'KLIPPEPLAN TIL FRIHEDSFONDENS FILM:' : 'SPLICING PLAN FOR THE FREEDOM FUND FILM:'}</h4>
+                    <h4>📅 ${lang === 'da' ? 'DREJEBOG TIL FRIHEDSFONDENS FILM:' : 'STORYBOARD FOR THE FREEDOM FUND FILM:'}</h4>
                     <div class="log-entries-list">
                         ${mission.logbook.map(e => `
                             <div class="log-entry-item">
@@ -157,7 +154,7 @@ function renderResistanceEditor(mission, state) {
                 </div>
 
                 <div class="splicing-bench" style="margin-top: 14px;">
-                    <h4>${lang === 'da' ? 'SAMMENKLIP RULLERNE (1–4):' : 'SPLICE THE REELS (1–4):'}</h4>
+                    <h4>${lang === 'da' ? 'KLIPPEBORD:' : 'SPLICING BENCH:'}</h4>
                     <div class="splicing-buttons-grid">
                         ${mission.strips.map(s => {
                             const idx = state.cutOrder.indexOf(s.id);
@@ -192,7 +189,7 @@ function renderResistanceEditor(mission, state) {
 function setupSchoolM6(container, char, mission, state, onComplete) {
     const lang = getLang();
     const saveAndRefresh = () => {
-        localStorage.setItem('vih_m6_v4_state', JSON.stringify(state));
+        localStorage.setItem('vih_m6_v5_state', JSON.stringify(state));
         initMission6(container, char, mission, onComplete);
     };
 
@@ -212,8 +209,8 @@ function setupSchoolM6(container, char, mission, state, onComplete) {
                 saveAndRefresh();
             } else {
                 showNotice(lang === 'da'
-                    ? "Forkert fremkaldertid! Oplys både temperatur, filmlængde OG om væsken er frisk eller genbrugt (2. bad) til Eisfeldt!"
-                    : "Wrong time! Report bath temperature, film length, AND whether the solution is fresh or 2nd-batch to Eisfeldt!");
+                    ? "Filmen blev over- eller underbelyst i badet – forkert sekundtal."
+                    : "Film over- or under-developed — wrong bath duration.");
             }
         });
     }
@@ -227,8 +224,8 @@ function setupSchoolM6(container, char, mission, state, onComplete) {
                 saveAndRefresh();
             } else {
                 showNotice(lang === 'da'
-                    ? "Forkert rulle-rækkefølge! Få de 4 bogstaver fra Eisfeldts godkendte klippeplan."
-                    : "Wrong reel sequence! Get the 4 letters from Eisfeldt's approved splicing bench.");
+                    ? "Forkert rullerækkefølge i fremviseren."
+                    : "Incorrect reel sequence in projector.");
             }
         });
     }
@@ -241,7 +238,7 @@ function setupSchoolM6(container, char, mission, state, onComplete) {
 function setupResistanceM6(container, char, mission, state, onComplete) {
     const lang = getLang();
     const saveAndRefresh = () => {
-        localStorage.setItem('vih_m6_v4_state', JSON.stringify(state));
+        localStorage.setItem('vih_m6_v5_state', JSON.stringify(state));
         initMission6(container, char, mission, onComplete);
     };
 
@@ -272,8 +269,8 @@ function setupResistanceM6(container, char, mission, state, onComplete) {
                 saveAndRefresh();
             } else {
                 showNotice(lang === 'da'
-                    ? "Klipperækkefølgen passer ikke til den historiske tidslinje! Læg mærke til årstiden i skoven, natte-ambulancen, gråpapiret i Vejle og bilen ved grænsen."
-                    : "Reel sequence doesn't match the timeline! Check the winter trees, the night ambulance, the grey paper in Vejle, and the post-surrender border car.");
+                    ? "Klipperækkefølgen stemmer ikke med drejebogens forløb."
+                    : "Reel sequence does not match the storyboard timeline.");
                 state.cutOrder = [];
                 saveAndRefresh();
             }

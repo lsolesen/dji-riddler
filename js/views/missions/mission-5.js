@@ -3,7 +3,7 @@ import { showNotice } from '../../app.js';
 import { getLang, pick, matchesCode } from '../../i18n.js';
 
 export function initMission5(container, char, missionData, onComplete) {
-    let state = JSON.parse(localStorage.getItem('vih_m5_v4_state') || JSON.stringify({
+    let state = JSON.parse(localStorage.getItem('vih_m5_v5_state') || JSON.stringify({
         raidChoices: { 1: null, 2: null, 3: null },
         raidSurvived: false,
         freq: 360,
@@ -31,7 +31,7 @@ function renderSchoolRaidAndScope(mission, state) {
         <div class="dossier-workstation">
             <div class="phase-card ${state.raidSurvived ? 'phase-solved' : ''}">
                 <div class="phase-title-bar">
-                    <strong>🚨 ${lang === 'da' ? 'TRIN 1: RAZZIAEN PÅ JOMSBORG (3. MAJ KL. 21:40)' : 'STEP 1: THE RAID ON JOMSBORG (MAY 3, 21:40)'}</strong>
+                    <strong>🚨 ${lang === 'da' ? 'RAZZIAEN PÅ JOMSBORG (3. MAJ KL. 21:40)' : 'THE RAID ON JOMSBORG (MAY 3, 21:40)'}</strong>
                     ${state.raidSurvived ? `<span class="badge-ok">✓ ${lang === 'da' ? 'AFVÆRGET' : 'CLEARED'}</span>` : ''}
                 </div>
 
@@ -42,7 +42,7 @@ function renderSchoolRaidAndScope(mission, state) {
                                 <strong>${pick(m.title)}</strong>
                                 <p class="officer-intel" style="margin: 6px 0 10px;">${pick(m.thormodSees)}</p>
                                 <div class="abc-pill-row">
-                                    <span>${lang === 'da' ? 'Valgt manøvre:' : 'Chosen tactic:'}</span>
+                                    <span>${lang === 'da' ? 'Handling:' : 'Action:'}</span>
                                     ${['A', 'B', 'C'].map(letter => `
                                         <button type="button" class="btn btn-sm abc-choice-btn ${state.raidChoices[m.step] === letter ? 'active' : ''}"
                                             data-raid-step="${m.step}" data-letter="${letter}">${letter}</button>
@@ -53,26 +53,25 @@ function renderSchoolRaidAndScope(mission, state) {
                     </div>
                     <div style="margin-top: 12px; text-align: right;">
                         <button type="button" id="btn-execute-bluff" class="btn btn-primary">
-                            ${lang === 'da' ? 'UDFØR DENCKERS AFLEDNING ➔' : 'EXECUTE DENCKER\'S BLUFF ➔'}
+                            ${lang === 'da' ? 'UDFØR AFLEDNING ➔' : 'EXECUTE MANEUVER ➔'}
                         </button>
                     </div>
                 ` : `
                     <p class="solved-note">✓ ${lang === 'da'
-                        ? 'Tyskerne fatter ingen mistanke til Aasbergs danske dagbog og glemmer alt om Denckers lommer! Han går roligt forbi de 3 vagtposter og advarer kammeraterne på Horsensvej!'
-                        : 'The Germans suspect nothing of Aasberg\'s Danish diary and never search Dencker! He walks calmly past all 3 sentries to warn Horsensvej!'}</p>
+                        ? 'Tyskerne overser Aasbergs danske dagbog og visiterer aldrig Dencker – han slipper ud forbi vagtposterne og advarer Horsensvej!'
+                        : 'The Germans overlook Aasberg\'s Danish diary and never search Dencker — he slips past the sentries to warn Horsensvej!'}</p>
                 `}
             </div>
 
             <div class="phase-card ${state.raidSurvived ? '' : 'locked-phase'}" style="margin-top: 16px;">
                 <div class="phase-title-bar">
-                    <strong>📻 ${lang === 'da' ? 'TRIN 2: 4. MAJ AFTEN – RADIOSENDEREN FRA AMBULANCEN' : 'STEP 2: MAY 4 EVENING – THE AMBULANCE RADIO'}</strong>
+                    <strong>📻 ${lang === 'da' ? '4. MAJ AFTEN – RADIOSENDEREN FRA AMBULANCEN' : 'MAY 4 EVENING – THE AMBULANCE RADIO'}</strong>
                 </div>
 
                 ${state.raidSurvived ? `
                     <div class="morse-banner-box">
-                        <span>${lang === 'da' ? '3-BOGSTAVS KALDESIGNAL FRA LONDON:' : '3-LETTER LONDON MORSE CALLSIGN:'}</span>
+                        <span>${lang === 'da' ? 'OPSNAPPET MORSE-KALDESIGNAL:' : 'INTERCEPTED MORSE CALLSIGN:'}</span>
                         <strong class="morse-code-big">${mission.morseSignalShownOnSchool}</strong>
-                        <small>${lang === 'da' ? 'Afkod alle 3 morsebogsstaver med Eisfeldt (Grundfrekvens + Tillæg + Forstærkning)!' : 'Decode all 3 Morse letters with Eisfeldt (Base + Offset + Gain)!'}</small>
                     </div>
 
                     <div class="oscilloscope-screen" id="scope-screen">
@@ -83,7 +82,7 @@ function renderSchoolRaidAndScope(mission, state) {
 
                     <div class="sliders-controls">
                         <div class="slider-group">
-                            <label>${lang === 'da' ? 'Samlet Frekvens:' : 'Total Frequency:'} <strong id="freq-val">${state.freq}</strong> kHz</label>
+                            <label>${lang === 'da' ? 'Frekvens:' : 'Frequency:'} <strong id="freq-val">${state.freq}</strong> kHz</label>
                             <input type="range" id="freq-slider" min="340" max="540" step="10" value="${state.freq}" ${state.signalSynced ? 'disabled' : ''}>
                         </div>
                         <div class="slider-group">
@@ -94,17 +93,17 @@ function renderSchoolRaidAndScope(mission, state) {
 
                     ${!state.signalSynced ? `
                         <div style="text-align: right; margin-top: 10px;">
-                            <button type="button" id="btn-lock-m5-radio" class="btn btn-primary">${lang === 'da' ? 'LÅS SIGNAL PÅ LONDON' : 'LOCK SIGNAL ON LONDON'}</button>
+                            <button type="button" id="btn-lock-m5-radio" class="btn btn-primary">${lang === 'da' ? 'LÅS MODTAGER' : 'LOCK RECEIVER'}</button>
                         </div>
                     ` : `
                         <div class="approved-banner victory fade-in" style="margin-top: 12px;">
                             🎉 ${lang === 'da'
-                                ? '»I DETTE ØJEBLIK MEDDELES DET, AT MONTGOMERY...« – DANMARK ER FRIT! Meld det til Eisfeldt!'
+                                ? '»I DETTE ØJEBLIK MEDDELES DET, AT MONTGOMERY...« — DANMARK ER FRIT!'
                                 : '\'AT THIS MOMENT IT IS ANNOUNCED THAT MONTGOMERY...\' — DENMARK IS FREE!'}
                         </div>
                     `}
                 ` : `
-                    <div class="locked-phase-msg">🔒 ${lang === 'da' ? 'Overlev først razziaen på Jomsborg i Trin 1.' : 'Survive the May 3rd raid at Jomsborg in Step 1 first.'}</div>
+                    <div class="locked-phase-msg">🔒 ${lang === 'da' ? 'Afværg først razziaen den 3. maj.' : 'Clear the May 3rd raid first.'}</div>
                 `}
             </div>
         </div>
@@ -158,23 +157,20 @@ function renderResistanceBluffAndMorse(mission, state) {
 
             <div class="safe-container" style="margin-top: 16px;">
                 <div class="safe-header">
-                    <h4>🇩🇰 ${lang === 'da' ? 'BEKRÆFT FRIHEDSBUDSKABET (4. MAJ KL. 20:36)' : 'CONFIRM LIBERATION MESSAGE (MAY 4, 20:36)'}</h4>
-                    <p>${lang === 'da'
-                        ? 'Når Thormod har låst BBC-signalet fast, indtaster du frihedsbudskabet:'
-                        : 'Once Thormod locks onto the BBC broadcast, enter the liberation phrase:'}</p>
+                    <h4>🇩🇰 ${lang === 'da' ? 'BEKRÆFT SÆRMELDINGEN (4. MAJ KL. 20:36)' : 'CONFIRM BROADCAST (MAY 4, 20:36)'}</h4>
                 </div>
 
                 ${!state.liberationComplete ? `
                     <div class="safe-keypad">
                         <input type="text" id="m5-lib-input" autocapitalize="characters" autocomplete="off" spellcheck="false"
-                            placeholder="${pick(mission.expectedPhrasePrompt)}" class="safe-input" style="width: 240px;">
-                        <button type="button" id="btn-confirm-m5" class="btn btn-primary">${lang === 'da' ? 'UDRÅB FRIHEDEN' : 'PROCLAIM FREEDOM'}</button>
+                            placeholder="${lang === 'da' ? 'SÆRMELDING...' : 'BROADCAST MESSAGE...'}" class="safe-input" style="width: 240px;">
+                        <button type="button" id="btn-confirm-m5" class="btn btn-primary">${lang === 'da' ? 'BEKRÆFT' : 'CONFIRM'}</button>
                     </div>
                 ` : `
                     <div class="approved-banner victory fade-in">
                         🎉 ${lang === 'da'
-                            ? 'DANMARK ER FRIT! Undergrundsorganisationen på Den Jyske Idrætsskole træder frem i lyset!'
-                            : 'DENMARK IS FREE! The underground organization at Den Jyske Idrætsskole steps into the light!'}
+                            ? 'DANMARK ER FRIT! Undergrundsorganisationen træder frem i lyset!'
+                            : 'DENMARK IS FREE! The underground organization steps into the light!'}
                     </div>
                 `}
             </div>
@@ -201,7 +197,7 @@ function drawWave(freq, gain, isSynced) {
 function setupSchoolM5(container, char, mission, state, onComplete) {
     const lang = getLang();
     const saveAndRefresh = () => {
-        localStorage.setItem('vih_m5_v4_state', JSON.stringify(state));
+        localStorage.setItem('vih_m5_v5_state', JSON.stringify(state));
         initMission5(container, char, mission, onComplete);
     };
 
@@ -223,8 +219,8 @@ function setupSchoolM5(container, char, mission, state, onComplete) {
                 saveAndRefresh();
             } else {
                 showNotice(lang === 'da'
-                    ? "MISTANKE VAKT! Sammenlign hver detalje hos Thormod (hvad tyskerne kigger efter, patronerne i lommen og vagternes ordre udenfor) med de 3 valg!"
-                    : "SUSPICION AROUSED! Compare every detail on Thormod's screen (Danish pages, loose brass in pockets, and sentry orders) against the 3 choices!");
+                    ? "MISTANKE VAKT! Soldaterne fattede mistanke til en af manøvrerne."
+                    : "SUSPICION AROUSED! One of the maneuvers alerted the soldiers.");
             }
         });
     }
@@ -252,8 +248,8 @@ function setupSchoolM5(container, char, mission, state, onComplete) {
                 saveAndRefresh();
             } else {
                 showNotice(lang === 'da'
-                    ? "Støj på linjen! Husk at lægge 1. bogstavs grundfrekvens sammen med 2. bogstavs tillæg (+/-), og brug 3. bogstavs dB."
-                    : "Static interference! Add the 1st letter's base frequency to the 2nd letter's offset (+/-), and use the 3rd letter's dB.");
+                    ? "Kun støjsender-hyl på linjen – forkert frekvens eller forstærkning."
+                    : "Only jamming static on the line — wrong frequency or gain.");
             }
         });
     }
@@ -271,12 +267,12 @@ function setupResistanceM5(container, char, mission, state, onComplete) {
             const val = container.querySelector('#m5-lib-input').value;
             if (matchesCode(val, mission.validLiberationWords)) {
                 state.liberationComplete = true;
-                localStorage.setItem('vih_m5_v4_state', JSON.stringify(state));
+                localStorage.setItem('vih_m5_v5_state', JSON.stringify(state));
                 initMission5(container, char, mission, onComplete);
             } else {
                 showNotice(lang === 'da'
-                    ? "Afvent at Thormod låser BBC-signalet, og indtast frihedsbudskabet!"
-                    : "Wait for Thormod to lock onto the BBC signal, then enter the liberation message!");
+                    ? "Ukendt kodeord."
+                    : "Unrecognized message.");
             }
         });
     }

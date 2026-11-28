@@ -12,13 +12,13 @@ export const mission4Data = {
         en: "April 8, 1945 – Vejle to Jomsborg"
     },
     desc: {
-        da: "Den 8. april fanger Gestapo og danske håndlangere 12 mand i Vejle! Et våbendepot i byen er i akut fare. En Ford V8-ambulance på 2,9 tons med 1,95 m akselbredde er læsset med alle våben og en radiosender – få den uset frem til Jomsborg og gem lasten på 5 minutter!",
-        en: "On April 8, the Gestapo arrests 12 men in Vejle! A town weapons depot is minutes from discovery. A 2.9-ton Ford V8 ambulance (1.95m width) is loaded with all weapons and a radio transmitter — guide it unseen to Jomsborg and hide the cargo in 5 minutes!"
+        da: "Den 8. april fanger Gestapo og danske håndlangere 12 mand i Vejle! Et våbendepot i byen er i akut fare. En Ford V8-ambulance er læsset med våben og en radiosender – få vognen uset frem til Jomsborg og gem hele lasten af vejen på 5 minutter!",
+        en: "On April 8, the Gestapo arrests 12 men in Vejle! A town weapons depot is minutes from discovery. A Ford V8 ambulance is loaded with weapons and a radio transmitter — guide the vehicle unseen to Jomsborg and hide the entire cargo in 5 minutes!"
     },
     hints: {
         da: [
             "Trin 1: Ambulancen vejer 2,9 tons og er 1,95 m bred! Etape 1: C er patruljeret af Gestapo, B har 2,0 tons træbro (braser sammen!) -> kun A holder. Etape 2: A har lastvogne ved Helligkildevej, B er kun 1,75 m smal gangsti -> kun C går. Etape 3: A er oplyst fra vejen, C er bløde slagger -> kun B er både farbar og mørklagt!",
-            "Trin 2: Match kasserne med depoterne (pas på Depot 6 og Depot 9!): Forsending Alfa (3,4 m³ stål, tåler kulde) -> Depot 3 (Nørremarksgårdens halmlade). Forsending Beta (stuetemperatur 15–20°C, fugtfølsom) -> Depot 8 (Under Ross' seng). Forsending Gamma (radiorør, støvfri lås uden spænding) -> Depot 4 (Forstanderens stålskab). Kode: 384!"
+            "Trin 2: Match kasserne med depoterne (pas på Depot 2 og Depot 6!): Forsending Alfa (3,4 m³ stål, tåler kulde) -> Depot 3 (Nørremarksgårdens halmlade). Forsending Beta (stuetemperatur 15–20°C, fugtfølsom) -> Depot 8 (Under Ross' seng). Forsending Gamma (radiorør, støvfri lås uden spænding) -> Depot 4 (Forstanderens stålskab). Kode: 384!"
         ],
         en: [
             "Step 1: The ambulance weighs 2.9 tons and is 1.95m wide! Stage 1: C has Gestapo cars, B has a 2.0-ton bridge limit -> pick A. Stage 2: A has Wehrmacht trucks, B is a 1.75m footpath -> pick C. Stage 3: A is exposed to road patrols, C has soft cinders -> pick B!",

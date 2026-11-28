@@ -13,8 +13,8 @@ export const mission1Data = {
         en: "Autumn 1944 – Main Building"
     },
     desc: {
-        da: "9 politibetjente under jorden er netop optaget som elever på skolen – uden at kende hinanden på forhånd. Sammen med forstander Thomsen skal I placere de tre nøglefolk i 2. kompagni og Bylederens stab på de rette værelser i Hovedbygningen, uden at uindviede elever eller lærere opdager noget.",
-        en: "Nine underground police officers have quietly enrolled as students without knowing one another. Alongside Principal Thomsen, place the three key men of 2nd Company and the City Leader's staff into the right rooms in the Main Building without alerting uninitiated students or staff."
+        da: "9 politibetjente under jorden er netop optaget som elever på skolen – uden at kende hinanden på forhånd. Sammen med forstander Thomsen skal I placere nøglefolkene fra 2. kompagni og Bylederens stab på de rette værelser i Hovedbygningen, uden at uindviede elever eller lærere opdager noget.",
+        en: "Nine underground police officers have quietly enrolled as students without knowing one another. Alongside Principal Thomsen, place the key men of 2nd Company and the City Leader's staff into the right rooms in the Main Building without alerting uninitiated students or staff."
     },
     hints: {
         da: [

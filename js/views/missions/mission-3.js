@@ -3,7 +3,7 @@ import { showNotice } from '../../app.js';
 import { getLang, pick, matchesCode } from '../../i18n.js';
 
 export function initMission3(container, char, missionData, onComplete) {
-    let state = JSON.parse(localStorage.getItem('vih_m3_v4_state') || JSON.stringify({
+    let state = JSON.parse(localStorage.getItem('vih_m3_v5_state') || JSON.stringify({
         selectedPipes: [],
         pipesCleared: false,
         latches: [...missionData.initialLatches],
@@ -29,11 +29,10 @@ function renderSchoolPipesAndHatch(mission, state) {
     const lang = getLang();
     return `
         <div class="dossier-workstation">
-            <!-- FASE 1: De 5 cementrør i Nørreskoven -->
             <div class="phase-card ${state.pipesCleared ? 'phase-solved' : ''}">
                 <div class="phase-title-bar">
-                    <strong>${lang === 'da' ? 'TRIN 1: TØM DE 2 SIKRE CEMENTRØR I NØRRESKOVEN' : 'STEP 1: EMPTY THE 2 SAFE CONCRETE PIPES'}</strong>
-                    ${state.pipesCleared ? `<span class="badge-ok">✓ ${lang === 'da' ? 'TØMT USET' : 'CLEARED'}</span>` : ''}
+                    <strong>🕳️ ${lang === 'da' ? 'CEMENTRØRENE I NØRRESKOVEN' : 'CONCRETE PIPES IN NØRRESKOVEN'}</strong>
+                    ${state.pipesCleared ? `<span class="badge-ok">✓ ${lang === 'da' ? 'TØMT' : 'CLEARED'}</span>` : ''}
                 </div>
 
                 ${!state.pipesCleared ? `
@@ -49,31 +48,26 @@ function renderSchoolPipesAndHatch(mission, state) {
                         }).join('')}
                     </div>
                     <div style="margin-top: 12px; text-align: right;">
-                        <button type="button" id="btn-confirm-pipes" class="btn btn-primary" ${state.selectedPipes.length === 2 ? '' : 'disabled'}>
-                            ${lang === 'da' ? 'HEJS SPRÆNGSTOF OP FRA DE 2 RØR' : 'HOIST EXPLOSIVES FROM SELECTED 2 PIPES'}
+                        <button type="button" id="btn-confirm-pipes" class="btn btn-primary" ${state.selectedPipes.length > 0 ? '' : 'disabled'}>
+                            ${lang === 'da' ? 'HEJS SPRÆNGSTOF OP ➔' : 'HOIST EXPLOSIVES ➔'}
                         </button>
                     </div>
                 ` : `
                     <p class="solved-note">✓ ${lang === 'da'
-                        ? 'Sprængstoffet er hejst op fra de tørre cementrør uden at tyskerne ved Skovridergården opdagede noget!'
-                        : 'Explosives hoisted silently from the dry concrete pipes clear of the German trucks!'}</p>
+                        ? 'Sprængstoffet er hejst op fra de tørre cementrør uden at vække opmærksomhed.'
+                        : 'Explosives hoisted silently from the dry concrete pipes.'}</p>
                 `}
             </div>
 
-            <!-- FASE 2: De 4 koblede messingrigler under Ross' seng -->
             <div class="phase-card ${state.pipesCleared ? '' : 'locked-phase'}" style="margin-top: 16px;">
                 <div class="phase-title-bar">
-                    <strong>🛏️ ${lang === 'da' ? 'TRIN 2: GULVLEMMEN UNDER JENS ROSS SØRENSENS SENG' : 'STEP 2: FLOOR HATCH BENEATH ROSS SØRENSEN\'S BED'}</strong>
+                    <strong>🛏️ ${lang === 'da' ? 'GULVLEMMEN UNDER JENS ROSS SØRENSENS SENG' : 'FLOOR HATCH BENEATH ROSS SØRENSEN\'S BED'}</strong>
                     ${state.pipesCleared && !state.hatchOpen ? `
-                        <span class="noise-meter">${lang === 'da' ? 'Støj-klik:' : 'Noise clicks:'} <strong>${state.clicksUsed}/${mission.maxSilentClicks}</strong></span>
+                        <span class="noise-meter">${lang === 'da' ? 'Støj:' : 'Noise:'} <strong>${state.clicksUsed}/${mission.maxSilentClicks}</strong></span>
                     ` : ''}
                 </div>
 
                 ${state.pipesCleared ? `
-                    <p class="small-instrux">${lang === 'da'
-                        ? 'Lærer Ross Sørensen sover lige ovenover! Hvert greb er forbundet med nabofjedre (spørg Eisfeldt!). Få alle 4 rigler til at stå på <strong>ÅBEN</strong> inden for højst 3 klik:'
-                        : 'Teacher Ross Sørensen is fast asleep right above! Each latch flips linked neighbors (ask Eisfeldt!). Set all 4 latches to <strong>OPEN</strong> within 3 clicks:'}</p>
-
                     <div class="latches-grid">
                         ${mission.latches.map((l, idx) => {
                             const isOpen = state.latches[idx];
@@ -90,30 +84,21 @@ function renderSchoolPipesAndHatch(mission, state) {
                         <div style="margin-top: 10px; text-align: right;">
                             <button type="button" id="btn-reset-latches" class="btn btn-sm btn-muted">${lang === 'da' ? '↺ Nulstil rigler' : '↺ Reset latches'}</button>
                         </div>
-                    ` : ''}
-
-                    <div class="resolution-box ${state.hatchOpen ? 'unlocked' : 'locked'}" style="margin-top: 14px;">
-                        ${state.hatchOpen ? `
-                            <div class="clue-content fade-in">
-                                <h4>✓ ${lang === 'da' ? 'LYDLØST KLIK – GULVBRÆDDERNE LØFTES OP!' : 'SILENT CLICK — THE FLOORBOARDS LIFT!'}</h4>
+                    ` : `
+                        <div class="resolution-box unlocked fade-in" style="margin-top: 14px;">
+                            <div class="clue-content">
+                                <h4>✓ ${lang === 'da' ? 'GULVBRÆDDERNE LØFTES LYDLØST' : 'THE FLOORBOARDS LIFT SILENTLY'}</h4>
                                 <p>${lang === 'da'
-                                    ? 'Ross sover uforstyrret videre på sprængstoffet! På kridtsedlen til overskudslageret under halmen står gårdens navn:'
-                                    : 'Ross sleeps soundly right atop the explosives! Chalked on the overflow note for the straw barn is the farm\'s name:'}</p>
+                                    ? 'Kridtseddel i bjælkelaget med navnet på reserve-depotet under halmen:'
+                                    : 'Chalk note inside the joists naming the overflow straw depot:'}</p>
                                 <div class="secret-box text-center">
                                     <strong class="big-code">${pick(mission.revealedDepotWord)}</strong>
                                 </div>
-                                <p class="room-shout">📢 ${lang === 'da'
-                                    ? `Fortæl Eisfeldt gårdnavnet <strong>${pick(mission.revealedDepotWord)}</strong> for at afslutte depotflytningen!`
-                                    : `Give Eisfeldt the farm name <strong>${pick(mission.revealedDepotWord)}</strong> to finalize the depot log!`}</p>
                             </div>
-                        ` : `
-                            <p class="puzzle-hint">⚠️ ${lang === 'da'
-                                ? 'Fortæl Eisfeldt hvilke rigler der er LÅST og ÅBEN lige nu, så han kan regne de 2 lydløse tryk ud.'
-                                : 'Tell Eisfeldt which latches are currently LOCKED and OPEN so he can deduce the 2 silent clicks.'}</p>
-                        `}
-                    </div>
+                        </div>
+                    `}
                 ` : `
-                    <div class="locked-phase-msg">🔒 ${lang === 'da' ? 'Hent først sprængstoffet fra de sikre tørre rør i Trin 1.' : 'Retrieve the explosives from the safe dry pipes in Step 1 first.'}</div>
+                    <div class="locked-phase-msg">🔒 ${lang === 'da' ? 'Sprængstoffet i skoven skal hentes først.' : 'Retrieve the forest explosives first.'}</div>
                 `}
             </div>
         </div>
@@ -125,7 +110,7 @@ function renderResistanceForestAndBlueprint(mission, state) {
     return `
         <div class="dossier-workstation">
             <div class="dossiers-list">
-                <span class="calc-box-title">🌲 ${lang === 'da' ? 'PATRULJERAPPORT FOR NØRRESKOVEN:' : 'NØRRESKOVEN PATROL INTEL:'}</span>
+                <span class="calc-box-title">🌲 ${lang === 'da' ? 'SKOVRIDER LØFTINGS OPTTEGNELSER:' : 'FORESTER LØFTING\'S NOTES:'}</span>
                 ${mission.loftingNotes.map(n => `
                     <div class="officer-dossier-card">
                         <div class="officer-header"><strong>${pick(n.place)}</strong></div>
@@ -135,10 +120,7 @@ function renderResistanceForestAndBlueprint(mission, state) {
             </div>
 
             <div class="hydraulics-calc-box" style="margin-top: 16px;">
-                <span class="calc-box-title">📐 ${lang === 'da' ? 'SVEND AAGE THOMSENS TEGNING (UNDER ROSS\' SENG):' : 'PRINCIPAL THOMSEN\'S SPRING BLUEPRINT (ROSS\'S BED):'}</span>
-                <p class="small-instrux" style="margin-bottom: 8px;">${lang === 'da'
-                    ? 'Når man skubber til en rigle, skifter den mellem LÅST og ÅBEN på præcis disse forbundne beslag:'
-                    : 'Pushing a latch flips LOCKED ↔ OPEN simultaneously on these connected brackets:'}</p>
+                <span class="calc-box-title">📐 ${lang === 'da' ? 'THOMSENS FJEDERSKITSE (SENGENS BUND):' : 'THOMSEN\'S SPRING BLUEPRINT (BED FRAME):'}</span>
                 <div class="rules-list-compact">
                     ${mission.blueprintRules.map(r => `
                         <div class="calc-row">
@@ -150,22 +132,22 @@ function renderResistanceForestAndBlueprint(mission, state) {
 
             <div class="safe-container" style="margin-top: 16px;">
                 <div class="safe-header">
-                    <h4>🌾 ${lang === 'da' ? 'KVITTERING FOR RESERVE-DEPOTET UNDER HALMEN' : 'CONFIRM OVERFLOW STRAW-BARN DEPOT'}</h4>
+                    <h4>🌾 ${lang === 'da' ? 'REGISTRERING AF RESERVEDEPOT' : 'LOG OVERFLOW DEPOT'}</h4>
                     <p>${lang === 'da'
-                        ? 'Indtast navnet på den gård ved skolen, som Thormod finder på sedlen i det hemmelige rum:'
-                        : 'Enter the name of the school farm Thormod finds inside the hidden floor cavity:'}</p>
+                        ? 'Indtast navnet på gården fra sedlen i bjælkelaget:'
+                        : 'Enter the farm name found inside the floor joists:'}</p>
                 </div>
 
                 ${!state.depotConfirmed ? `
                     <div class="safe-keypad">
                         <input type="text" id="m3-farm-input" autocapitalize="characters" autocomplete="off" spellcheck="false"
-                            placeholder="${lang === 'da' ? 'GÅRDENS NAVN...' : 'FARM NAME...'}" class="safe-input" style="width: 230px;">
-                        <button type="button" id="btn-confirm-m3" class="btn btn-primary">${lang === 'da' ? 'REGISTRÉR DEPOT' : 'LOG DEPOT'}</button>
+                            placeholder="${lang === 'da' ? 'STEDNAVN...' : 'LOCATION NAME...'}" class="safe-input" style="width: 230px;">
+                        <button type="button" id="btn-confirm-m3" class="btn btn-primary">${lang === 'da' ? 'REGISTRÉR' : 'CONFIRM'}</button>
                     </div>
                 ` : `
                     <div class="safe-opened-box fade-in">
                         <div class="stamp-reveal">
-                            <span class="stamp-title">${lang === 'da' ? 'BEGGE DEPOTER SIKRET:' : 'BOTH DEPOTS SECURED:'}</span>
+                            <span class="stamp-title">${lang === 'da' ? 'DEPOTER SIKRET:' : 'DEPOTS SECURED:'}</span>
                             <div class="big-stamp" style="color: #4ade80; border-color: #4ade80;">ROSS & NØRREMARKSGÅRDEN</div>
                         </div>
                     </div>
@@ -178,7 +160,7 @@ function renderResistanceForestAndBlueprint(mission, state) {
 function setupSchoolM3(container, char, mission, state, onComplete) {
     const lang = getLang();
     const saveAndRefresh = () => {
-        localStorage.setItem('vih_m3_v4_state', JSON.stringify(state));
+        localStorage.setItem('vih_m3_v5_state', JSON.stringify(state));
         initMission3(container, char, mission, onComplete);
     };
 
@@ -187,7 +169,7 @@ function setupSchoolM3(container, char, mission, state, onComplete) {
             const pid = btn.getAttribute('data-pipe-id');
             if (state.selectedPipes.includes(pid)) {
                 state.selectedPipes = state.selectedPipes.filter(x => x !== pid);
-            } else if (state.selectedPipes.length < 2) {
+            } else {
                 state.selectedPipes.push(pid);
             }
             saveAndRefresh();
@@ -199,13 +181,14 @@ function setupSchoolM3(container, char, mission, state, onComplete) {
         confirmPipesBtn.addEventListener('click', () => {
             const sorted = [...state.selectedPipes].sort();
             const target = [...mission.correctPipes].sort();
-            if (sorted.length === 2 && sorted[0] === target[0] && sorted[1] === target[1]) {
+            const exact = sorted.length === target.length && sorted.every((val, i) => val === target[i]);
+            if (exact) {
                 state.pipesCleared = true;
                 saveAndRefresh();
             } else {
                 showNotice(lang === 'da'
-                    ? "TYSKE VAGTER I NÆRHEDEN! Et af de valgte rør ligger ved Skovridergården, Helligkildevej eller ammunitionsdepotet!"
-                    : "GERMAN SENTRIES NEARBY! One of the chosen pipes is right by German trucks or their ammo dump!");
+                    ? "FEJLSLAGEN AFHENTNING! Enten krydsede I tyske poster, ramte et oversvømmet rør, eller lod et aktivt hoveddepot ligge tilbage!"
+                    : "RETRIEVAL FAILED! Either you crossed German posts, hit a flooded pipe, or left an active depot behind!");
                 state.selectedPipes = [];
                 saveAndRefresh();
             }
@@ -225,8 +208,8 @@ function setupSchoolM3(container, char, mission, state, onComplete) {
                 state.hatchOpen = true;
             } else if (state.clicksUsed >= mission.maxSilentClicks) {
                 showNotice(lang === 'da'
-                    ? "KNIRK! Sengen gav sig over 3 gange, og Ross Sørensen vendte sig i søvne! Fjedrene nulstilles – brug Eisfeldts tegning."
-                    : "CREAK! Too many clicks nearly woke Ross Sørensen! Resetting springs — calculate the exact 2 clicks with Eisfeldt.");
+                    ? "KNIRK! Sengen gav sig for mange gange, og Ross Sørensen rørte på sig i søvne! Riglerne nulstilles."
+                    : "CREAK! Too many clicks disturbed Ross Sørensen! Resetting latches.");
                 state.latches = [...mission.initialLatches];
                 state.clicksUsed = 0;
             }
@@ -256,12 +239,12 @@ function setupResistanceM3(container, char, mission, state, onComplete) {
             const input = container.querySelector('#m3-farm-input');
             if (matchesCode(input.value, mission.validPasscodes)) {
                 state.depotConfirmed = true;
-                localStorage.setItem('vih_m3_v4_state', JSON.stringify(state));
+                localStorage.setItem('vih_m3_v5_state', JSON.stringify(state));
                 initMission3(container, char, mission, onComplete);
             } else {
                 showNotice(lang === 'da'
-                    ? "Forkert gårdnavn! Thormod ser navnet nede i hulrummet, når alle 4 rigler under sengen er åbnet."
-                    : "Wrong farm name! Thormod sees the name inside the cavity once all 4 latches under Ross's bed are open.");
+                    ? "Forkert stednavn."
+                    : "Incorrect location name.");
                 input.value = '';
             }
         });

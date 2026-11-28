@@ -76,8 +76,8 @@ export const mission3Data = {
         {
             place: { da: "Aftalen med forstander Thomsen", en: "Agreement with Principal Thomsen" },
             note: {
-                da: "»Hold jer til de to højtliggende, tørre rør tæt ved selve skolen (under 150 meter i den østlige halvdel).«",
-                en: "'Stick strictly to the two elevated, dry pipes close to the school itself (within 150 meters in the eastern half).'"
+                da: "»Brug udelukkende højtliggende, tørre rør tæt ved selve skolen (under 150 meter i den østlige halvdel).«",
+                en: "'Use exclusively elevated, dry pipes close to the school itself (within 150 meters in the eastern half).'"
             }
         }
     ],
