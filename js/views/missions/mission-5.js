@@ -3,7 +3,7 @@ import { showNotice } from '../../app.js';
 import { getLang, pick, matchesCode } from '../../i18n.js';
 
 export function initMission5(container, char, missionData, onComplete) {
-    let state = JSON.parse(localStorage.getItem('vih_m5_v8_state') || JSON.stringify({
+    let state = JSON.parse(localStorage.getItem('vih_m5_v9_state') || JSON.stringify({
         raidChoices: { 1: null, 2: null, 3: null },
         raidSurvived: false,
         radioUnlocked: false,
@@ -90,10 +90,18 @@ function renderSchoolObservationsAndScope(mission, state) {
                             <button type="button" id="btn-lock-m5-radio" class="btn btn-primary">${lang === 'da' ? 'LÅS MODTAGER' : 'LOCK RECEIVER'}</button>
                         </div>
                     ` : `
-                        <div class="approved-banner victory fade-in" style="margin-top: 12px;">
-                            🎉 ${lang === 'da'
-                                ? '»I DETTE ØJEBLIK MEDDELES DET, AT MONTGOMERY...« — DANMARK ER FRIT!'
-                                : '\'AT THIS MOMENT IT IS ANNOUNCED THAT MONTGOMERY...\' — DENMARK IS FREE!'}
+                        <div class="resolution-box unlocked fade-in" style="margin-top: 12px;">
+                            <div class="clue-content">
+                                <h4>🎉 ${lang === 'da'
+                                    ? 'BBC LONDON KL. 20:36 — DANMARK ER FRIT!'
+                                    : 'BBC LONDON 20:36 — DENMARK IS FREE!'}</h4>
+                                <p>${lang === 'da'
+                                    ? 'Lige efter frihedsbudskabet oplæser speakeren aftenens personlige særmelding til gruppen i Vejle:'
+                                    : 'Right after the liberation announcement, the speaker reads tonight\'s coded greeting to the Vejle cell:'}</p>
+                                <div class="secret-box text-center">
+                                    <strong class="big-code">»${pick(mission.bbcGreetingReveal)}«</strong>
+                                </div>
+                            </div>
                         </div>
                     `}
                 </div>
@@ -170,7 +178,8 @@ function renderResistanceRaidAndMorse(mission, state) {
 
                 <div class="safe-container fade-in" style="margin-top: 14px;">
                     <div class="safe-header">
-                        <h4>🇩🇰 ${lang === 'da' ? 'BEKRÆFT SÆRMELDINGEN (4. MAJ KL. 20:36)' : 'CONFIRM BROADCAST (MAY 4, 20:36)'}</h4>
+                        <h4>🇩🇰 ${lang === 'da' ? 'BBC\'S KODEHILSEN TIL GRUPPEN (4. MAJ KL. 20:36)' : 'BBC CODED GREETING TO THE CELL (MAY 4, 20:36)'}</h4>
+                        <p>${lang === 'da' ? 'Indtast den personlige særmelding, som speakeren læser op efter frihedsbudskabet:' : 'Enter the personal coded greeting read out right after the liberation broadcast:'}</p>
                     </div>
 
                     ${!state.liberationComplete ? `
@@ -211,7 +220,7 @@ function drawWave(freq, gain, isSynced) {
 function setupSchoolM5(container, char, mission, state, onComplete) {
     const lang = getLang();
     const saveAndRefresh = () => {
-        localStorage.setItem('vih_m5_v8_state', JSON.stringify(state));
+        localStorage.setItem('vih_m5_v9_state', JSON.stringify(state));
         initMission5(container, char, mission, onComplete);
     };
 
@@ -267,7 +276,7 @@ function setupSchoolM5(container, char, mission, state, onComplete) {
 function setupResistanceM5(container, char, mission, state, onComplete) {
     const lang = getLang();
     const saveAndRefresh = () => {
-        localStorage.setItem('vih_m5_v8_state', JSON.stringify(state));
+        localStorage.setItem('vih_m5_v9_state', JSON.stringify(state));
         initMission5(container, char, mission, onComplete);
     };
 

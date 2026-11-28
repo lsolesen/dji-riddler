@@ -17,12 +17,12 @@ export const mission3Data = {
     },
     hints: {
         da: [
-            "Trin 1 (Nørreskoven): Eisfeldt står ved de 6 brønddæksler med kompas og afstand; Thormod har skovkortets noter om tyskernes vognpark og terræn. Undgå Nordvest (Skovridergården), Sydvest (Helligkildevej), 450 m Øst (ammunitionsdepot) og 110 m Nord (oversvømmet moselavning). Vælg Dæksel II og Dæksel V hos Eisfeldt -> kassekoden NOBEL 808 kommer til syne til Thormod!",
-            "Trin 2 (Ross' seng): Når Thormod har indtastet NOBEL 808, ser han riglerne [A: Låst, B: Låst, C: Låst, D: Åben], mens Eisfeldt har fjederskitsen. Tryk Rigle A, Rigle B og Rigle D på 3 lydløse klik -> gårdnavnet NØRREMARKSGÅRDEN låser Eisfeldts depotlog op!"
+            "Trin 1 (Nørreskoven): Eisfeldt står ved de 6 brønddæksler med kompas og afstand; Thormod har skovkortets noter om tyskernes vognpark og terræn. Undgå Nordvest (Skovridergården), Sydvest (Helligkildevej), 450 m Øst (ammunitionsdepot) og 110 m Nord (oversvømmet moselavning). Vælg Dæksel II og Dæksel V hos Eisfeldt -> kassekoden STEN MK II kommer til syne til Thormod!",
+            "Trin 2 (Ross' seng): Når Thormod har indtastet STEN MK II, ser han riglerne [A: Låst, B: Låst, C: Låst, D: Åben], mens Eisfeldt har fjederskitsen. Tryk Rigle A, Rigle B og Rigle D på 3 lydløse klik -> gårdnavnet NØRREMARKSGÅRDEN låser Eisfeldts depotlog op!"
         ],
         en: [
-            "Step 1 (Nørreskoven): Eisfeldt stands at the 6 manholes with compass & distance; Thormod holds the local patrol & terrain notes. Avoid NW, SW, 450m East, and 110m North (flooded marsh). Select Manhole II and Manhole V on Eisfeldt's screen -> crate stamp NOBEL 808 unlocks Thormod's step 2!",
-            "Step 2 (Ross's bed): Once Thormod enters NOBEL 808, he sees [A: Locked, B: Locked, C: Locked, D: Open] while Eisfeldt holds the spring blueprint. Press Latch A, Latch B, and Latch D in 3 silent clicks -> farm name NØRREMARKSGÅRDEN completes Eisfeldt's log!"
+            "Step 1 (Nørreskoven): Eisfeldt stands at the 6 manholes with compass & distance; Thormod holds the local patrol & terrain notes. Avoid NW, SW, 450m East, and 110m North (flooded marsh). Select Manhole II and Manhole V on Eisfeldt's screen -> crate stamp STEN MK II unlocks Thormod's step 2!",
+            "Step 2 (Ross's bed): Once Thormod enters STEN MK II, he sees [A: Locked, B: Locked, C: Locked, D: Open] while Eisfeldt holds the spring blueprint. Press Latch A, Latch B, and Latch D in 3 silent clicks -> farm name NØRREMARKSGÅRDEN completes Eisfeldt's log!"
         ]
     },
     pipes: [
@@ -58,8 +58,8 @@ export const mission3Data = {
         }
     ],
     correctPipes: ["p2", "p5"],
-    crateStampReveal: "NOBEL 808",
-    validCrateStamps: ["NOBEL 808", "NOBEL808", "808"],
+    crateStampReveal: "STEN MK II",
+    validCrateStamps: ["STEN MK II", "STEN MKII", "STEN"],
     loftingNotes: [
         {
             place: { da: "Værnemagtens vognpark", en: "Wehrmacht Motor Pool" },

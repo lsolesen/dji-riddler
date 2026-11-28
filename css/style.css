@@ -5558,3 +5558,101 @@ html, body {
     gap: 7px;
     margin-top: 6px;
 }
+
+/* ==================== V9: INTERAKTIVT VEJKORT (M4) & SIKKERHEDSLYS-MØRKEKAMMER (M6) ==================== */
+.tactical-map-frame {
+    width: 100%;
+    border: 2px solid var(--border-color);
+    border-radius: 6px;
+    overflow: hidden;
+    background: #e8e1cc;
+    box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.12);
+    line-height: 0;
+}
+
+.tactical-map-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    touch-action: manipulation;
+    user-select: none;
+}
+
+.map-node-group rect {
+    transition: fill 0.15s ease, stroke 0.15s ease;
+}
+
+.map-node-group:hover rect {
+    stroke-width: 2.8px;
+}
+
+/* M6 Mørkekammer sikkerhedslys-skift */
+.darkroom-theme.safelight-amber {
+    background: #241d0c;
+    border-color: #926c15;
+    box-shadow: inset 0 0 28px rgba(245, 158, 11, 0.22);
+}
+
+.darkroom-theme.safelight-red {
+    background: #260d0d;
+    border-color: #991b1b;
+    box-shadow: inset 0 0 28px rgba(239, 68, 68, 0.25);
+}
+
+.darkroom-theme.safelight-green {
+    background: #0d1f14;
+    border-color: #1f5c35;
+    box-shadow: inset 0 0 28px rgba(34, 197, 94, 0.2);
+}
+
+.safelight-selector-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.safelight-btn {
+    background: #171212;
+    color: #f3e8e8;
+    border: 1.5px solid #574141;
+    border-radius: 5px;
+    padding: 9px 8px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.safelight-btn.active[data-lamp-id="amber"] {
+    background: #453209;
+    border-color: #fbbf24;
+    color: #fef3c7;
+}
+
+.safelight-btn.active[data-lamp-id="red"] {
+    background: #4c1111;
+    border-color: #f87171;
+    color: #fee2e2;
+}
+
+.safelight-btn.active[data-lamp-id="green"] {
+    background: #0f381e;
+    border-color: #4ade80;
+    color: #dcfce7;
+}
+
+.darkroom-queue-tray {
+    background: rgba(0, 0, 0, 0.35);
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+.darkroom-tray-btn {
+    background: #fcfaf3;
+    color: #1c1b18;
+}
+
+@media (max-width: 560px) {
+    .safelight-selector-row {
+        grid-template-columns: 1fr;
+    }
+}

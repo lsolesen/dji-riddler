@@ -47,6 +47,7 @@ export function resetGameStorage(targetChapter = 0) {
         localStorage.removeItem(`vih_m${i}_v5_state`);
         localStorage.removeItem(`vih_m${i}_v7_state`);
         localStorage.removeItem(`vih_m${i}_v8_state`);
+        localStorage.removeItem(`vih_m${i}_v9_state`);
         localStorage.removeItem(`vih_m${i}_state`);
         localStorage.removeItem(`vih_m${i}_puzzle_state`);
         localStorage.removeItem(`vih_m${i}_sabotage_state`);

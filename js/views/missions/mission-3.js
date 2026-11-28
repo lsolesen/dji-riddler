@@ -3,7 +3,7 @@ import { showNotice } from '../../app.js';
 import { getLang, pick, matchesCode } from '../../i18n.js';
 
 export function initMission3(container, char, missionData, onComplete) {
-    let state = JSON.parse(localStorage.getItem('vih_m3_v8_state') || JSON.stringify({
+    let state = JSON.parse(localStorage.getItem('vih_m3_v9_state') || JSON.stringify({
         selectedPipes: [],
         pipesCleared: false,
         cratesReceived: false,
@@ -53,7 +53,7 @@ function renderSchoolTerrainAndHatch(mission, state) {
                 </div>
             ` : `
                 <div class="step-done-strip">
-                    <span>✓ ${lang === 'da' ? 'Kasserne (Nobel 808) er båret lydløst ind på Jomsborg' : 'Crates (Nobel 808) carried silently into Jomsborg'}</span>
+                    <span>✓ ${lang === 'da' ? 'Kasserne (Sten Mk II) er båret lydløst ind på Jomsborg' : 'Crates (Sten Mk II) carried silently into Jomsborg'}</span>
                 </div>
 
                 <div class="phase-card fade-in" style="margin-top: 12px;">
@@ -175,7 +175,7 @@ function renderResistancePipesAndBlueprint(mission, state) {
 function setupSchoolM3(container, char, mission, state, onComplete) {
     const lang = getLang();
     const saveAndRefresh = () => {
-        localStorage.setItem('vih_m3_v8_state', JSON.stringify(state));
+        localStorage.setItem('vih_m3_v9_state', JSON.stringify(state));
         initMission3(container, char, mission, onComplete);
     };
 
@@ -233,7 +233,7 @@ function setupSchoolM3(container, char, mission, state, onComplete) {
 function setupResistanceM3(container, char, mission, state, onComplete) {
     const lang = getLang();
     const saveAndRefresh = () => {
-        localStorage.setItem('vih_m3_v8_state', JSON.stringify(state));
+        localStorage.setItem('vih_m3_v9_state', JSON.stringify(state));
         initMission3(container, char, mission, onComplete);
     };
 

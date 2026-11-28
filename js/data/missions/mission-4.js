@@ -12,84 +12,79 @@ export const mission4Data = {
         en: "April 8, 1945 – Vejle to Jomsborg"
     },
     desc: {
-        da: "Den 8. april fanger Gestapo og danske håndlangere 12 mand i Vejle! Et våbendepot i byen er i akut fare. En Ford V8-ambulance er læsset med våben og en radiosender – få vognen uset frem til Jomsborg og gem hele lasten af vejen på 5 minutter!",
-        en: "On April 8, the Gestapo arrests 12 men in Vejle! A town weapons depot is minutes from discovery. A Ford V8 ambulance is loaded with weapons and a radio transmitter — guide the vehicle unseen to Jomsborg and hide the entire cargo in 5 minutes!"
+        da: "Den 8. april fanger Gestapo og danske håndlangere 12 mand i Vejle! Et våbendepot i byen er i akut fare. En Ford V8-ambulance er læsset med våben og en radiosender – navigér vognen ad det mørklagte vejkort frem til Jomsborg og få hele lasten af vejen på 5 minutter!",
+        en: "On April 8, the Gestapo arrests 12 men in Vejle! A town weapons depot is minutes from discovery. A Ford V8 ambulance is loaded with weapons and a radio transmitter — navigate the darkened road map to Jomsborg and hide the entire cargo in 5 minutes!"
     },
     hints: {
         da: [
-            "Trin 1: Ambulancen vejer 2,9 tons og er 1,95 m bred! Etape 1: C er patruljeret af Gestapo, B har 2,0 tons træbro (braser sammen!) -> kun A holder. Etape 2: A har lastvogne ved Helligkildevej, B er kun 1,75 m smal gangsti -> kun C går. Etape 3: A er oplyst fra vejen, C er bløde slagger -> kun B er både farbar og mørklagt!",
-            "Trin 2: Match kasserne med depoterne (pas på Depot 2 og Depot 6!): Forsending Alfa (3,4 m³ stål, tåler kulde) -> Depot 3 (Nørremarksgårdens halmlade). Forsending Beta (stuetemperatur 15–20°C, fugtfølsom) -> Depot 8 (Under Ross' seng). Forsending Gamma (radiorør, støvfri lås uden spænding) -> Depot 4 (Forstanderens stålskab). Kode: 384!"
+            "Trin 1 (Vejkortet): Ambulancen vejer 2,9 tons og er 1,95 m bred! Fra Vejle Midtby (Start): Østvejen langs fjorden/bakken har Gestapo-projektør, og den sydlige å-bro bærer kun 2,0 tons -> kør mod NORD (Nørrebro). Derfra er vest-hulvejen kun 1,70 m bred og midtervejen (Helligkildevej) spærret af lastbiler -> kør mod ØST (Markvejen om gården). Til sidst: undgå hovedalléen mod vest (motorcykelpatrulje) og stadion-banen mod syd (bløde slagger) -> vælg SKOVSPORET bag Jomsborg! Nummerpladen V 4192 lukker porten op hos Thormod.",
+            "Trin 2 (Aflæsning): Thormod matcher Forsending Alfa (3,4 m³) -> Depot 3, Beta (15–20°C under gulv) -> Depot 8, Gamma (radiorør bag støvtæt lås) -> Depot 4 = kode 384! Derefter giver Thormod kvitteringsordet RASK NIELSEN retur til Eisfeldt."
         ],
         en: [
-            "Step 1: The ambulance weighs 2.9 tons and is 1.95m wide! Stage 1: C has Gestapo cars, B has a 2.0-ton bridge limit -> pick A. Stage 2: A has Wehrmacht trucks, B is a 1.75m footpath -> pick C. Stage 3: A is exposed to road patrols, C has soft cinders -> pick B!",
-            "Step 2: Match shipments to depots: Shipment Alpha (3.4 m³ steel crates, frost-tolerant) -> Depot 3 (Straw barn). Shipment Beta (15–20°C indoor warmth required) -> Depot 8 (Under Ross's bed). Shipment Gamma (vacuum tubes, dust-free lock) -> Depot 4 (Principal's steel cabinet). Code: 384!"
+            "Step 1 (Road Map): The ambulance weighs 2.9t and is 1.95m wide! From Vejle Center: East hill has Gestapo searchlights and the creek timber bridge holds max 2.0t -> click NORTH (Nørrebro). From there, the west hollow is 1.70m narrow and center road (Helligkildevej) has German trucks -> click EAST (Farm lane). Finally, avoid the front drive (patrol) and stadium track (soft cinders) -> click FOREST TRACK behind Jomsborg! Plate V 4192 opens Thormod's gate.",
+            "Step 2 (Unloading): Thormod matches Alpha (3.4 m³) -> Depot 3, Beta (heated below floor) -> Depot 8, Gamma (dust-tight cabinet) -> Depot 4 = code 384! That reveals receipt RASK NIELSEN for Eisfeldt."
         ]
     },
-    // FASE 1: Ingen grønne/røde farvetags på skærmen! Begge spillere skal læse tallene og observationerne nøje!
-    routes: [
+    // Interaktivt vejkort med knudepunkter på Eisfeldts skærm (kun terræn/skilte uden patruljeviden)
+    mapNodes: [
+        { id: "start", x: 65, y: 215, label: { da: "BYDEPOT", en: "TOWN CACHE" }, isStart: true },
+        // Etape 1 knudepunkter (fra start)
+        { id: "n1_north", stage: 1, x: 175, y: 95, tag: "KRYDS NORD", sign: { da: "Brosten • 8t bæreevne", en: "Cobbles • 8t limit" } },
+        { id: "n1_mid",   stage: 1, x: 185, y: 185, tag: "Å-BROEN", sign: { da: "Træbro • Maks 2,0t", en: "Timber • Max 2.0t" } },
+        { id: "n1_south", stage: 1, x: 175, y: 270, tag: "BAKKESVING", sign: { da: "Bred asfalt • 12t", en: "Wide asphalt • 12t" } },
+        // Etape 2 knudepunkter
+        { id: "n2_west",  stage: 2, x: 325, y: 65,  tag: "HULVEJEN", sign: { da: "Stengærde • 1,70m", en: "Stone walls • 1.70m" } },
+        { id: "n2_mid",   stage: 2, x: 330, y: 165, tag: "SKOVALLEEN", sign: { da: "Fast grus • 4,5m", en: "Firm gravel • 4.5m" } },
+        { id: "n2_east",  stage: 2, x: 335, y: 255, tag: "LÆHEGNET", sign: { da: "Stampet ler • 2,8m", en: "Packed clay • 2.8m" } },
+        // Etape 3 knudepunkter (Ankomst Jomsborg)
+        { id: "n3_front", stage: 3, x: 485, y: 80,  tag: "FORPLADSEN", sign: { da: "Perlegrus ved port", en: "Front gravel court" } },
+        { id: "n3_back",  stage: 3, x: 495, y: 175, tag: "BAGSPORET", sign: { da: "Tørt kloakspor • 2,5m", en: "Dry earth track • 2.5m" } },
+        { id: "n3_track", stage: 3, x: 485, y: 268, tag: "LØBEBANEN", sign: { da: "Våde, bløde slagger", en: "Wet, soft cinders" } }
+    ],
+    correctPath: ["n1_north", "n2_east", "n3_back"],
+    plateCode: "V 4192",
+    validPlateCodes: ["V 4192", "V4192", "4192"],
+
+    // Thormods spejdermeldinger (bruger geografiske pejlemærker frem for A/B/C-bogstaver!)
+    lookoutReports: [
         {
-            stage: 1,
-            title: { da: "Etape 1: Ud af Vejle kl. 21:10", en: "Stage 1: Leaving Vejle at 21:10" },
-            resistanceChoices: [
-                { id: "A", name: { da: "Rute A: Blegbanken – Nørrebrogade", en: "Route A: Blegbanken – Nørrebrogade" }, note: { da: "Bred brostensbelægning, bæreevne 8 tons, fri højde.", en: "Wide cobblestones, 8-ton load limit, full clearance." } },
-                { id: "B", name: { da: "Rute B: Å-stien over Møllebroen", en: "Route B: Creek path over Mill Bridge" }, note: { da: "Skærmet af træer; gammel træbro mærket maks. 2,0 tons akseltryk.", en: "Tree-screened; old timber bridge rated max 2.0 tons." } },
-                { id: "C", name: { da: "Rute C: Horsensvej op ad bakken", en: "Route C: Horsensvej up the hill" }, note: { da: "Fast asfalt, bæreevne 12 tons, hurtigste stigning ud af byen.", en: "Solid asphalt, 12-ton limit, fastest climb out of town." } }
-            ],
-            schoolIntel: [
-                { id: "A", name: { da: "Rute A: Blegbanken – Nørrebrogade", en: "Route A: Blegbanken – Nørrebrogade" }, status: { da: "Vægteren ved Nørrebro melder mørklagt og tom gade de næste 12 min.", en: "Night watchman at Nørrebro reports dark, empty street for the next 12 mins." } },
-                { id: "B", name: { da: "Rute B: Å-stien over Møllebroen", en: "Route B: Creek path over Mill Bridge" }, status: { da: "Ingen tyske vagter ved åen i aften.", en: "No German sentries posted by the creek tonight." } },
-                { id: "C", name: { da: "Rute C: Horsensvej op ad bakken", en: "Route C: Horsensvej up the hill" }, status: { da: "To udrykningsvogne fra Gestapo holder med søgeprojektør midt på bakken.", en: "Two Gestapo cars are parked halfway up the hill with a searchlight." } }
-            ],
-            safeChoice: "A"
+            area: { da: "1. Udkørslen fra Vejle kl. 21:10", en: "1. Leaving Vejle Town at 21:10" },
+            report: {
+                da: "»To Gestapo-vogne holder med tændt søgeprojektør midt på den brede asfaltbakke mod sydøst (Horsensvej). Både å-overgangen i midten og de nordlige brostensgader om Nørrebro ligger derimod helt mørklagte og uden vagter.«",
+                en: "'Two Gestapo cars sit with a searchlight on the wide southeastern asphalt hill. Both the central creek crossing and the northern cobbled streets via Nørrebro are dark and unguarded.'"
+            }
         },
         {
-            stage: 2,
-            title: { da: "Etape 2: Ind mod skovbrynet", en: "Stage 2: Approaching the Forest Edge" },
-            resistanceChoices: [
-                { id: "A", name: { da: "Rute A: Helligkildevejen", en: "Route A: Helligkildevej" }, note: { da: "4,5 meter bred skovvej med fast grus hele vejen.", en: "4.5m wide forest road with compacted gravel throughout." } },
-                { id: "B", name: { da: "Rute B: Kilde-hulvejen", en: "Route B: Spring Hollow Path" }, note: { da: "Stengærder på begge sider med 1,70 meter fri bredde mellem pælene.", en: "Stone walls on both sides leaving 1.70m width between posts." } },
-                { id: "C", name: { da: "Rute C: Markvejen om Nørremarksgården", en: "Route C: Field lane past Nørremarksgården" }, note: { da: "2,8 meter hjulspor bag høje læhegn, hårdt stampet ler.", en: "2.8m wheel track behind tall hedgerows, hard-packed clay." } }
-            ],
-            schoolIntel: [
-                { id: "A", name: { da: "Rute A: Helligkildevejen", en: "Route A: Helligkildevej" }, status: { da: "Tyske lastvogne holder parkeret med vagtposter langs vejkanten.", en: "German military trucks parked with sentries along the roadside." } },
-                { id: "B", name: { da: "Rute B: Kilde-hulvejen", en: "Route B: Spring Hollow Path" }, status: { da: "Helt øde – ingen patruljer kommer her.", en: "Completely deserted — patrols never pass through here." } },
-                { id: "C", name: { da: "Rute C: Markvejen om Nørremarksgården", en: "Route C: Field lane past Nørremarksgården" }, status: { da: "Medforstander Rask Nielsen har slukket gårdlygten – fri passage.", en: "Co-principal Rask Nielsen switched off the yard lamp — clear passage." } }
-            ],
-            safeChoice: "C"
+            area: { da: "2. Passagen gennem Nørreskovens bryn", en: "2. Crossing the Edge of Nørreskoven" },
+            report: {
+                da: "»Tyske militærlastvogne spærrer den brede skovallé i midten (Helligkildevejen)! Hulvejen mod nordvest er helt øde, og nede bag læhegnet mod sydøst har medforstander Rask Nielsen slukket gårdlygten for fri passage.«",
+                en: "'German military trucks block the wide central forest road! The northwestern hollow lane is deserted, and behind the southeastern hedgerows co-principal Rask Nielsen has extinguished the yard light for clear passage.'"
+            }
         },
         {
-            stage: 3,
-            title: { da: "Etape 3: De sidste 200 meter til Jomsborg", en: "Stage 3: Final 200 Meters to Jomsborg" },
-            resistanceChoices: [
-                { id: "A", name: { da: "Rute A: Hovedindkørslen foran skolen", en: "Route A: Main Driveway in Front" }, note: { da: "Bred perlegrus-allé lige til hovedtrappen.", en: "Wide gravel drive straight to the front steps." } },
-                { id: "B", name: { da: "Rute B: Arbejdssporet bag Jomsborg", en: "Route B: Construction Track behind Jomsborg" }, note: { da: "2,5 meter tørt jordspor fra kloakgravningen helt hen til bagdøren.", en: "2.5m dry earth track from the sewer work right up to the back door." } },
-                { id: "C", name: { da: "Rute C: Tværs over Stadion-løbebanen", en: "Route C: Across the Stadium Cinder Track" }, note: { da: "Opblødte slagger efter regnen – tunge vogne sætter sig fast i svinget.", en: "Rain-soaked loose cinders — heavy vehicles bog down on the curve." } }
-            ],
-            schoolIntel: [
-                { id: "A", name: { da: "Rute A: Hovedindkørslen foran skolen", en: "Route A: Main Driveway in Front" }, status: { da: "Fuldt indblik fra indfaldsvejen, hvor en tysk motorcykelpatrulje cirkler.", en: "Fully visible from the approach road where a German motorcycle patrol circles." } },
-                { id: "B", name: { da: "Rute B: Arbejdssporet bag Jomsborg", en: "Route B: Construction Track behind Jomsborg" }, status: { da: "Skærmet af skovkanten; Svend Aage Thomsen venter ved døren.", en: "Screened by the treeline; Principal Thomsen is waiting by the door." } },
-                { id: "C", name: { da: "Rute C: Tværs over Stadion-løbebanen", en: "Route C: Across the Stadium Cinder Track" }, status: { da: "Ligger hen i totalt mørke uden tyske poster.", en: "Lies in pitch darkness with no German sentries." } }
-            ],
-            safeChoice: "B"
+            area: { da: "3. Indkørslen ved Idrætsskolen", en: "3. Final Approach to the School" },
+            report: {
+                da: "»En tysk motorcykelpatrulje cirkler med frit udsyn ind over forpladsen mod nord! Stadion-løbebanen mod syd og arbejdssporet fra kloakgravningen bag Jomsborg i midten er begge skærmet for indblik.«",
+                en: "'A German motorcycle patrol circles with full view of the northern forecourt! Both the southern stadium cinder track and the central sewer-work track behind Jomsborg are hidden from sight.'"
+            }
         }
     ],
 
-    // FASE 2: Teknisk fragtseddel uden ord-match mod 5 depoter (2 fælder!)
     ambulanceCrates: [
         {
             order: 1,
-            title: { da: "FORSENDING ALFA: 14 aflange træ-kasser (Udrustning til et kompagni)", en: "SHIPMENT ALPHA: 14 Long Wooden Crates (Company Gear)" },
-            detail: { da: "Samlet volumen: 3,4 m³ indfedtede våben. Tåler frost ned til -10°C, men kræver et stort, tørt dække hvor lange kasser på 1,4 meter kan ligge samlet.", en: "Total volume: 3.4 m³ greased steel arms. Frost-proof down to -10°C, but requires spacious dry cover fitting 1.4m crates." }
+            title: { da: "FORSENDING ALFA: 14 aflange trækasser (Kompagni-udrustning)", en: "SHIPMENT ALPHA: 14 Long Wooden Crates (Company Gear)" },
+            detail: { da: "Volumen: 3,4 m³ indfedtede våben. Tåler frost ned til -10°C, men kræver et stort, tørt dække hvor 1,4 m kasser kan ligge samlet.", en: "Volume: 3.4 m³ greased steel arms. Frost-proof down to -10°C, requires spacious dry cover fitting 1.4m crates." }
         },
         {
             order: 2,
-            title: { da: "FORSENDING BETA: 4 pakkasser med følsomme tændmidler & sprængstof", en: "SHIPMENT BETA: 4 Crates of Sensitive Detonators & Explosives" },
-            detail: { da: "Volumen: 0,5 m³. Kviksølvfulminat krystalliserer i nattefrost – SKAL ligge i opvarmet bygning (15–20°C) helt skjult under gulvniveau.", en: "Volume: 0.5 m³. Mercury fulminate crystallizes in frost — MUST stay inside a heated building (15–20°C) concealed below floor level." }
+            title: { da: "FORSENDING BETA: 4 pakkasser med tændmidler & sprængstof", en: "SHIPMENT BETA: 4 Crates of Detonators & Explosives" },
+            detail: { da: "Volumen: 0,5 m³. Kviksølvfulminat krystalliserer i nattefrost – SKAL ligge i opvarmet bygning (15–20°C) skjult under gulvniveau.", en: "Volume: 0.5 m³. Mercury fulminate crystallizes in frost — MUST stay inside a heated building (15–20°C) below floor level." }
         },
         {
             order: 3,
-            title: { da: "FORSENDING GAMMA: Bærbar kortbølge-radiosender", en: "SHIPMENT GAMMA: Portable Shortwave Transmitter" },
-            detail: { da: "Volumen: 0,08 m³. Skrøbelige gløderør – tåler hverken halmstøv, damp eller jordfugt. Må først tages frem ved tysk kapitulation og skal låses inde bag stål/træ.", en: "Volume: 0.08 m³. Fragile vacuum tubes — intolerant of straw dust, steam, or dampness. Reserved strictly for capitulation behind a dust-free lock." }
+            title: { da: "FORSENDING GAMMA: Kortbølge-radiosender", en: "SHIPMENT GAMMA: Shortwave Radio Transmitter" },
+            detail: { da: "Volumen: 0,08 m³. Skrøbelige gløderør – tåler hverken halmstøv, damp eller jordfugt. Skal låses støvtæt inde indtil kapitulationen.", en: "Volume: 0.08 m³. Fragile vacuum tubes — intolerant of straw dust, steam, or dampness. Lock away dust-tight until capitulation." }
         }
     ],
     hidingSpots: [
@@ -99,5 +94,7 @@ export const mission4Data = {
         { code: "6", name: { da: "DEPOT 6: Den Finske Badstue", en: "DEPOT 6: The Finnish Sauna" }, spec: { da: "2,5 m³ bænk-rum i træhytten, men jævnlig vanddamp og daglig elevtrafik.", en: "2.5 m³ under-bench space, but frequent steam humidity and student traffic." } },
         { code: "8", name: { da: "DEPOT 8: Bjælkelaget under Ross Sørensens seng", en: "DEPOT 8: Joist Cavity under Ross Sørensen's Bed" }, spec: { da: "Opvarmet stuetemperatur (18°C), tørt hulrum på maks. 0,9 m³ mellem gulvstrøerne.", en: "Heated room temperature (18°C), dry cavity of max 0.9 m³ between floor joists." } }
     ],
-    finalManifestCode: "384"
+    finalManifestCode: "384",
+    receiptSignoff: "RASK NIELSEN",
+    validReceiptWords: ["RASK NIELSEN", "NIELSEN", "RASK"]
 };
