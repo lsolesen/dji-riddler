@@ -1,4 +1,5 @@
 // js/views/missions/mission-6.js
+import { showNotice } from '../../app.js';
 
 export function initMission6(container, char, missionData, onComplete) {
     let state = JSON.parse(localStorage.getItem('vih_m6_state') || JSON.stringify({
@@ -191,7 +192,7 @@ function renderEpilogueScreen() {
                     </div>
                     <div class="hero-card">
                         <strong>Willy Eisfeldt</strong>
-                        <small>Overbetjenten der ledede den underjordiske politigruppe fra Jomsborgs kældre.</small>
+                        <small>Overbetjenten der ledede den underjordiske politigruppe fra Jomsborg.</small>
                     </div>
                     <div class="hero-card">
                         <strong>Holger Dencker</strong>
@@ -236,7 +237,7 @@ function setupSchoolDarkroomInteractions(container, mission, state, onComplete) 
                 state.stripsDeveloped = true;
                 saveAndRefresh();
             } else {
-                alert("Emulsionen tager skade! Tjek badetiden med Modstandsholdets Agfa-instruktion (skal være 12 sekunder).");
+                showNotice("Emulsionen tager skade! Tjek badetiden med Modstandsholdets Agfa-instruktion (skal være 12 sekunder).");
             }
         });
     }
@@ -292,7 +293,7 @@ function setupResistanceEditingInteractions(container, mission, state, onComplet
                 saveAndRefresh();
                 onComplete();
             } else {
-                alert("Filmens scener springer i tid! Sammenhold Skolens billedbeskrivelser med aktionerne i logbogen (Efterår 1944 -> April 1945 -> Ross' seng -> Ambulancen).");
+                showNotice("Filmens scener springer i tid! Sammenhold Skolens billedbeskrivelser med aktionerne i logbogen (Efterår 1944 -> April 1945 -> Ross' seng -> Ambulancen).");
                 state.cutOrder = [];
                 saveAndRefresh();
             }

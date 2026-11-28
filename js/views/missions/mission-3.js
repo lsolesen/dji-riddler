@@ -1,4 +1,5 @@
 // js/views/missions/mission-3.js
+import { showNotice } from '../../app.js';
 
 export function initMission3(container, char, missionData, onComplete) {
     let state = JSON.parse(localStorage.getItem('vih_m3_state') || JSON.stringify({
@@ -32,7 +33,7 @@ function renderSchoolFloor(mission, state) {
     return `
         <div class="dossier-workstation">
             <div class="workstation-header">
-                <h3>🛏️ SOVESALEN PÅ JOMSBORG // UNDER ROSS' SENG</h3>
+                <h3>🛏️ LÆRERVÆRELSET // UNDER ROSS' SENG</h3>
                 <p>1. Læs først hydraulikreglerne op for Modstand, så de kan tømme kloakken.<br>
                    2. Hør bagefter verset fra skaktens bund og tryk på gulvplankerne i den rette sekvens.</p>
             </div>
@@ -215,7 +216,7 @@ function setupSchoolFloorInteractions(container, char, mission, state, onComplet
                     if (isSequenceCorrect) {
                         state.trapdoorOpen = true;
                     } else {
-                        alert("KLIK-KLAK! Fjedermekanismen smækkede tilbage. Rækkefølgen var forkert – prøv igen!");
+                        showNotice("KLIK-KLAK! Fjedermekanismen smækkede tilbage. Rækkefølgen var forkert – prøv igen!");
                         state.plankSequence = [];
                     }
                 }
@@ -257,7 +258,7 @@ function setupResistanceSewerInteractions(container, char, mission, state, onCom
                 state.sewerDrained = true;
                 saveAndRefresh();
             } else {
-                alert("Pumperne slår fra med et hyl! Rørtrykket er forkert. Hør Skolens regler igen.");
+                showNotice("Pumperne slår fra med et hyl! Rørtrykket er forkert. Hør Skolens regler igen.");
             }
         });
     }
@@ -272,7 +273,7 @@ function setupResistanceSewerInteractions(container, char, mission, state, onCom
                 saveAndRefresh();
                 onComplete();
             } else {
-                alert("Forkert kodenavn! Få Skolen til at aflæse navnet nede i det åbne gulvrum.");
+                showNotice("Forkert kodenavn! Få Skolen til at aflæse navnet nede i det åbne gulvrum.");
                 input.value = '';
             }
         });

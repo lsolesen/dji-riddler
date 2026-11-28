@@ -1,4 +1,5 @@
 // js/views/missions/mission-4.js
+import { showNotice } from '../../app.js';
 
 export function initMission4(container, char, missionData, onComplete) {
     let state = JSON.parse(localStorage.getItem('vih_m4_state') || JSON.stringify({
@@ -236,7 +237,7 @@ function setupAmbulanceInteractions(container, mission, state, onComplete) {
                 state.routeCleared = true;
                 saveAndRefresh();
             } else {
-                alert("BLOKADE! Tyske patruljer spærrer vejen. Sammenhold observationerne fra tårnet med vejvalgene.");
+                showNotice("BLOKADE! Tyske patruljer spærrer vejen. Sammenhold observationerne fra tårnet med vejvalgene.");
             }
         });
     }
@@ -259,7 +260,7 @@ function setupAmbulanceInteractions(container, mission, state, onComplete) {
                 saveAndRefresh();
                 onComplete();
             } else {
-                alert("Forkert portkode! Kombinér ambulancens radiocifre (19) og tårnets relæcifre (45).");
+                showNotice("Forkert portkode! Kombinér ambulancens radiocifre (19) og tårnets relæcifre (45).");
             }
         });
     }
@@ -293,7 +294,7 @@ function setupTowerInteractions(container, mission, state, onComplete) {
                 state.routeCleared = true;
                 saveAndRefresh();
             } else {
-                alert("BLOKADE! Tyske patruljer spærrer vejen. Undgå Gestapos projektører og pejlevogne.");
+                showNotice("BLOKADE! Tyske patruljer spærrer vejen. Undgå Gestapos projektører og pejlevogne.");
             }
         });
     }
@@ -321,7 +322,7 @@ function setupTowerInteractions(container, mission, state, onComplete) {
                 saveAndRefresh();
                 onComplete();
             } else {
-                alert("Forkert portkode! Kombinér ambulancens radiocifre (19) og tårnets relæcifre (45).");
+                showNotice("Forkert portkode! Kombinér ambulancens radiocifre (19) og tårnets relæcifre (45).");
             }
         });
     }

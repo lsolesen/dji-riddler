@@ -56,6 +56,29 @@ export function render() {
     resetGameStorage();
 }
 
+// Viser en in-page besked i stedet for browserens alert()
+export function showNotice(message, type = 'error') {
+    const existing = document.getElementById('game-notice-toast');
+    if (existing) existing.remove();
+
+    const toast = document.createElement('div');
+    toast.id = 'game-notice-toast';
+    toast.className = `game-notice-toast ${type} fade-in`;
+    toast.innerHTML = `
+        <span class="notice-text">${message}</span>
+        <button class="notice-close" aria-label="Luk">&times;</button>
+    `;
+
+    document.body.appendChild(toast);
+
+    const removeToast = () => toast.remove();
+    toast.querySelector('.notice-close').addEventListener('click', removeToast);
+
+    setTimeout(() => {
+        if (toast.parentNode) removeToast();
+    }, 5000);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     render();
 });

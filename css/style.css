@@ -3612,3 +3612,46 @@ h1, h2, h3, .stamp {
     object-position: 72% 25%;
     transform: scale(2.2);
 }
+
+/* ==================== IN-PAGE BESKEDER (ERSTATTER ALERT) ==================== */
+.game-notice-toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    max-width: 520px;
+    width: calc(100% - 32px);
+    padding: 14px 18px;
+    border-radius: 4px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.92rem;
+    line-height: 1.4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.game-notice-toast.error {
+    background: #3a1212;
+    color: #ffe4e4;
+    border: 2px solid #c93b3b;
+}
+
+.game-notice-toast.success {
+    background: #14331b;
+    color: #e2fce7;
+    border: 2px solid #4ade80;
+}
+
+.notice-close {
+    background: transparent;
+    border: none;
+    color: inherit;
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+}

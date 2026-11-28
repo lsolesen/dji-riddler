@@ -1,4 +1,5 @@
 // js/views/missions/mission-1.js
+import { showNotice } from '../../app.js';
 
 export function initMission1(container, char, missionData, onComplete) {
     let state = JSON.parse(localStorage.getItem('vih_m1_puzzle_state') || JSON.stringify({
@@ -302,7 +303,7 @@ function setupSchoolBlueprintInteractions(container, mission, state, onComplete)
                 initMission1(container, { team: 'Skole' }, mission, onComplete);
                 onComplete();
             } else {
-                alert("Forkert godkendelsesord! Få Modstandsholdet til at kigge i pengeskabet.");
+                showNotice("Forkert godkendelsesord! Få Modstandsholdet til at kigge i pengeskabet.");
                 input.value = '';
             }
         });
@@ -323,7 +324,7 @@ function setupResistanceInteractions(container, mission, state, onComplete) {
                 localStorage.setItem('vih_m1_puzzle_state', JSON.stringify(state));
                 initMission1(container, { team: 'Modstand' }, mission, onComplete);
             } else {
-                alert("Forkert kode til pengeskabet! Få Skolen til at tjekke værelsessummen igen.");
+                showNotice("Forkert kode til pengeskabet! Få Skolen til at tjekke værelsessummen igen.");
                 input.value = '';
             }
         });

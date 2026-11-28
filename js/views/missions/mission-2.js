@@ -1,4 +1,5 @@
 // js/views/missions/mission-2.js
+import { showNotice } from '../../app.js';
 
 export function initMission2(container, char, missionData, onComplete) {
     let state = JSON.parse(localStorage.getItem('vih_m2_sabotage_state') || JSON.stringify({
@@ -146,7 +147,7 @@ function renderResistanceManual(mission, state) {
                 ` : `
                     <div class="safe-opened-box fade-in">
                         <div class="stamp-reveal">
-                            <span class="stamp-title">LADNING GODKENDT AF KOMPAGNICHETEN:</span>
+                            <span class="stamp-title">LADNING GODKENDT AF KOMPAGNICHEFEN:</span>
                             <div class="big-stamp" style="color: #4ade80; border-color: #4ade80;">KLAR TIL AKTION</div>
                         </div>
                         <p class="room-shout">✓ Bomben med 2 timers forsinkelse er klar til jernbanesabotagen. Våbenkurset er godkendt!</p>
@@ -245,7 +246,7 @@ function setupResistanceRadioInteractions(container, mission, state, onComplete)
                 initMission2(container, { team: 'Modstand' }, mission, onComplete);
                 onComplete();
             } else {
-                alert("Forkert seriekode! Få Skoleholdet til at tjekke samlingen og sprængblyanten igen.");
+                showNotice("Forkert seriekode! Få Skoleholdet til at tjekke samlingen og sprængblyanten igen.");
                 input.value = '';
             }
         });

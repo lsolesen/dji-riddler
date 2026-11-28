@@ -1,5 +1,5 @@
 // js/views/game.js
-import { updateState } from '../app.js';
+import { updateState, resetGameStorage, showNotice } from '../app.js';
 import { characters, missions } from '../data/index.js';
 import { initMission1 } from './missions/mission-1.js';
 import { initMission2 } from './missions/mission-2.js';
@@ -112,16 +112,17 @@ export function showMission(container, chapter, role) {
 
     const onMissionComplete = () => {
         nextBtn.style.display = 'inline-block';
-        nextBtn.addEventListener('click', () => {
+        nextBtn.onclick = () => {
             if (chapter === 6) {
-                alert("Tillykke! I har fuldført modstandskampen på Den Jyske Idrætsskole. Dokumentarfilmen 'Flæskestegen' er sikret for eftertiden!");
-                import('../app.js').then(module => {
-                    module.resetGameStorage();
-                });
+                showNotice(
+                    "Tillykke! I har fuldført modstandskampen på Den Jyske Idrætsskole. Dokumentarfilmen 'Flæskestegen' er sikret for eftertiden!",
+                    'success'
+                );
+                resetGameStorage();
             } else {
                 updateState({ chapter: chapter + 1 });
             }
-        }, { once: true });
+        };
     };
 
     const loadMissionView = missionViews[chapter];

@@ -1,4 +1,5 @@
 // js/views/missions/mission-5.js
+import { showNotice } from '../../app.js';
 
 export function initMission5(container, char, missionData, onComplete) {
     let state = JSON.parse(localStorage.getItem('vih_m5_state') || JSON.stringify({
@@ -256,7 +257,7 @@ function setupSchoolOscilloscopeInteractions(container, char, mission, state, on
                 state.signalSynced = true;
                 saveAndRefresh();
             } else {
-                alert("Radioen skratter vildt! Frekvensen eller styrken rammer ikke præcis det, Modstand pejler (480 kHz / 65 dB).");
+                showNotice("Radioen skratter vildt! Frekvensen eller styrken rammer ikke præcis det, Modstand pejler (480 kHz / 65 dB).");
             }
         });
     }
@@ -291,7 +292,7 @@ function setupSchoolOscilloscopeInteractions(container, char, mission, state, on
                 saveAndRefresh();
                 onComplete();
             } else {
-                alert("Post-rækkefølgen er usikker! Få Modstandsholdet til at aflæse prioriteterne på kodedrejebænken igen.");
+                showNotice("Post-rækkefølgen er usikker! Få Modstandsholdet til at aflæse prioriteterne på kodedrejebænken igen.");
                 state.selectedPostsOrder = [];
                 saveAndRefresh();
             }
@@ -318,7 +319,7 @@ function setupResistanceJammerInteractions(container, char, mission, state, onCo
                 saveAndRefresh();
                 onComplete();
             } else {
-                alert("Udråbet skal være det historiske budskab: DANMARK ER FRIT!");
+                showNotice("Udråbet skal være det historiske budskab: DANMARK ER FRIT!");
             }
         });
     }
