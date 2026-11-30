@@ -1,5 +1,5 @@
 // js/views/poster.js
-import { updateState } from '../app.js';
+import { updateState, renderLangSwitcher, bindLangSwitcher } from '../app.js';
 import { t } from '../i18n.js';
 import { renderQrSvg } from '../qr.js';
 
@@ -12,14 +12,19 @@ export function showPoster(container) {
         <div class="scene-container poster-showcase fade-in">
             <div class="hero-bleed-wrap poster-bleed">
                 <img src="./images/intro-school.jpg" alt="Den Jyske Idrætsskole 1944" class="hero-bleed-img">
+                <div class="hero-top-gradient"></div>
                 <div class="poster-hero-fade"></div>
+                <div class="hero-overlay-bar">
+                    <button type="button" id="btn-top-start" class="overlay-glass-pill">${t('posterTopStartBtn')}</button>
+                    <div class="overlay-lang-wrap">${renderLangSwitcher()}</div>
+                </div>
                 <div class="poster-title-overlay">
                     <span class="poster-eyebrow">DEN JYSKE IDRÆTSSKOLE • 1944–1945</span>
                     <h1>${t('appTitle')}</h1>
                 </div>
             </div>
 
-            <p class="poster-lead">${t('posterTagline')}</p>
+            <p class="poster-lead">${t('posterAbout')}</p>
 
             <div class="poster-invite-card">
                 <div class="poster-qr-badge">
@@ -35,7 +40,9 @@ export function showPoster(container) {
         </div>
     `;
 
-    container.querySelector('#btn-enter-intro').addEventListener('click', () => {
-        updateState({ chapter: 0 });
-    });
+    bindLangSwitcher(container);
+
+    const goIntro = () => updateState({ chapter: 0 });
+    container.querySelector('#btn-top-start').addEventListener('click', goIntro);
+    container.querySelector('#btn-enter-intro').addEventListener('click', goIntro);
 }

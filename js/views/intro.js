@@ -9,22 +9,21 @@ export function showIntro(container) {
 
     container.innerHTML = `
         <div class="scene-container fade-in">
-            <div class="hero-bleed-wrap">
+            <div class="hero-bleed-wrap intro-bleed">
                 <img src="./images/intro-school.jpg" alt="Den Jyske Idrætsskole 1944" class="hero-bleed-img">
                 <div class="hero-top-gradient"></div>
+                <div class="poster-hero-fade"></div>
                 <div class="hero-overlay-bar">
                     <button type="button" id="btn-open-poster" class="overlay-glass-pill">${t('showPosterLink')}</button>
                     <div class="overlay-lang-wrap">${renderLangSwitcher()}</div>
                 </div>
+                <div class="poster-title-overlay">
+                    <span class="poster-eyebrow">${t('appSubtitle')}</span>
+                    <h1>${t('appTitle')}</h1>
+                </div>
             </div>
 
-            <header class="clean-page-title">
-                <h1>${t('appTitle')}</h1>
-                <p class="subtitle">${t('appSubtitle')}</p>
-            </header>
-
             <section class="briefing-box compact-briefing">
-                <h2>${pick(introData.title)}</h2>
                 <p>${pick(introData.desc)}</p>
                 <p class="historical-credit">${pick(introData.subdesc)}</p>
                 <div class="secret-box" style="margin-top: 10px;">
