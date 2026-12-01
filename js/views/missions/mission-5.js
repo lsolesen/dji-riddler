@@ -1,5 +1,5 @@
 // js/views/missions/mission-5.js
-import { showNotice } from '../../app.js';
+import { penalizeWrongGuess } from '../../app.js';
 import { getLang, pick, matchesCode } from '../../i18n.js';
 
 export function initMission5(container, char, missionData, onComplete) {
@@ -232,7 +232,7 @@ function setupSchoolM5(container, char, mission, state, onComplete) {
                 state.radioUnlocked = true;
                 saveAndRefresh();
             } else {
-                showNotice(lang === 'da'
+                penalizeWrongGuess(lang === 'da'
                     ? "Forkert adgangsord til radioskabet."
                     : "Wrong codeword for the radio cabinet.");
             }
@@ -261,7 +261,7 @@ function setupSchoolM5(container, char, mission, state, onComplete) {
                 state.signalSynced = true;
                 saveAndRefresh();
             } else {
-                showNotice(lang === 'da'
+                penalizeWrongGuess(lang === 'da'
                     ? "Kun støjsender-hyl på linjen – forkert frekvens eller forstærkning."
                     : "Only jamming static on the line — wrong frequency or gain.");
             }
@@ -297,7 +297,7 @@ function setupResistanceM5(container, char, mission, state, onComplete) {
                 state.raidSurvived = true;
                 saveAndRefresh();
             } else {
-                showNotice(lang === 'da'
+                penalizeWrongGuess(lang === 'da'
                     ? "MISTANKE VAKT! Soldaterne fattede mistanke til en af manøvrerne."
                     : "SUSPICION AROUSED! One of the maneuvers alerted the soldiers.");
             }
@@ -312,7 +312,7 @@ function setupResistanceM5(container, char, mission, state, onComplete) {
                 state.liberationComplete = true;
                 saveAndRefresh();
             } else {
-                showNotice(lang === 'da'
+                penalizeWrongGuess(lang === 'da'
                     ? "Ukendt kodeord."
                     : "Unrecognized message.");
             }

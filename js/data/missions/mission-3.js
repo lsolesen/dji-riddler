@@ -15,6 +15,40 @@ export const mission3Data = {
         da: "Skolens nye kloakrør i Nørreskoven blev aldrig taget i brug pga. besættelsen og ligger tørre hen som hoveddepot! Men Gestapo har netop arresteret en kontaktmand i Vejle. Eisfeldts folk i skoven skal tømme de rigtige rør i mørket ud fra Thormods lokalkendskab, hvorefter Thormod lydløst åbner det hemmelige rum under lærer Jens Ross Sørensens seng.",
         en: "The school's new sewer pipes in Nørreskoven halted during the occupation, leaving them bone-dry as the main depot! With a Vejle contact just arrested by the Gestapo, Eisfeldt's men must empty the right pipes in the dark using Thormod's local terrain notes, before Thormod silently opens the hidden cavity beneath teacher Jens Ross Sørensen's bed."
     },
+    helpSections: {
+        da: [
+            {
+                id: "m3_t1",
+                title: "Trin 1: Kloakrørene i Nørreskoven",
+                hint1: "Krydstjek Eisfeldts 6 brønddæksler (afstand og verdenshjørne) mod Thormods lokalkendskab om tyske poster og våde lavninger i skoven.",
+                hint2: "Udeluk Nordvest (Skovridergården), Sydvest (Helligkildevej), 450 m Øst (tysk ammunitionsdepot) og 110 m Nord (oversvømmet mosehul) – tilbage står kun de to tørre og sikre rør.",
+                solution: "Vælg Brønddæksel II (90 m Nordøst) og Brønddæksel V (180 m Sydøst) hos Eisfeldt ➔ Kassestempel til Thormod: STEN MK II."
+            },
+            {
+                id: "m3_t2",
+                title: "Trin 2: Rummet under Ross Sørensens seng",
+                hint1: "Thormod ser startstatus [A: Låst, B: Låst, C: Låst, D: Åben], mens Eisfeldt ser hvilke andre rigler der skifter med, når man trykker på én rigle. Alle 4 skal ende som ÅBEN på højst 3 klik.",
+                hint2: "Rigle C skifter automatisk med, når man påvirker nabofjedrene – find den kombination af tre forskellige rigler, der vender A, B og C til Åben og lader D ende Åben igen.",
+                solution: "Tryk på Rigle A, Rigle B og Rigle D hos Thormod (3 klik) ➔ Gårdnavn til Eisfeldt: NØRREMARKSGÅRDEN."
+            }
+        ],
+        en: [
+            {
+                id: "m3_t1",
+                title: "Step 1: Sewer Pipes in Nørreskoven",
+                hint1: "Cross-check Eisfeldt's 6 manholes (distance and bearing) against Thormod's terrain and German patrol notes.",
+                hint2: "Exclude Northwest, Southwest, 450 m East (German ammo dump), and 110 m North (flooded marsh) — leaving the two dry, safe pipes.",
+                solution: "Select Manhole II (90 m NE) and Manhole V (180 m SE) on Eisfeldt's screen ➔ Crate stamp for Thormod: STEN MK II."
+            },
+            {
+                id: "m3_t2",
+                title: "Step 2: Beneath Ross Sørensen's Bed",
+                hint1: "Thormod sees [A: Locked, B: Locked, C: Locked, D: Open], while Eisfeldt holds the spring coupling diagram. All 4 latches must end OPEN within 3 clicks.",
+                hint2: "Latch C flips via its linked springs — pick the three latches that leave A, B, C, and D all Open after 3 silent clicks.",
+                solution: "Click Latch A, Latch B, and Latch D on Thormod's screen ➔ Farm name for Eisfeldt: NØRREMARKSGÅRDEN."
+            }
+        ]
+    },
     hints: {
         da: [
             "Trin 1 (Nørreskoven): Eisfeldt står ved de 6 brønddæksler med kompas og afstand; Thormod har skovkortets noter om tyskernes vognpark og terræn. Undgå Nordvest (Skovridergården), Sydvest (Helligkildevej), 450 m Øst (ammunitionsdepot) og 110 m Nord (oversvømmet moselavning). Vælg Dæksel II og Dæksel V hos Eisfeldt -> kassekoden STEN MK II kommer til syne til Thormod!",

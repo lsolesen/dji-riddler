@@ -1,5 +1,20 @@
 // js/views/game.js
-import { updateState, resetGameStorage, showNotice, setLanguage, gameState, formatDuration, stopGameTimer, getCurrentElapsedMs } from '../app.js';
+import {
+    updateState,
+    resetGameStorage,
+    showNotice,
+    setLanguage,
+    gameState,
+    formatDuration,
+    stopGameTimer,
+    getCurrentElapsedMs,
+    getPureElapsedMs,
+    getPenaltyMs,
+    unlockHelpEntry,
+    isHelpUnlocked,
+    PENALTY_HINT_SEC,
+    PENALTY_SOLUTION_SEC
+} from '../app.js';
 import { characters, missions } from '../data/index.js';
 import { t, pick } from '../i18n.js';
 import { initMission1 } from './missions/mission-1.js';
@@ -18,10 +33,138 @@ const missionViews = {
     6: initMission6
 };
 
+let liveTimerIntervalId = null;
+let penaltyFlashTimeoutId = null;
+let penaltyListenerBound = false;
+let pendingModalPenaltyFlash = null;
+
+function triggerLiveTimerPenaltyFlash(deltaLabel) {
+    const pill = document.getElementById('live-timer-pill');
+    const txt = document.getElementById('live-timer-text');
+    const pop = document.getElementById('live-penalty-pop');
+
+    if (txt) {
+        txt.textContent = formatDuration(getCurrentElapsedMs());
+    }
+    if (!pill) return;
+
+    pill.classList.remove('is-penalty-flash');
+    // Force reflow so rapid consecutive penalties restart the red shake/flash animation cleanly
+    void pill.offsetWidth;
+    pill.classList.add('is-penalty-flash');
+
+    if (pop && deltaLabel) {
+        pop.textContent = deltaLabel;
+        pop.classList.add('is-visible');
+    }
+
+    if (penaltyFlashTimeoutId) {
+        clearTimeout(penaltyFlashTimeoutId);
+    }
+    penaltyFlashTimeoutId = setTimeout(() => {
+        pill.classList.remove('is-penalty-flash');
+        if (pop) pop.classList.remove('is-visible');
+    }, 1600);
+}
+
+function ensurePenaltyListener() {
+    if (penaltyListenerBound) return;
+    penaltyListenerBound = true;
+    window.addEventListener('vih-time-penalty', (e) => {
+        const deltaLabel = (e.detail && e.detail.deltaLabel) || '+1:00';
+        const modal = document.getElementById('role-modal-overlay');
+        if (modal && modal.style.display === 'flex') {
+            pendingModalPenaltyFlash = deltaLabel;
+        }
+        triggerLiveTimerPenaltyFlash(deltaLabel);
+    });
+}
+
+function startLiveHeaderClock() {
+    if (liveTimerIntervalId) {
+        clearInterval(liveTimerIntervalId);
+        liveTimerIntervalId = null;
+    }
+    liveTimerIntervalId = setInterval(() => {
+        const txt = document.getElementById('live-timer-text');
+        if (!txt) {
+            clearInterval(liveTimerIntervalId);
+            liveTimerIntervalId = null;
+            return;
+        }
+        txt.textContent = formatDuration(getCurrentElapsedMs());
+    }, 1000);
+}
+
+function renderHelpSectionsHtml(helpList) {
+    return helpList.map((sec, idx) => {
+        const k1 = `${sec.id}_h1`;
+        const k2 = `${sec.id}_h2`;
+        const ks = `${sec.id}_sol`;
+        const u1 = isHelpUnlocked(k1);
+        const u2 = isHelpUnlocked(k2);
+        const us = isHelpUnlocked(ks);
+
+        return `
+            <div class="help-step-card" data-help-step="${sec.id}" style="${idx > 0 ? 'margin-top: 10px;' : ''}">
+                <div class="help-step-title">${sec.title}</div>
+
+                <!-- Trin 1: 1. vink (+1:00) -->
+                <div class="help-tier-block">
+                    <button type="button"
+                        class="calm-sub-btn help-unlock-btn"
+                        data-help-key="${k1}"
+                        data-help-kind="hint"
+                        style="${u1 ? 'display: none;' : ''}">
+                        ${t('hintStep1CostBtn')}
+                    </button>
+                    <p class="hint-revealed-text" data-help-text="${k1}" style="${u1 ? 'display: block;' : 'display: none;'}">
+                        <strong>1.</strong> ${sec.hint1}
+                    </p>
+                </div>
+
+                <!-- Trin 2: 2. vink (+1:00 ekstra, låst indtil 1. vink er åbnet) -->
+                <div class="help-tier-block">
+                    <button type="button"
+                        class="calm-sub-btn help-unlock-btn ${u1 ? '' : 'is-locked-help'}"
+                        data-help-key="${k2}"
+                        data-help-kind="hint"
+                        data-tier2-btn="${sec.id}"
+                        ${u1 ? '' : 'disabled'}
+                        style="${u2 ? 'display: none;' : ''}">
+                        ${u1 ? t('hintStep2CostBtn') : t('hintStep2LockedBtn')}
+                    </button>
+                    <p class="hint-revealed-text" data-help-text="${k2}" style="${u2 ? 'display: block;' : 'display: none;'}">
+                        <strong>2.</strong> ${sec.hint2}
+                    </p>
+                </div>
+
+                <!-- Trin 3: Løsning (+3:00 ekstra, låst indtil 2. vink er åbnet) -->
+                <div class="help-tier-block">
+                    <button type="button"
+                        class="calm-sub-btn calm-solution-btn help-unlock-btn ${u2 ? '' : 'is-locked-help'}"
+                        data-help-key="${ks}"
+                        data-help-kind="solution"
+                        data-sol-btn="${sec.id}"
+                        ${u2 ? '' : 'disabled'}
+                        style="${us ? 'display: none;' : ''}">
+                        ${u2 ? t('solutionCostBtn') : t('solutionLockedBtn')}
+                    </button>
+                    <p class="hint-revealed-text solution-revealed-text" data-help-text="${ks}" style="${us ? 'display: block;' : 'display: none;'}">
+                        <strong>✓</strong> ${sec.solution}
+                    </p>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
 export function showMission(container, chapter, role) {
+    ensurePenaltyListener();
+
     const char = characters[role] || characters['thormod'];
     const mission = missions[chapter];
-    const hintsList = pick(mission.hints) || [];
+    const helpList = pick(mission.helpSections) || [];
     const curLang = gameState.lang || 'da';
 
     container.innerHTML = `
@@ -38,7 +181,14 @@ export function showMission(container, chapter, role) {
                         <span class="overlay-caret">▾</span>
                     </button>
 
-                    <span class="overlay-mission-pill">${chapter} / 6</span>
+                    <div class="overlay-right-pills">
+                        <span class="overlay-timer-pill" id="live-timer-pill">
+                            <span class="timer-icon-glyph">⏱</span>
+                            <span id="live-timer-text">${formatDuration(getCurrentElapsedMs())}</span>
+                            <span id="live-penalty-pop" class="live-penalty-pop" aria-hidden="true"></span>
+                        </span>
+                        <span class="overlay-mission-pill">${chapter} / 6</span>
+                    </div>
                 </div>
                 <span class="banner-period-tag">${pick(mission.period)}</span>
             </div>
@@ -102,16 +252,8 @@ export function showMission(container, chapter, role) {
                         <span id="hint-chevron">▾</span>
                     </button>
                     <div id="menu-hints-drawer" class="calm-hints-drawer" style="display: none;">
-                        <div class="hint-item">
-                            <button type="button" id="btn-reveal-hint-1" class="calm-sub-btn">${t('hintStep1Btn')}</button>
-                            <p id="hint-text-1" class="hint-revealed-text" style="display: none;">${hintsList[0] || ''}</p>
-                        </div>
-                        ${hintsList[1] ? `
-                            <div class="hint-item" style="margin-top: 8px;">
-                                <button type="button" id="btn-reveal-hint-2" class="calm-sub-btn">${t('hintStep2Btn')}</button>
-                                <p id="hint-text-2" class="hint-revealed-text" style="display: none;">${hintsList[1]}</p>
-                            </div>
-                        ` : ''}
+                        <div class="penalty-rule-caption">${t('penaltyRuleNote')}</div>
+                        ${renderHelpSectionsHtml(helpList)}
                     </div>
                 </div>
 
@@ -127,14 +269,25 @@ export function showMission(container, chapter, role) {
         </div>
     `;
 
+    startLiveHeaderClock();
+
     const modal = container.querySelector('#role-modal-overlay');
     const badgeBtn = container.querySelector('#avatar-badge-btn');
     const closeBtn = container.querySelector('#close-modal-btn');
     const resetBtn = container.querySelector('#btn-reset-game');
 
+    const closeModal = () => {
+        modal.style.display = 'none';
+        if (pendingModalPenaltyFlash) {
+            const label = pendingModalPenaltyFlash;
+            pendingModalPenaltyFlash = null;
+            setTimeout(() => triggerLiveTimerPenaltyFlash(label), 80);
+        }
+    };
+
     badgeBtn.addEventListener('click', () => { modal.style.display = 'flex'; });
-    closeBtn.addEventListener('click', () => { modal.style.display = 'none'; });
-    modal.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
     const toggleHintsBtn = container.querySelector('#btn-toggle-hints-drawer');
     const hintsDrawer = container.querySelector('#menu-hints-drawer');
@@ -147,16 +300,43 @@ export function showMission(container, chapter, role) {
         });
     }
 
-    const h1Btn = container.querySelector('#btn-reveal-hint-1');
-    const h1Txt = container.querySelector('#hint-text-1');
-    if (h1Btn && h1Txt) {
-        h1Btn.addEventListener('click', () => { h1Txt.style.display = 'block'; h1Btn.style.display = 'none'; });
-    }
-    const h2Btn = container.querySelector('#btn-reveal-hint-2');
-    const h2Txt = container.querySelector('#hint-text-2');
-    if (h2Btn && h2Txt) {
-        h2Btn.addEventListener('click', () => { h2Txt.style.display = 'block'; h2Btn.style.display = 'none'; });
-    }
+    container.querySelectorAll('.help-unlock-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (btn.disabled) return;
+            const key = btn.getAttribute('data-help-key');
+            const kind = btn.getAttribute('data-help-kind');
+            const costSec = kind === 'solution' ? PENALTY_SOLUTION_SEC : PENALTY_HINT_SEC;
+            const addedNow = unlockHelpEntry(key, costSec, kind);
+
+            btn.style.display = 'none';
+            const txtEl = container.querySelector(`[data-help-text="${key}"]`);
+            if (txtEl) txtEl.style.display = 'block';
+
+            const stepCard = btn.closest('.help-step-card');
+            if (stepCard) {
+                const stepId = stepCard.getAttribute('data-help-step');
+                if (key.endsWith('_h1')) {
+                    const t2Btn = stepCard.querySelector(`[data-tier2-btn="${stepId}"]`);
+                    if (t2Btn) {
+                        t2Btn.disabled = false;
+                        t2Btn.classList.remove('is-locked-help');
+                        t2Btn.textContent = t('hintStep2CostBtn');
+                    }
+                } else if (key.endsWith('_h2')) {
+                    const solBtn = stepCard.querySelector(`[data-sol-btn="${stepId}"]`);
+                    if (solBtn) {
+                        solBtn.disabled = false;
+                        solBtn.classList.remove('is-locked-help');
+                        solBtn.textContent = t('solutionCostBtn');
+                    }
+                }
+            }
+
+            if (addedNow) {
+                showNotice(kind === 'solution' ? t('solutionAddedToast') : t('hintAddedToast'), 'error');
+            }
+        });
+    });
 
     container.querySelectorAll('.calm-role-row').forEach(card => {
         card.addEventListener('click', () => {
@@ -165,7 +345,7 @@ export function showMission(container, chapter, role) {
                 const newChar = characters[trackId];
                 updateState({ role: newChar.id, team: newChar.team });
             } else {
-                modal.style.display = 'none';
+                closeModal();
             }
         });
     });
@@ -188,14 +368,37 @@ export function showMission(container, chapter, role) {
     const onMissionComplete = () => {
         if (chapter === 6) {
             stopGameTimer();
-            const finalStr = formatDuration(getCurrentElapsedMs());
+            const totalStr = formatDuration(getCurrentElapsedMs());
+            const pureStr = formatDuration(getPureElapsedMs());
+            const penMs = getPenaltyMs();
+            const penStr = formatDuration(penMs);
+            const wrongCnt = gameState.wrongCount || 0;
+            const helpCnt = gameState.hintsUsedCount || 0;
+            const isFlawless = wrongCnt === 0 && helpCnt === 0 && penMs === 0;
+
+            const topClock = container.querySelector('#live-timer-text');
+            if (topClock) topClock.textContent = totalStr;
+
             if (!container.querySelector('#final-time-summary-banner')) {
                 const banner = document.createElement('div');
                 banner.id = 'final-time-summary-banner';
                 banner.className = 'final-time-banner fade-in';
                 banner.innerHTML = `
                     <span class="final-time-eyebrow">⏱ ${t('finalTimeHeading')}</span>
-                    <strong class="final-time-value">${finalStr}</strong>
+                    <strong class="final-time-value">${totalStr}</strong>
+                    ${isFlawless ? `
+                        <div class="flawless-run-badge">${t('flawlessBadgeText')}</div>
+                    ` : `
+                        <div class="final-time-breakdown">
+                            <span>${t('finalPureTimeLabel')}: <strong>${pureStr}</strong></span>
+                            <span>•</span>
+                            <span>${t('finalWrongCountLabel')}: <strong>${wrongCnt}</strong></span>
+                            <span>•</span>
+                            <span>${t('finalHelpCountLabel')}: <strong>${helpCnt}</strong></span>
+                            <span>•</span>
+                            <span>${t('finalPenaltyTimeLabel')}: <strong class="penalty-stat-accent">+${penStr}</strong></span>
+                        </div>
+                    `}
                     <small>${t('finalTimeSub')}</small>
                 `;
                 nextBar.parentNode.insertBefore(banner, nextBar);

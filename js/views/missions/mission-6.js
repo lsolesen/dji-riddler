@@ -1,5 +1,5 @@
 // js/views/missions/mission-6.js
-import { showNotice } from '../../app.js';
+import { penalizeWrongGuess } from '../../app.js';
 import { getLang, pick, matchesCode } from '../../i18n.js';
 
 export function initMission6(container, char, missionData, onComplete) {
@@ -284,7 +284,7 @@ function setupSchoolM6(container, char, mission, state, onComplete) {
                 state.stripsDeveloped = true;
                 saveAndRefresh();
             } else {
-                showNotice(lang === 'da'
+                penalizeWrongGuess(lang === 'da'
                     ? "FILMEN TOG SKADE! Enten slørede loftlyset den pankromatiske film, eller også var kemikaliernes rækkefølge forkert! Karrene nulstilles."
                     : "FILM FOGGED OR RUINED! Wrong safelight filter or wrong chemical bath order! Resetting baths.");
                 state.trayQueue = [];
@@ -301,7 +301,7 @@ function setupSchoolM6(container, char, mission, state, onComplete) {
                 state.filmProjected = true;
                 saveAndRefresh();
             } else {
-                showNotice(lang === 'da'
+                penalizeWrongGuess(lang === 'da'
                     ? "Forkert 4-cifret spolekode i fremviseren."
                     : "Incorrect 4-digit spool code in projector.");
             }
@@ -328,7 +328,7 @@ function setupResistanceM6(container, char, mission, state, onComplete) {
                 state.benchUnlocked = true;
                 saveAndRefresh();
             } else {
-                showNotice(lang === 'da'
+                penalizeWrongGuess(lang === 'da'
                     ? "Ukendt arkivkode – fremkald rullerne i mørkekammeret først."
                     : "Unknown leader code — develop the reels in the darkroom first.");
             }
@@ -361,7 +361,7 @@ function setupResistanceM6(container, char, mission, state, onComplete) {
                 state.splicingDone = true;
                 saveAndRefresh();
             } else {
-                showNotice(lang === 'da'
+                penalizeWrongGuess(lang === 'da'
                     ? "Klipperækkefølgen stemmer ikke med drejebogens forløb."
                     : "Spool sequence does not match the storyboard timeline.");
                 state.cutOrder = [];

@@ -1,5 +1,5 @@
 // js/views/missions/mission-3.js
-import { showNotice } from '../../app.js';
+import { penalizeWrongGuess } from '../../app.js';
 import { getLang, pick, matchesCode } from '../../i18n.js';
 
 export function initMission3(container, char, missionData, onComplete) {
@@ -187,7 +187,7 @@ function setupSchoolM3(container, char, mission, state, onComplete) {
                 state.cratesReceived = true;
                 saveAndRefresh();
             } else {
-                showNotice(lang === 'da'
+                penalizeWrongGuess(lang === 'da'
                     ? "Ukendt kassestempel."
                     : "Unrecognized crate stamp.");
             }
@@ -206,7 +206,7 @@ function setupSchoolM3(container, char, mission, state, onComplete) {
             if (state.latches.every(Boolean)) {
                 state.hatchOpen = true;
             } else if (state.clicksUsed >= mission.maxSilentClicks) {
-                showNotice(lang === 'da'
+                penalizeWrongGuess(lang === 'da'
                     ? "KNIRK! Sengen gav sig for mange gange, og Ross Sørensen rørte på sig i søvne! Riglerne nulstilles."
                     : "CREAK! Too many clicks disturbed Ross Sørensen! Resetting latches.");
                 state.latches = [...mission.initialLatches];
@@ -259,7 +259,7 @@ function setupResistanceM3(container, char, mission, state, onComplete) {
                 state.pipesCleared = true;
                 saveAndRefresh();
             } else {
-                showNotice(lang === 'da'
+                penalizeWrongGuess(lang === 'da'
                     ? "FEJLSLAGEN AFHENTNING! Enten krydsede I tyske poster, ramte et oversvømmet rør, eller lod et aktivt hoveddepot ligge tilbage!"
                     : "RETRIEVAL FAILED! Either you crossed German posts, hit a flooded pipe, or left an active depot behind!");
                 state.selectedPipes = [];
@@ -276,7 +276,7 @@ function setupResistanceM3(container, char, mission, state, onComplete) {
                 state.depotConfirmed = true;
                 saveAndRefresh();
             } else {
-                showNotice(lang === 'da'
+                penalizeWrongGuess(lang === 'da'
                     ? "Forkert stednavn."
                     : "Incorrect location name.");
                 input.value = '';

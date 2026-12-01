@@ -15,6 +15,40 @@ export const mission4Data = {
         da: "Den 8. april fanger Gestapo og danske håndlangere 12 mand i Vejle! Et våbendepot i byen er i akut fare. En Ford V8-ambulance er læsset med våben og en radiosender – navigér vognen ad det mørklagte vejkort frem til Jomsborg og få hele lasten af vejen på 5 minutter!",
         en: "On April 8, the Gestapo arrests 12 men in Vejle! A town weapons depot is minutes from discovery. A Ford V8 ambulance is loaded with weapons and a radio transmitter — navigate the darkened road map to Jomsborg and hide the entire cargo in 5 minutes!"
     },
+    helpSections: {
+        da: [
+            {
+                id: "m4_t1",
+                title: "Trin 1: Ambulanceruten til Jomsborg",
+                hint1: "Ford V8-ambulancen vejer 2,9 tons og er 1,95 m bred! Sammenhold skiltene på Eisfeldts vejkort (brovægt, vejbredde, underlag) med Thormods meldinger om tyske projektører og spærringer.",
+                hint2: "Etape 1: Undgå projektøren mod øst og 2,0-tons broen mod syd. Etape 2: Undgå hulvejen på 1,70 m og lastbilerne på Helligkildevej. Etape 3: Undgå patruljen på forpladsen og de bløde slagger ved stadion.",
+                solution: "Rute: Nørrebro (Nord) ➔ Markvejen (Øst) ➔ Skovsporet bag Jomsborg ➔ Nummerplade til Thormod: V 4192."
+            },
+            {
+                id: "m4_t2",
+                title: "Trin 2: Aflæsning på 5 minutter",
+                hint1: "Match Eisfeldts tre forsendelser (Alfa, Beta, Gamma) med rummenes størrelse, temperatur og tæthed på Thormods oversigt over gemmesteder.",
+                hint2: "Alfa fylder 3,4 m³ (kræver stort tørt rum), Beta kræver frostfri 15–20°C under gulv, og Gamma (radiorør) kræver et støvtæt aflåst skab.",
+                solution: "Alfa = Depot 3 • Beta = Depot 8 • Gamma = Depot 4 ➔ Kode hos Thormod: 384 ➔ Kvittering til Eisfeldt: RASK NIELSEN."
+            }
+        ],
+        en: [
+            {
+                id: "m4_t1",
+                title: "Step 1: Ambulance Route to Jomsborg",
+                hint1: "The Ford V8 ambulance weighs 2.9 tons and is 1.95 m wide! Combine Eisfeldt's map signs (bridge load, road width, surface) with Thormod's patrol reports.",
+                hint2: "Stage 1: Avoid the east searchlight and the 2.0t south bridge. Stage 2: Avoid the 1.70m west lane and trucks on Helligkildevej. Stage 3: Avoid the front patrol and soft stadium cinders.",
+                solution: "Route: Nørrebro (North) ➔ Farm Lane (East) ➔ Forest Track behind Jomsborg ➔ License plate for Thormod: V 4192."
+            },
+            {
+                id: "m4_t2",
+                title: "Step 2: 5-Minute Unloading",
+                hint1: "Match Eisfeldt's three shipments (Alpha, Beta, Gamma) to the volume, temperature, and dust-seal specs on Thormod's depot list.",
+                hint2: "Alpha needs >3.4 m³ dry space, Beta needs heated 15–20°C underfloor storage, and Gamma (radio tubes) needs a dust-tight locked cabinet.",
+                solution: "Alpha = Depot 3 • Beta = Depot 8 • Gamma = Depot 4 ➔ Code for Thormod: 384 ➔ Receipt for Eisfeldt: RASK NIELSEN."
+            }
+        ]
+    },
     hints: {
         da: [
             "Trin 1 (Vejkortet): Ambulancen vejer 2,9 tons og er 1,95 m bred! Fra Vejle Midtby (Start): Østvejen langs fjorden/bakken har Gestapo-projektør, og den sydlige å-bro bærer kun 2,0 tons -> kør mod NORD (Nørrebro). Derfra er vest-hulvejen kun 1,70 m bred og midtervejen (Helligkildevej) spærret af lastbiler -> kør mod ØST (Markvejen om gården). Til sidst: undgå hovedalléen mod vest (motorcykelpatrulje) og stadion-banen mod syd (bløde slagger) -> vælg SKOVSPORET bag Jomsborg! Nummerpladen V 4192 lukker porten op hos Thormod.",

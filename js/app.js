@@ -4,17 +4,28 @@ import { showIntro } from './views/intro.js';
 import { showRoleChooser } from './views/roles.js';
 import { showMission } from './views/game.js';
 
+export const PENALTY_WRONG_SEC = 60;      // +1:00 pr. fejlgæt
+export const PENALTY_HINT_SEC = 60;       // +1:00 pr. vink (1. vink +1:00, 2. vink +1:00 = +2:00 i alt)
+export const PENALTY_SOLUTION_SEC = 180;  // +3:00 ekstra for løsning (+5:00 i alt inkl. de to vink)
+
 const defaultState = {
     chapter: -1,      // -1 = Storskærms-plakat med QR, 0 = Prolog/Forside, 1-6 = Missioner
     role: null,       // thormod, eisfelt
     team: null,       // Skole, Modstand
     lang: 'da',       // 'da' | 'en'
-    elapsedMs: 0,     // Akkumuleret spilletid i millisekunder
+    elapsedMs: 0,     // Ren spilletid i millisekunder (uden straf)
+    penaltyMs: 0,     // Samlet tillægstid i millisekunder (fejlgæt + vink/løsninger)
+    wrongCount: 0,    // Antal fejlgæt
+    hintsUsedCount: 0,// Antal åbnede vink + løsninger
+    unlockedHelp: {}, // Gemmer åbnede vink/løsninger så man aldrig betaler to gange
     timerRunning: false,
     gameFinished: false
 };
 
 export let gameState = { ...defaultState, ...JSON.parse(localStorage.getItem('vih_game_state') || '{}') };
+if (!gameState.unlockedHelp || typeof gameState.unlockedHelp !== 'object') {
+    gameState.unlockedHelp = {};
+}
 let lastTickAt = Date.now();
 
 const urlParams = new URLSearchParams(window.location.search);
@@ -34,7 +45,18 @@ export function formatDuration(ms) {
     const secs = totalSec % 60;
     const mm = String(mins).padStart(2, '0');
     const ss = String(secs).padStart(2, '0');
-    return hrs > 0 ? `${hrs}:${mm}:${ss}` : `${mm}:${ss}`;
+    if (hrs > 0) {
+        const hh = String(hrs).padStart(2, '0');
+        return `${hh}:${mm}:${ss}`;
+    }
+    return `${mm}:${ss}`;
+}
+
+export function formatPenaltyDelta(seconds) {
+    const s = Math.max(0, Math.round(seconds || 0));
+    const mins = Math.floor(s / 60);
+    const secs = String(s % 60).padStart(2, '0');
+    return `+${mins}:${secs}`;
 }
 
 function flushElapsedTime() {
@@ -47,12 +69,65 @@ function flushElapsedTime() {
     lastTickAt = now;
 }
 
-export function getCurrentElapsedMs() {
+export function getPureElapsedMs() {
     if (gameState.timerRunning && !gameState.gameFinished && gameState.chapter >= 1 && gameState.chapter <= 6) {
         const delta = Math.max(0, Date.now() - lastTickAt);
         return (gameState.elapsedMs || 0) + Math.min(delta, 15 * 60 * 1000);
     }
     return gameState.elapsedMs || 0;
+}
+
+export function getPenaltyMs() {
+    return gameState.penaltyMs || 0;
+}
+
+export function getCurrentElapsedMs() {
+    return getPureElapsedMs() + getPenaltyMs();
+}
+
+export function addTimePenalty(seconds, kind = 'wrong') {
+    if (gameState.gameFinished) return;
+    flushElapsedTime();
+    const addMs = Math.max(0, Math.round((seconds || 0) * 1000));
+    gameState.penaltyMs = (gameState.penaltyMs || 0) + addMs;
+    if (kind === 'wrong') {
+        gameState.wrongCount = (gameState.wrongCount || 0) + 1;
+    } else if (kind === 'hint' || kind === 'solution') {
+        gameState.hintsUsedCount = (gameState.hintsUsedCount || 0) + 1;
+    }
+    localStorage.setItem('vih_game_state', JSON.stringify(gameState));
+
+    window.dispatchEvent(new CustomEvent('vih-time-penalty', {
+        detail: {
+            seconds,
+            deltaLabel: formatPenaltyDelta(seconds),
+            kind
+        }
+    }));
+}
+
+export function unlockHelpEntry(helpKey, costSec, kind = 'hint') {
+    if (!gameState.unlockedHelp || typeof gameState.unlockedHelp !== 'object') {
+        gameState.unlockedHelp = {};
+    }
+    if (gameState.unlockedHelp[helpKey]) {
+        return false; // Allerede åbnet tidligere – koster ikke ekstra
+    }
+    gameState.unlockedHelp[helpKey] = true;
+    addTimePenalty(costSec, kind);
+    return true;
+}
+
+export function isHelpUnlocked(helpKey) {
+    return Boolean(gameState.unlockedHelp && gameState.unlockedHelp[helpKey]);
+}
+
+export function penalizeWrongGuess(message) {
+    addTimePenalty(PENALTY_WRONG_SEC, 'wrong');
+    const lang = gameState.lang === 'en' ? 'en' : 'da';
+    const delta = formatPenaltyDelta(PENALTY_WRONG_SEC);
+    const suffix = lang === 'en' ? ` (${delta} penalty)` : ` (${delta} straftid)`;
+    showNotice(`${message}${suffix}`, 'error');
 }
 
 export function stopGameTimer() {
@@ -98,6 +173,10 @@ export function resetGameStorage(targetChapter = 0) {
         chapter: targetChapter,
         lang: currentLang,
         elapsedMs: 0,
+        penaltyMs: 0,
+        wrongCount: 0,
+        hintsUsedCount: 0,
+        unlockedHelp: {},
         timerRunning: false,
         gameFinished: false
     });

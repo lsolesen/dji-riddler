@@ -15,6 +15,40 @@ export const mission5Data = {
         da: "Aftenen den 3. maj kl. 21:30 er fire bevæbnede grupper gået fra Jomsborg mod Horsensvejen. Kun kompagnichef Holger Dencker er alene tilbage – med frakkelommerne fulde af patroner! Ti minutter efter stormer en afvæbnet tysk officer og 10 soldater Jomsborg på razzia, mens Eigil Aasbergs åbne dagbog ligger midt på bordet...",
         en: "On May 3 at 21:30, four armed squads leave Jomsborg for Horsensvej. Only Commander Holger Dencker remains behind — his coat pockets heavy with cartridges! Ten minutes later, a disarmed German officer and 10 soldiers storm Jomsborg while Eigil Aasberg's open diary lies on the table..."
     },
+    helpSections: {
+        da: [
+            {
+                id: "m5_t1",
+                title: "Trin 1: Razziaen på Jomsborg d. 3. maj",
+                hint1: "Læs Thormods tre øjenvidne-detaljer nøje: Soldaternes sprogkundskaber ved bordet, hvad der sker hvis Dencker bevæger sig med patroner i lommerne, og hvilken ordre de 3 vagter udenfor har.",
+                hint2: "Soldaterne forstår ikke dansk (lad dagbogen ligge åben som træningsbog), Dencker må stå helt stille og tale flydende tysk til officeren, og vagterne udenfor stopper kun folk, der løber eller bærer pakker.",
+                solution: "Eisfeldts valg: 1 = B (lad bogen ligge åben) • 2 = C (stå stille og tal tysk) • 3 = A (gå roligt ud tomhændet) ➔ Kodeord til Thormods radioskab: HORSENSVEJ."
+            },
+            {
+                id: "m5_t2",
+                title: "Trin 2: Radiosenderen d. 4. maj",
+                hint1: "Thormod ser det 3-bogstavs morsesignal på sedlen (•••- / -•• / •---), som Eisfeldt kan omsætte i sin kodenøgle til grundfrekvens, korrektion og forstærkning (dB).",
+                hint2: "Morsesignalet staver V – D – J: 1. bogstav (V) giver grundfrekvensen 410 kHz, 2. bogstav (D) lægger +30 kHz til, og 3. bogstav (J) angiver dB-forstærkningen.",
+                solution: "Indstil Thormods radio på 440 kHz og 75 dB ➔ Særmelding til Eisfeldt: HILSEN TIL PETER."
+            }
+        ],
+        en: [
+            {
+                id: "m5_t1",
+                title: "Step 1: The May 3rd Raid at Jomsborg",
+                hint1: "Check Thormod's exact observations: Can the soldiers read Danish, what happens if Dencker walks with pockets full of cartridges, and who do the outside sentries stop?",
+                hint2: "Soldiers can't read Danish (leave the book open as a training log), Dencker must stand still and speak fluent German, and sentries only stop men running or carrying bundles.",
+                solution: "Eisfeldt's choices: 1 = B • 2 = C • 3 = A ➔ Codeword for Thormod's radio cabinet: HORSENSVEJ."
+            },
+            {
+                id: "m5_t2",
+                title: "Step 2: May 4th Radio Receiver",
+                hint1: "Thormod reads the 3-letter Morse callsign (•••- / -•• / •---), which Eisfeldt decodes into base frequency, offset, and gain (dB).",
+                hint2: "The Morse letters are V – D – J: V = 410 kHz base, D = +30 kHz offset, and J = gain in dB.",
+                solution: "Tune Thormod's radio to 440 kHz and 75 dB ➔ Broadcast phrase for Eisfeldt: HILSEN TIL PETER."
+            }
+        ]
+    },
     hints: {
         da: [
             "Trin 1 (Razziaen): Alle muligheder lyder tilforladelige, så lyt til Thormods præcise observationer! 1) Soldaterne er østpreussere, der IKKE kan ét ord dansk, men tjekker stempler -> lad bogen ligge åben som dansk kost-/træningsbog (B hos Eisfeldt). 2) Officeren blev afvæbnet i mørket uden at se gerningsmændene, og Denckers lommer klirrer hvis han går -> bliv stående stille og beklag overfaldet på flydende tysk (C). 3) De 3 vagter udenfor har kun ordre om at anholde folk, der løber eller bærer pakker -> gå roligt ud uden oppakning midt under skabsransagningen og løb først ude i mørket mod Horsensvej (A) -> adgangsordet HORSENSVEJ låser Thormods radioskab op!",

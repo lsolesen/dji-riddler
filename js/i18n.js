@@ -35,7 +35,20 @@ export const uiStrings = {
         closeBtn: "Luk",
         victoryToast: "Tillykke! I har gennemført hele modstandshistorien på Den Jyske Idrætsskole. Dokumentarfilmen »Flæskestegen« er sikret for eftertiden!",
         finalTimeHeading: "SAMLET SPILLETID",
-        finalTimeSub: "Fra start til »Flæskestegen« rullede over lærredet"
+        finalTimeSub: "Fra start til »Flæskestegen« rullede over lærredet",
+        finalPureTimeLabel: "Ren spilletid",
+        finalWrongCountLabel: "Fejlgæt",
+        finalHelpCountLabel: "Hints/løsninger",
+        finalPenaltyTimeLabel: "Tillægstid",
+        flawlessBadgeText: "★ Fejlfrit gennemløb uden hjælp!",
+        penaltyRuleNote: "Fejlgæt: +1:00 • 1. vink: +1:00 • 2. vink: +1:00 • Løsning: +3:00",
+        hintStep1CostBtn: "Vis 1. vink (+1:00)",
+        hintStep2LockedBtn: "🔒 2. vink (+1:00) – åbn 1. vink først",
+        hintStep2CostBtn: "Vis 2. vink (+1:00)",
+        solutionLockedBtn: "🔒 Vis løsning (+3:00) – åbn 2. vink først",
+        solutionCostBtn: "🔑 Vis løsning (+3:00)",
+        hintAddedToast: "Vink åbnet (+1:00 tillægstid)",
+        solutionAddedToast: "Løsning åbnet (+3:00 tillægstid)"
     },
     en: {
         appTitle: "SHADOWS OF THE WINTER TERM",
@@ -71,7 +84,20 @@ export const uiStrings = {
         closeBtn: "Close",
         victoryToast: "Congratulations! You have completed the true resistance story at Den Jyske Idrætsskole. The documentary 'Flæskestegen' is preserved for posterity!",
         finalTimeHeading: "TOTAL PLAY TIME",
-        finalTimeSub: "From start until 'Flæskestegen' hit the screen"
+        finalTimeSub: "From start until 'Flæskestegen' hit the screen",
+        finalPureTimeLabel: "Pure play time",
+        finalWrongCountLabel: "Wrong guesses",
+        finalHelpCountLabel: "Hints/solutions",
+        finalPenaltyTimeLabel: "Penalty time",
+        flawlessBadgeText: "★ Flawless run without help!",
+        penaltyRuleNote: "Wrong guess: +1:00 • 1st hint: +1:00 • 2nd hint: +1:00 • Solution: +3:00",
+        hintStep1CostBtn: "Show 1st hint (+1:00)",
+        hintStep2LockedBtn: "🔒 2nd hint (+1:00) — open 1st hint first",
+        hintStep2CostBtn: "Show 2nd hint (+1:00)",
+        solutionLockedBtn: "🔒 Show solution (+3:00) — open 2nd hint first",
+        solutionCostBtn: "🔑 Show solution (+3:00)",
+        hintAddedToast: "Hint unlocked (+1:00 penalty)",
+        solutionAddedToast: "Solution unlocked (+3:00 penalty)"
     }
 };
 

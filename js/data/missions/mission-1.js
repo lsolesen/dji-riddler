@@ -16,6 +16,40 @@ export const mission1Data = {
         da: "Efteråret 1944 er politiet gået under jorden, og flere nøglefolk gemmer sig som elever på Vinterholdet ved Nørreskoven. Fordel de rette mænd på Hovedbygningens værelser – og lad Eisfeldt koble dæknavn og nøglelås i forstanderens kartotek, så »Ole Lind« trygt kan træde ind i dækrollen.",
         en: "Autumn 1944: with the police underground, key men conceal themselves as Winter Term students by Nørreskoven. Place the right men into the Main Building's rooms — and let Eisfeldt match alias and key lock in the Principal's card index so 'Ole Lind' can step safely into his cover."
     },
+    helpSections: {
+        da: [
+            {
+                id: "m1_t1",
+                title: "Trin 1: Værelsesfirkanten",
+                hint1: "Begynd med FRASORTERING hos Eisfeldt: Hvem tilhører 5. kompagni (nattevagten i byen), hvem er fast højskolelærer ved Jomsborg, og hvilken stue deles med almindelige elever?",
+                hint2: "Match de tre poster én for én: Hvem læser tysk ubesværet (Forhallen), hvem har sønderjysk dialekt og cykler ad skovstien (Bagtrappen), og hvem skriver kladdehæfte om aftenen (Kvistkammeret)?",
+                solution: "Vær. 12 = Holger Dencker • Vær. 15 = Tomt • Vær. 18 = Ole Lind • Vær. 24 = Eigil Aasberg."
+            },
+            {
+                id: "m1_t2",
+                title: "Trin 2: Nøglelåsen & Protokollen",
+                hint1: "Eisfeldt skal lægge værelsesnumrene sammen for de 3 indkvarterede mænd (det tomme 4-mandsværelse tæller ikke med).",
+                hint2: "Når Eisfeldt drejer nøglen med summen af de tre værelser, dukker det virkelige borgerlige navn bag dæknavnet »Ole Lind« frem til Thormods protokol.",
+                solution: "Nøglelås hos Eisfeldt: 12 + 18 + 24 = 54 ➔ Borgerligt navn hos Thormod: HANS PETER JENSEN."
+            }
+        ],
+        en: [
+            {
+                id: "m1_t1",
+                title: "Step 1: The Room Square",
+                hint1: "Start with Eisfeldt's exclusion note: Who belongs to 5th Company (night patrol in town), who is regular Jomsborg faculty, and which room is shared with regular students?",
+                hint2: "Match the three posts one by one: Who reads German effortlessly (Front Hall), who has a South Jutland accent by the forest path (Back Stairs), and who writes nightly notebooks (Gable Loft)?",
+                solution: "Rm 12 = Holger Dencker • Rm 15 = Empty • Rm 18 = Ole Lind • Rm 24 = Eigil Aasberg."
+            },
+            {
+                id: "m1_t2",
+                title: "Step 2: Key Lock & Register",
+                hint1: "Eisfeldt adds up the room numbers of the 3 quartered men (excluding the vacant 4-berth dorm).",
+                hint2: "Turning the key with that sum reveals the real civilian name behind the alias 'Ole Lind' for Thormod's register.",
+                solution: "Key lock for Eisfeldt: 12 + 18 + 24 = 54 ➔ Civilian name for Thormod: HANS PETER JENSEN."
+            }
+        ]
+    },
     hints: {
         da: [
             "Udeluk først folk fra 5. kompagni (Eisfeldt selv og Eriksson, som går nattevagt til daggry), lærere ovre fra Jomsborg (Ross) og snakkesalige elever eller flersengsstuer (Kaj Borre og Værelse 15).",

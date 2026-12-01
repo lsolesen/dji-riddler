@@ -15,6 +15,40 @@ export const mission2Data = {
         da: "Vinterholdet er rejst hjem i april, men på skolen dækker et todages »håndboldkursus« med landets skarpeste instruktører over våbentræning og nattens jernbanesabotage. Læg det rigtige kursusskema ud fra vejrudsigten og undervisernes tider for at åbne Jomsborg – og saml derefter nattens sprængladning.",
         en: "The winter students have gone home in April, while a two-day 'handball course' with top Danish instructors covers weapons training and railway sabotage. Build the valid course timetable from the weather forecast and instructor availability to unlock Jomsborg — then assemble tonight's charge."
     },
+    helpSections: {
+        da: [
+            {
+                id: "m2_t1",
+                title: "Trin 1: Håndboldkursets skema & Døren",
+                hint1: "Sammenhold Thormods vejrmelding med banereglen: Udendørs moduler kræver 0 mm nedbør, og Stadion kan kun bruges i dagtimer. Hvilke to tidsrum regner væk om tirsdagen?",
+                hint2: "Tirsdag eftermiddag (6 mm) og tirsdag aften (4 mm) regner skovturene væk, så Dencker (regnfuld dagtime) og Eisfeldt (tirsdag aften) rykker ind på Jomsborg. Fordel de fire tørvejrs-timer efter undervisernes tider.",
+                solution: "Man form. = Brøchner [S] • Man efterm. = Gyntler [K] • Man aften = Ross [J] • Tir form. = Aksel Pedersen [O] • Tir efterm. = Dencker [L] • Tir aften = Eisfeldt [D] ➔ Kodeord ved døren: SKJOLD."
+            },
+            {
+                id: "m2_t2",
+                title: "Trin 2: Arbejdsbænken på Jomsborg",
+                hint1: "I regnvejr dur papirpakket pulver ikke – vælg den olieagtige masse med mandellugt først, og montér de magnetiske stålbøjler FØR det stødfølsomme No. 27 kobberhylster.",
+                hint2: "Fra kl. 22:15 til 00:15 er der 120 minutter. Tirsdag aften er temperaturen 10°C, så syren arbejder halvt så hurtigt (dobbelt forsinkelsestid i forhold til 20°C-tabellen).",
+                solution: "Rækkefølge: 1) Del III (808-blok) ➔ 2) Del V (Stålbøjler) ➔ 3) Del I (Kobberhylster No. 27) ➔ 4) Del VI (Hvid lakring: 60 min × 2 = 120 min) ➔ Kodenavn til Eisfeldt: RADISERNE."
+            }
+        ],
+        en: [
+            {
+                id: "m2_t1",
+                title: "Step 1: Course Timetable & Outer Door",
+                hint1: "Match Thormod's weather report with the pitch rule: Outdoor modules require 0 mm rain, and the Stadium is daytime-only. Which two Tuesday slots are rained out?",
+                hint2: "Tuesday PM (6 mm) and Tuesday Eve (4 mm) rain out the forest modules, moving Dencker (rainy daytime) and Eisfeldt (Tuesday eve) inside Jomsborg. Place the remaining four dry slots by instructor availability.",
+                solution: "Mon AM = Brøchner [S] • Mon PM = Gyntler [H] • Mon Eve = Ross [I] • Tue AM = Aksel Pedersen [E] • Tue PM = Dencker [L] • Tue Eve = Eisfeldt [D] ➔ Door passcode: SHIELD."
+            },
+            {
+                id: "m2_t2",
+                title: "Step 2: Jomsborg Workbench",
+                hint1: "In wet weather, paper-wrapped powder fails — start with the almond-scented oily block, and attach the steel arches BEFORE inserting the shock-sensitive No. 27 copper sleeve.",
+                hint2: "From 22:15 to 00:15 is 120 minutes. Tuesday evening is 10°C, doubling the acid delay time compared to the 20°C chart.",
+                solution: "Order: 1) Part III (808 block) ➔ 2) Part V (Steel arches) ➔ 3) Part I (No. 27 sleeve) ➔ 4) Part VI (White lacquer ring: 60m × 2 = 120m) ➔ Codename for Eisfeldt: RADISERNE."
+            }
+        ]
+    },
     hints: {
         da: [
             "Trin 1: Udendørs-moduler (Stadion & Nørreskoven) kræver 0 mm nedbør, og Stadion kan kun bruges i dagtimer. Sammenhold undervisernes tider hos Thormod med vejret: Tirsdag eftermiddag (6 mm) og tirsdag aften (4 mm) regner skovturene væk, så Dencker og Eisfeldt overtager Jomsborg indendørs.",

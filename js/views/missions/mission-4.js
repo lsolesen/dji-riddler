@@ -1,5 +1,5 @@
 // js/views/missions/mission-4.js
-import { showNotice } from '../../app.js';
+import { penalizeWrongGuess } from '../../app.js';
 import { getLang, pick, matchesCode } from '../../i18n.js';
 
 export function initMission4(container, char, missionData, onComplete) {
@@ -278,7 +278,7 @@ function setupDriverM4(container, char, mission, state, onComplete) {
                 state.routeCleared = true;
                 saveAndRefresh();
             } else {
-                showNotice(lang === 'da'
+                penalizeWrongGuess(lang === 'da'
                     ? "RUTEN ER SPÆRRET ELLER UFARBAR! Ambulancen mødte enten patruljer, en for svag bro eller en for smal vej – ruten nulstilles."
                     : "ROUTE BLOCKED OR IMPASSABLE! Hit a patrol, weak bridge, or narrow wall — resetting map.");
                 state.chosenNodes = [null, null, null];
@@ -295,7 +295,7 @@ function setupDriverM4(container, char, mission, state, onComplete) {
                 state.driverSignedOff = true;
                 saveAndRefresh();
             } else {
-                showNotice(lang === 'da'
+                penalizeWrongGuess(lang === 'da'
                     ? "Ukendt kvitteringsnavn."
                     : "Unrecognized receipt name.");
             }
@@ -322,7 +322,7 @@ function setupLookoutM4(container, char, mission, state, onComplete) {
                 state.gateOpened = true;
                 saveAndRefresh();
             } else {
-                showNotice(lang === 'da'
+                penalizeWrongGuess(lang === 'da'
                     ? "Forkert nummerplade ved bagdøren."
                     : "Incorrect license plate at the back gate.");
             }
@@ -337,7 +337,7 @@ function setupLookoutM4(container, char, mission, state, onComplete) {
                 state.schoolStowed = true;
                 saveAndRefresh();
             } else {
-                showNotice(lang === 'da'
+                penalizeWrongGuess(lang === 'da'
                     ? "Ugyldig depotfordeling – udstyret tager skade eller kan ikke være der."
                     : "Invalid depot assignment — equipment won't fit or will be damaged.");
             }

@@ -6165,3 +6165,180 @@ html, body {
     font-weight: bold;
     margin-top: 3px;
 }
+
+/* ==================== LIVE TIDTAGNING, RØD STRAF-ANIMATION & LÅST HJÆLPETRAPPE ==================== */
+.overlay-right-pills {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.overlay-timer-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(24, 23, 20, 0.82);
+    color: #f6f1e3;
+    border: 1px solid rgba(255, 250, 235, 0.28);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.76rem;
+    letter-spacing: 0.04em;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    font-variant-numeric: tabular-nums;
+}
+
+.timer-icon-glyph {
+    font-size: 0.74rem;
+    opacity: 0.88;
+}
+
+.overlay-timer-pill.is-penalty-flash {
+    background: #8f1d1d !important;
+    border-color: #fca5a5 !important;
+    color: #fff5f5 !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.42), 0 4px 12px rgba(0, 0, 0, 0.5);
+    animation: vihPenaltyShake 0.48s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+@keyframes vihPenaltyShake {
+    0%, 100% { transform: translateX(0); }
+    18% { transform: translateX(-5px); }
+    36% { transform: translateX(5px); }
+    54% { transform: translateX(-4px); }
+    72% { transform: translateX(4px); }
+}
+
+.live-penalty-pop {
+    position: absolute;
+    top: calc(100% + 5px);
+    right: 2px;
+    background: #991b1b;
+    color: #fee2e2;
+    border: 1px solid #fca5a5;
+    border-radius: 999px;
+    padding: 2px 7px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.7rem;
+    font-weight: bold;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.18s ease, transform 0.22s ease;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+}
+
+.live-penalty-pop.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media (max-width: 430px) {
+    .overlay-player-name {
+        max-width: 112px;
+    }
+    .overlay-timer-pill,
+    .overlay-mission-pill {
+        padding: 5px 8px;
+        font-size: 0.72rem;
+    }
+}
+
+.penalty-rule-caption {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.71rem;
+    color: #5f584b;
+    background: #efe9d6;
+    border-radius: 4px;
+    padding: 6px 8px;
+    margin-bottom: 9px;
+    text-align: center;
+    line-height: 1.35;
+}
+
+.help-step-card {
+    background: #f8f5ea;
+    border: 1px solid #d4ccb8;
+    border-radius: 5px;
+    padding: 9px 10px;
+}
+
+.help-step-title {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.78rem;
+    font-weight: bold;
+    color: #25231e;
+    margin-bottom: 7px;
+}
+
+.help-tier-block + .help-tier-block {
+    margin-top: 6px;
+}
+
+.calm-sub-btn.help-unlock-btn {
+    width: 100%;
+    text-align: left;
+    transition: background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+}
+
+.calm-sub-btn.is-locked-help,
+.calm-solution-btn.is-locked-help {
+    background: #ebe6d7 !important;
+    border-color: #c2baa6 !important;
+    border-style: dashed !important;
+    color: #7a7364 !important;
+    cursor: not-allowed !important;
+    opacity: 0.82;
+}
+
+.calm-solution-btn {
+    border-color: #8a241c;
+    color: #8a241c;
+    background: #fff8f7;
+}
+
+.calm-solution-btn:not(:disabled):hover {
+    background: #fee2e2;
+}
+
+.solution-revealed-text {
+    background: #eef5ee;
+    border-left: 3px solid var(--green-resist);
+    padding: 6px 8px;
+    border-radius: 3px;
+    color: #19381d;
+}
+
+.final-time-breakdown {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    font-size: 0.79rem;
+    color: #d8cfa8;
+    margin: 5px 0 7px;
+    line-height: 1.35;
+}
+
+.penalty-stat-accent {
+    color: #fca5a5;
+}
+
+.flawless-run-badge {
+    display: inline-block;
+    margin: 6px auto 8px;
+    padding: 5px 13px;
+    background: rgba(22, 101, 52, 0.35);
+    border: 1.5px solid #86efac;
+    border-radius: 999px;
+    color: #bbf7d0;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.82rem;
+    letter-spacing: 0.03em;
+}

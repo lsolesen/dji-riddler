@@ -1,5 +1,5 @@
 // js/views/missions/mission-1.js
-import { showNotice } from '../../app.js';
+import { penalizeWrongGuess } from '../../app.js';
 import { getLang, pick, matchesCode } from '../../i18n.js';
 
 export function initMission1(container, char, missionData, onComplete) {
@@ -278,7 +278,7 @@ function setupSchoolInteractions(container, char, mission, state, onComplete) {
                 state.roomsVerified = true;
                 saveAndRefresh();
             } else {
-                showNotice(lang === 'da'
+                penalizeWrongGuess(lang === 'da'
                     ? "Værelsesfordelingen stemmer ikke med posterne – tjek hvem der hører til hvor."
                     : "The room allocation doesn't match the posts — check who belongs where.");
             }
@@ -293,7 +293,7 @@ function setupSchoolInteractions(container, char, mission, state, onComplete) {
                 state.registryStamped = true;
                 saveAndRefresh();
             } else {
-                showNotice(lang === 'da'
+                penalizeWrongGuess(lang === 'da'
                     ? "Forkert navn i forstanderens protokol."
                     : "Incorrect name in the Principal's register.");
                 input.value = '';
@@ -317,7 +317,7 @@ function setupResistanceInteractions(container, char, mission, state, onComplete
                 localStorage.setItem('vih_m1_v12_state', JSON.stringify(state));
                 initMission1(container, char, mission, onComplete);
             } else {
-                showNotice(lang === 'da'
+                penalizeWrongGuess(lang === 'da'
                     ? "Nøglelåsen gik ikke op – tjek værelsesnumrenes sum."
                     : "The key lock didn't turn — check the sum of the room numbers.");
                 input.value = '';

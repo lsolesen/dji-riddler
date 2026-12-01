@@ -1,5 +1,5 @@
 // js/views/missions/mission-2.js
-import { showNotice } from '../../app.js';
+import { penalizeWrongGuess } from '../../app.js';
 import { getLang, pick, matchesCode } from '../../i18n.js';
 
 const DEFAULT_M2_STATE = {
@@ -438,7 +438,7 @@ function setupSchoolM2(container, char, mission, state, onComplete) {
                 state.doorUnlocked = true;
                 saveAndRefresh();
             } else {
-                showNotice(lang === 'da'
+                penalizeWrongGuess(lang === 'da'
                     ? "Forkert adgangsord ved døren – løs kursusskemaet hos Eisfeldt ud fra vejr og lærerliste."
                     : "Wrong door passcode — solve Eisfeldt's course timetable using the forecast and instructor list.");
             }
@@ -470,7 +470,7 @@ function setupSchoolM2(container, char, mission, state, onComplete) {
                 state.benchVerified = true;
                 saveAndRefresh();
             } else {
-                showNotice(lang === 'da'
+                penalizeWrongGuess(lang === 'da'
                     ? "FARLIG ELLER UGYLDIG SAMLING! Ladningen svigter eller sprænger for tidligt – bænken nulstilles."
                     : "UNSAFE OR INVALID ASSEMBLY! The charge misfires or detonates prematurely — resetting bench.");
                 state.assemblyQueue = [];
@@ -562,7 +562,7 @@ function setupResistanceM2(container, char, mission, state, onComplete) {
                 state.scheduleApproved = true;
                 saveAndRefresh();
             } else {
-                showNotice(lang === 'da'
+                penalizeWrongGuess(lang === 'da'
                     ? `Skemaet går ikke op endnu (${rightCount} af 6 tider passer). Tjek nedbør (0 mm til udendørs) og undervisernes tider hos Thormod!`
                     : `Schedule conflict (${rightCount} of 6 slots match). Check precipitation (0 mm for outdoor) and Thormod's instructor times!`);
             }
@@ -577,7 +577,7 @@ function setupResistanceM2(container, char, mission, state, onComplete) {
                 state.batchApproved = true;
                 saveAndRefresh();
             } else {
-                showNotice(lang === 'da'
+                penalizeWrongGuess(lang === 'da'
                     ? "Forkert kodenavn."
                     : "Wrong codename.");
                 input.value = '';

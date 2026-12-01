@@ -15,6 +15,40 @@ export const mission6Data = {
         da: "I foråret 1945 fik Svend Aage Thomsen til opgave af modstandsbevægelsen i Vejle at filme begivenhederne før og efter kapitulationen. Med revolveren klar i lommen og 16mm-kameraet pakket ind i gråt papir med hul til linsen – døbt »Flæskestegen« – optog han i alt 2.800 meter film! Fremkald rullerne i mørkekammeret og klip den 2-timers film til fordel for Frihedsfonden.",
         en: "In spring 1945, Vejle's resistance tasked Principal Svend Aage Thomsen with filming events before and after capitulation. With a revolver ready in his pocket and his 16mm camera wrapped in grey butcher paper — nicknamed 'Flæskestegen' — he shot 2,800 meters of film! Develop the reels in the darkroom and splice the 2-hour film for the Freedom Fund."
     },
+    helpSections: {
+        da: [
+            {
+                id: "m6_t1",
+                title: "Trin 1: Mørkekammeret",
+                hint1: "Tjek filmtypen på Thormods spole (Agfa Isopan ISS – pankromatisk 16mm) mod Eisfeldts lys- og kemikalieforskrifter. Ét af de fire kar er blegebad og må slet ikke bruges!",
+                hint2: "Pankromatisk film tåler kun mørkegrønt sikkerhedslys. Rækkefølgen i badene er: Fremkalder (Metol-Hydroquinon) ➔ Stopbad (Eddikesyre) ➔ Fiksérbad (Natriumthiosulfat).",
+                solution: "Vælg Mørkegrøn pære + Kar II ➔ Kar IV ➔ Kar I hos Thormod ➔ Arkivkode til Eisfeldt: AGFA 28."
+            },
+            {
+                id: "m6_t2",
+                title: "Trin 2: Klippebordet & Fremviseren",
+                hint1: "Når Eisfeldt har åbnet klippebordet med AGFA 28, skal de 4 filmspoler sættes i kronologisk rækkefølge ud fra Thormods drejebog fra vinteren 1944/45 til dagene efter befrielsen.",
+                hint2: "1) Rimfrost & kloakdæksel i skoven (vinter) ➔ 2) Nattevognen bag vinkelhuset (8. april) ➔ 3) Gråt indpakningspapir i billedkanten i Vejle (3. maj) ➔ 4) Åben modstandsbil ved grænsen/København (efter 5. maj).",
+                solution: "Klipperækkefølge hos Eisfeldt: Spole 7 ➔ Spole 4 ➔ Spole 9 ➔ Spole 2 ➔ 4-cifret spolekode til Thormods fremviser: 7492."
+            }
+        ],
+        en: [
+            {
+                id: "m6_t1",
+                title: "Step 1: The Darkroom",
+                hint1: "Check Thormod's film stock (Agfa Isopan ISS — panchromatic 16mm) against Eisfeldt's safelight and chemical rules. One of the four trays is a reducer/bleach that erases the image!",
+                hint2: "Panchromatic film requires dark green light. Bath sequence: Developer (Metol-Hydroquinone) ➔ Stop bath (Acetic acid) ➔ Fixer (Sodium thiosulfate).",
+                solution: "Select Dark Green bulb + Tray II ➔ Tray IV ➔ Tray I on Thormod's screen ➔ Leader code for Eisfeldt: AGFA 28."
+            },
+            {
+                id: "m6_t2",
+                title: "Step 2: Splicing Bench & Projector",
+                hint1: "Unlock Eisfeldt's splicing bench with AGFA 28, then arrange the 4 spools chronologically using Thormod's storyboard from winter 1944/45 to post-liberation.",
+                hint2: "1) Frost & forest manhole (winter) ➔ 2) Night van behind brick wing (April 8) ➔ 3) Grey butcher-paper edge in Vejle (May 3) ➔ 4) Open resistance car at border/Copenhagen (after May 5).",
+                solution: "Splice order: Spool 7 ➔ Spool 4 ➔ Spool 9 ➔ Spool 2 ➔ 4-digit projector code for Thormod: 7492."
+            }
+        ]
+    },
     hints: {
         da: [
             "Trin 1 (Mørkekammeret): Thormod ser på filmspolen, at det er »Agfa Isopan ISS (Pankromatisk 16mm)«. Ifølge Eisfeldts mørkekammer-instruks sløres pankromatisk film af både rødt og gult lys – vælg MØRKEGRØN pære! Dyp derefter filmen i de 3 rigtige bade (undgå Kaliumferricyanid / Blegebad, som sletter billedet!): 1) Kar II (Metol-Hydroquinon) -> 2) Kar IV (Eddikesyre-stopbad) -> 3) Kar I (Natriumthiosulfat-fiksér). Startstrimlen afslører arkivkoden AGFA 28 til Eisfeldt!",
