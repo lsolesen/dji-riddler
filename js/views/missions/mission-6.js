@@ -1,21 +1,43 @@
 // js/views/missions/mission-6.js
-import { penalizeWrongGuess } from '../../app.js';
+import { penalizeWrongGuess, stopGameTimer, updateState } from '../../app.js';
 import { getLang, pick, matchesCode } from '../../i18n.js';
 
+const DEFAULT_M6_STATE = {
+    schema: 3,
+    selectedLamp: null,
+    trayQueue: [],
+    stripsDeveloped: false,
+    benchUnlocked: false,
+    cutOrder: [],
+    splicingDone: false,
+    filmProjected: false
+};
+
+function loadM6State() {
+    try {
+        const raw = JSON.parse(localStorage.getItem('vih_m6_v9_state') || 'null');
+        if (!raw || raw.schema !== 3) {
+            return JSON.parse(JSON.stringify(DEFAULT_M6_STATE));
+        }
+        return {
+            ...JSON.parse(JSON.stringify(DEFAULT_M6_STATE)),
+            ...raw,
+            trayQueue: Array.isArray(raw.trayQueue) ? raw.trayQueue : [],
+            cutOrder: Array.isArray(raw.cutOrder) ? raw.cutOrder : []
+        };
+    } catch {
+        return JSON.parse(JSON.stringify(DEFAULT_M6_STATE));
+    }
+}
+
 export function initMission6(container, char, missionData, onComplete) {
-    let state = JSON.parse(localStorage.getItem('vih_m6_v9_state') || JSON.stringify({
-        selectedLamp: null,
-        trayQueue: [],
-        stripsDeveloped: false,
-        benchUnlocked: false,
-        cutOrder: [],
-        splicingDone: false,
-        filmProjected: false
-    }));
+    let state = loadM6State();
 
     container.innerHTML = `
         <div class="asymmetric-playfield">
-            ${char.team === 'Skole' ? renderSchoolDarkroom(missionData, state) : renderResistanceEditor(missionData, state)}
+            ${char.team === 'Skole'
+                ? renderSchoolDarkroom(missionData, state)
+                : renderResistanceEditor(missionData, state)}
         </div>
     `;
 
@@ -60,6 +82,96 @@ function renderEpilogue(mission) {
     `;
 }
 
+// 16mm film-rude som SVG-fallback (vises kun hvis JPEG-filen ikke findes)
+function render16mmFallbackSvg(sceneKind) {
+    if (sceneKind === 'winter_woods') {
+        return `
+            <svg viewBox="0 0 240 132" class="film-frame-svg" aria-hidden="true">
+                <rect width="240" height="132" fill="#2c3336"/>
+                <rect y="84" width="240" height="48" fill="#cbd5e1"/>
+                <line x1="38" y1="86" x2="26" y2="18" stroke="#1e2426" stroke-width="4.5"/>
+                <line x1="202" y1="86" x2="216" y2="14" stroke="#1e2426" stroke-width="4.5"/>
+                <ellipse cx="122" cy="96" rx="44" ry="12" fill="#64748b" stroke="#0f172a" stroke-width="2"/>
+                <rect x="108" y="54" width="28" height="24" rx="3" fill="#785536" stroke="#1e1b18" stroke-width="1.5"/>
+                <line x1="122" y1="54" x2="122" y2="18" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="3,2"/>
+            </svg>
+        `;
+    }
+    if (sceneKind === 'april8_van') {
+        return `
+            <svg viewBox="0 0 240 132" class="film-frame-svg" aria-hidden="true">
+                <rect width="240" height="132" fill="#181c20"/>
+                <path d="M 12 92 L 12 36 L 95 36 L 95 66 L 148 66 L 148 92 Z" fill="#3b2f28" stroke="#0f1113" stroke-width="2"/>
+                <rect x="120" y="64" width="96" height="36" rx="4" fill="#475569" stroke="#e2e8f0" stroke-width="1.5"/>
+                <circle cx="144" cy="102" r="8" fill="#0f172a"/>
+                <circle cx="192" cy="102" r="8" fill="#0f172a"/>
+                <rect x="64" y="82" width="44" height="14" rx="2" fill="#926c43" stroke="#1e1b18" stroke-width="1.3"/>
+            </svg>
+        `;
+    }
+    if (sceneKind === 'may3_street') {
+        return `
+            <svg viewBox="0 0 240 132" class="film-frame-svg" aria-hidden="true">
+                <rect width="240" height="132" fill="#46423b"/>
+                <rect y="88" width="240" height="44" fill="#2d2a25"/>
+                <path d="M 0 0 L 28 0 L 18 132 L 0 132 Z" fill="#8c8475" opacity="0.82"/>
+                <path d="M 212 0 L 240 0 L 240 132 L 222 132 Z" fill="#8c8475" opacity="0.82"/>
+                <circle cx="88" cy="54" r="7" fill="#d6c7b2"/>
+                <rect x="81" y="62" width="14" height="26" rx="2" fill="#3f4e42"/>
+                <circle cx="118" cy="52" r="7" fill="#d6c7b2"/>
+                <rect x="111" y="60" width="14" height="28" rx="2" fill="#4b443a"/>
+                <circle cx="148" cy="55" r="7" fill="#d6c7b2"/>
+                <rect x="141" y="63" width="14" height="25" rx="2" fill="#35424d"/>
+            </svg>
+        `;
+    }
+    return `
+        <svg viewBox="0 0 240 132" class="film-frame-svg" aria-hidden="true">
+            <rect width="240" height="132" fill="#384856"/>
+            <rect y="84" width="240" height="48" fill="#292d30"/>
+            <path d="M 48 92 L 62 66 L 166 66 L 194 80 L 194 94 L 48 94 Z" fill="#6b7280" stroke="#111827" stroke-width="1.6"/>
+            <circle cx="78" cy="96" r="10" fill="#111827" stroke="#cbd5e1" stroke-width="1.5"/>
+            <circle cx="166" cy="96" r="10" fill="#111827" stroke="#cbd5e1" stroke-width="1.5"/>
+            <line x1="176" y1="66" x2="176" y2="28" stroke="#f8fafc" stroke-width="2"/>
+            <polygon points="176,28 214,37 176,46" fill="#dc2626"/>
+        </svg>
+    `;
+}
+
+// 16mm perforeret filmstump på Thormods skærm (viser JPEG-billedet fra ./images/film/)
+function renderFilmStripCard(mission, strip) {
+    const dir = (mission.filmStillsDir || './images/film').replace(/\/+$/, '');
+    const imgSrc = `${dir}/${strip.jpgFile}`;
+
+    return `
+        <div class="strip-16mm-card">
+            <div class="sprocket-row top">
+                <span>▪</span><span>▪</span><span>▪</span><span>▪</span><span>▪</span><span>▪</span>
+            </div>
+            <div class="strip-16mm-inner">
+                <div class="strip-16mm-meta">
+                    <span class="strip-16mm-badge">${pick(strip.label)}</span>
+                    <span class="strip-16mm-cue">16mm • #${strip.digit}</span>
+                </div>
+                <div class="film-still-media">
+                    <img src="${imgSrc}"
+                        alt="${pick(strip.label)}"
+                        class="film-still-jpg"
+                        onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='block';">
+                    <div class="film-still-fallback" style="display: none;">
+                        ${render16mmFallbackSvg(strip.sceneKind)}
+                    </div>
+                </div>
+                <p class="strip-16mm-caption">${pick(strip.caption)}</p>
+            </div>
+            <div class="sprocket-row bottom">
+                <span>▪</span><span>▪</span><span>▪</span><span>▪</span><span>▪</span><span>▪</span>
+            </div>
+        </div>
+    `;
+}
+
+// ==================== THORMOD (SKOLE): MØRKEKAMMER + DE 4 FILMSTUMPER + FREMVISER ====================
 function renderSchoolDarkroom(mission, state) {
     const lang = getLang();
     const lampThemeClass = state.selectedLamp ? `safelight-${state.selectedLamp}` : '';
@@ -71,28 +183,30 @@ function renderSchoolDarkroom(mission, state) {
                 <div class="darkroom-clue-banner">🎞️ ${pick(mission.canisterLabel)}</div>
 
                 <div class="chemical-station-box" style="margin-bottom: 0;">
-                    <span class="station-title">💡 ${lang === 'da' ? '1. TÆND SIKKERHEDSLYS I LOFTET:' : '1. SWITCH ON CEILING SAFELIGHT:'}</span>
+                    <span class="station-title">💡 ${lang === 'da' ? '1. TÆND SIKKERHEDSLYS I MØRKEKAMMERET:' : '1. SWITCH ON DARKROOM SAFELIGHT:'}</span>
                     <div class="safelight-selector-row">
                         ${mission.lamps.map(l => `
-                            <button type="button" class="safelight-btn ${state.selectedLamp === l.id ? 'active' : ''}" data-lamp-id="${l.id}">
+                            <button type="button"
+                                class="safelight-btn ${state.selectedLamp === l.id ? 'active' : ''}"
+                                data-lamp-id="${l.id}">
                                 ${pick(l.label)}
                             </button>
                         `).join('')}
                     </div>
 
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px;">
-                        <span class="station-title" style="margin: 0;">🧪 ${lang === 'da' ? '2. FREMKALDERBADE:' : '2. CHEMICAL BATHS:'}</span>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin: 13px 0 8px;">
+                        <span class="station-title" style="margin: 0;">🧪 ${lang === 'da' ? '2. FREMKALDERBADE (RÆKKEFØLGE):' : '2. CHEMICAL BATHS (SEQUENCE):'}</span>
                         ${state.trayQueue.length > 0 ? `
-                            <button type="button" id="btn-clear-trays" class="btn btn-sm btn-muted">${lang === 'da' ? 'Nulstil kar' : 'Reset baths'}</button>
+                            <button type="button" id="btn-clear-trays" class="btn btn-sm btn-muted">${lang === 'da' ? 'Nulstil' : 'Reset'}</button>
                         ` : ''}
                     </div>
 
                     <div class="open-bench-tray darkroom-queue-tray">
                         ${state.trayQueue.length === 0
-                            ? `<span style="color: #fca5a5; font-size: 0.82rem;">${lang === 'da' ? 'Ingen bade valgt endnu' : 'No baths selected yet'}</span>`
+                            ? `<span style="color: #cbd5e1; font-size: 0.78rem;">${lang === 'da' ? 'Ingen kar i rækkefølgen endnu' : 'No baths queued yet'}</span>`
                             : state.trayQueue.map((tid, idx) => {
                                 const tr = mission.trays.find(x => x.id === tid);
-                                return `<span class="bench-step-chip"><strong>${idx + 1}.</strong> ${pick(tr.tag)}</span>`;
+                                return `<span class="bench-step-chip"><strong>${idx + 1}.</strong> Kar ${tr.codeShort} • ${pick(tr.name)}</span>`;
                             }).join('')}
                     </div>
 
@@ -100,79 +214,89 @@ function renderSchoolDarkroom(mission, state) {
                         ${availableTrays.map(tr => `
                             <button type="button" class="part-tap-card darkroom-tray-btn" data-tray-id="${tr.id}">
                                 <div class="part-tap-text">
-                                    <strong>${pick(tr.tag)}</strong>
-                                    <small>${pick(tr.desc)}</small>
+                                    <strong>Kar ${tr.codeShort}: ${pick(tr.name)}</strong>
+                                    <small>${pick(tr.roleHint)}</small>
                                 </div>
                             </button>
                         `).join('')}
                     </div>
 
-                    <div style="margin-top: 14px; text-align: right;">
+                    <div style="margin-top: 13px; text-align: right;">
                         <button type="button" id="btn-run-m6-bath" class="btn btn-primary" ${(state.selectedLamp && state.trayQueue.length > 0) ? '' : 'disabled'}>
-                            ${lang === 'da' ? 'KØR FILMEN GENNEM BADENE ➔' : 'PROCESS FILM REELS ➔'}
+                            ${lang === 'da' ? 'FREMKALD 16MM-RULLERNE ➔' : 'DEVELOP 16MM REELS ➔'}
                         </button>
                     </div>
                 </div>
             ` : `
                 <div class="step-done-strip darkroom-done-strip">
                     <span>✓ ${lang === 'da'
-                        ? `2.800 m film fremkaldt! Startstrimlens arkivkode til Eisfeldts klippebord: ${mission.leaderUnlockCode}`
-                        : `2,800m developed! Leader code for Eisfeldt's splicing bench: ${mission.leaderUnlockCode}`}</span>
+                        ? `Rullerne er fremkaldt! Meld startstrimlens arkivkode til Eisfeldt: ${mission.leaderUnlockCode}`
+                        : `Reels developed! Give leader code to Eisfeldt: ${mission.leaderUnlockCode}`}</span>
                 </div>
 
                 ${!state.filmProjected ? `
                     <div class="film-strips-viewer visible fade-in" style="margin-top: 12px; margin-bottom: 0;">
-                        <h4>🎞️ ${lang === 'da' ? 'DE 4 NYFREMKALDTE 16MM-SPOLER' : 'THE 4 DEVELOPED 16MM SPOOLS'}</h4>
-                        <div class="strips-grid">
-                            ${mission.strips.map(s => `
-                                <div class="strip-item-card">
-                                    <div class="strip-header">
-                                        <span class="strip-tag">${pick(s.label)}</span>
-                                        <span class="sprocket-holes">▪ ▪ ▪ ▪</span>
-                                    </div>
-                                    <p class="strip-visual-desc">»${pick(s.visual)}«</p>
-                                </div>
-                            `).join('')}
+                        <h4>🎞️ ${lang === 'da' ? 'DE 4 FREMKALDTE 16MM-FILMSTUMPER (BESKRIV DEM FOR EISFELDT)' : 'THE 4 DEVELOPED 16MM FILM STRIPS (DESCRIBE THEM TO EISFELDT)'}</h4>
+                        <div class="strips-16mm-grid">
+                            ${mission.strips.map(s => renderFilmStripCard(mission, s)).join('')}
                         </div>
 
                         <div class="projector-sync-box" style="margin-top: 14px;">
                             <p class="small-instrux" style="color: #fecaca; margin-bottom: 6px;">${lang === 'da'
-                                ? 'Indtast den 4-cifrede spolekode fra Eisfeldts færdige sammenklipning:'
-                                : 'Enter the 4-digit spool sequence from Eisfeldt\'s finished splice:'}</p>
+                                ? 'Indtast den 4-cifrede rækkefølge fra Eisfeldts færdige klippebord:'
+                                : 'Enter the 4-digit sequence from Eisfeldt and his finished splicing bench:'}</p>
                             <div class="safe-keypad">
                                 <input type="text" inputmode="numeric" pattern="[0-9]*" id="m6-reel-order-input" maxlength="4" placeholder="0000" class="safe-input">
                                 <button type="button" id="btn-start-m6-proj" class="btn btn-primary">
-                                    ${lang === 'da' ? 'START FREMVISER 📽️' : 'START PROJECTOR 📽️'}
+                                    ${lang === 'da' ? 'STOP TIDEN & AFSPIL FILMEN 📽️' : 'STOP CLOCK & PLAY FILM 📽️'}
                                 </button>
                             </div>
                         </div>
                     </div>
-                ` : renderEpilogue(mission)}
+                ` : `
+                    <div class="resolution-box unlocked fade-in" style="margin-top: 12px;">
+                        <div class="clue-content text-center">
+                            <h4>✓ ${lang === 'da' ? '16MM-FREMVISEREN ER KLAR!' : '16MM PROJECTOR READY!'}</h4>
+                            <button type="button" id="btn-open-finale-m6" class="btn btn-primary btn-large" style="margin-top: 8px;">
+                                ${lang === 'da' ? 'AFSPIL »FLÆSKESTEGEN« 📽️' : 'PLAY "FLÆSKESTEGEN" 📽️'}
+                            </button>
+                        </div>
+                    </div>
+                `}
             `}
         </div>
     `;
 }
 
+// ==================== EISFELDT (MODSTAND): AGFA-TAVLE + DREJEBOG & KLIPPEBORD ====================
 function renderResistanceEditor(mission, state) {
     const lang = getLang();
 
     return `
         <div class="dossier-workstation">
             ${!state.benchUnlocked ? `
-                <div class="manual-rules-list">
-                    <span class="calc-box-title">🧪 ${lang === 'da' ? 'AGFA MØRKEKAMMER-FORSKRIFT:' : 'AGFA DARKROOM INSTRUCTIONS:'}</span>
-                    ${mission.darkroomManual.map(r => `
-                        <div class="manual-rule-card">
-                            <div class="rule-title">${pick(r.title)}</div>
-                            <p class="rule-text">${pick(r.text)}</p>
-                        </div>
-                    `).join('')}
+                <div class="m6-agfa-board">
+                    <div class="m6-agfa-board-head">
+                        <span>🧪 ${lang === 'da' ? 'AGFA MØRKEKAMMER-TAVLE (GUIDE THORMOD I MØRKET)' : 'AGFA DARKROOM BOARD (GUIDE THORMOD IN THE DARKROOM)'}</span>
+                    </div>
+                    <div class="m6-agfa-cards">
+                        ${mission.agfaWallChart.map(row => `
+                            <div class="m6-agfa-card ${row.badge === 'FARE' ? 'is-hazard' : ''}">
+                                <span class="m6-agfa-badge">${row.badge}</span>
+                                <strong>${pick(row.title)}</strong>
+                                <small>${pick(row.rule)}</small>
+                            </div>
+                        `).join('')}
+                    </div>
                 </div>
 
                 <div class="phase-card" style="margin-top: 14px;">
                     <div class="phase-title-bar">
                         <strong>✂️ ${lang === 'da' ? 'LÅS KLIPPEBORDET OP' : 'UNLOCK SPLICING BENCH'}</strong>
                     </div>
+                    <p class="small-instrux" style="margin: 0 0 8px;">${lang === 'da'
+                        ? 'Indtast arkivkoden fra startstrimlen, når Thormod har fremkaldt rullerne:'
+                        : 'Enter the leader archive code once Thormod finishes developing the reels:'}</p>
                     <div class="stamp-input-group">
                         <input type="text" id="m6-leader-input" autocapitalize="characters" autocomplete="off" spellcheck="false"
                             placeholder="${lang === 'da' ? 'ARKIVKODE FRA STARTSTRIMLEN...' : 'LEADER ARCHIVE CODE...'}">
@@ -181,34 +305,36 @@ function renderResistanceEditor(mission, state) {
                 </div>
             ` : `
                 <div class="step-done-strip">
-                    <span>✓ ${lang === 'da' ? 'Råfilmen (Agfa 28) er lagt på klippebordet' : 'Developed reels (Agfa 28) mounted on splicing bench'}</span>
+                    <span>✓ ${lang === 'da' ? 'Startstrimmel godkendt (Agfa 28) — klippebordet er klar!' : 'Leader verified (Agfa 28) — splicing bench ready!'}</span>
                 </div>
 
                 ${!state.splicingDone ? `
                     <div class="editing-console-wrapper fade-in" style="margin-top: 12px;">
                         <div class="logbook-timeline">
-                            <h4>📅 ${lang === 'da' ? 'DREJEBOG TIL FRIHEDSFONDENS FILM:' : 'STORYBOARD FOR THE FREEDOM FUND FILM:'}</h4>
-                            <div class="log-entries-list">
-                                ${mission.logbook.map(e => `
-                                    <div class="log-entry-item">
-                                        <span class="entry-stage">${pick(e.stage)}</span>
-                                        <strong class="entry-title">${pick(e.title)}</strong>
-                                        <small class="entry-desc">${pick(e.desc)}</small>
+                            <h4>📅 ${lang === 'da' ? 'DREJEBOG TIL FRIHEDSFONDENS FILM (AKT 1–4):' : 'STORYBOARD FOR THE FREEDOM FUND FILM (ACTS 1–4):'}</h4>
+                            <div class="m6-timeline-strip">
+                                ${mission.timelineActs.map(t => `
+                                    <div class="m6-era-pill">
+                                        <span class="era-num">AKT ${t.act}</span>
+                                        <strong>${pick(t.era)}</strong>
+                                        <small>${pick(t.cue)}</small>
                                     </div>
                                 `).join('')}
                             </div>
                         </div>
 
                         <div class="splicing-bench" style="margin-top: 14px;">
-                            <h4>${lang === 'da' ? 'KLIP DE 4 SPOLER SAMMEN:' : 'SPLICE THE 4 SPOOLS:'}</h4>
+                            <h4>✂️ ${lang === 'da' ? 'KLIP DE 4 SPOLER SAMMEN (SPØRG THORMOD HVAD BILLEDERNE VISER):' : 'SPLICE THE 4 SPOOLS (ASK THORMOD WHAT EACH FILM STRIP SHOWS):'}</h4>
                             <div class="splicing-buttons-grid">
                                 ${mission.strips.map(s => {
                                     const idx = state.cutOrder.indexOf(s.id);
                                     const chosen = idx !== -1;
                                     return `
                                         <button type="button" class="btn btn-splice ${chosen ? 'spliced' : ''}" data-strip-id="${s.id}">
-                                            <strong>${pick(s.label)}</strong>
-                                            ${chosen ? `<span class="splice-tag">Akt ${idx + 1}</span>` : `<small>+ ${lang === 'da' ? 'Klip ind' : 'Splice'}</small>`}
+                                            <strong>🎞️ ${pick(s.label)}</strong>
+                                            ${chosen
+                                                ? `<span class="splice-tag">Akt ${idx + 1}</span>`
+                                                : `<small>+ ${lang === 'da' ? 'Klip ind som næste akt' : 'Splice as next act'}</small>`}
                                         </button>
                                     `;
                                 }).join('')}
@@ -219,7 +345,7 @@ function renderResistanceEditor(mission, state) {
                                     ${lang === 'da' ? 'Nulstil klip' : 'Reset'}
                                 </button>
                                 <button type="button" id="btn-lock-m6-splice" class="btn btn-primary" ${state.cutOrder.length === 4 ? '' : 'disabled'}>
-                                    ${lang === 'da' ? 'SAMMENKLIP FILM 📽️' : 'SPLICE FILM 📽️'}
+                                    ${lang === 'da' ? 'STOP TIDEN & AFSPIL FILMEN 📽️' : 'STOP CLOCK & PLAY FILM 📽️'}
                                 </button>
                             </div>
                         </div>
@@ -228,13 +354,17 @@ function renderResistanceEditor(mission, state) {
                     <div class="resolution-box unlocked fade-in" style="margin-top: 12px;">
                         <div class="clue-content">
                             <h4>✓ ${lang === 'da' ? 'DOKUMENTAREN ER FÆRDIGKLIPPET!' : 'DOCUMENTARY SPLICED!'}</h4>
-                            <p>${lang === 'da' ? 'Spole-rækkefølge til Thormods 16mm-fremviser:' : 'Spool sequence code for Thormod\'s 16mm projector:'}</p>
+                            <p>${lang === 'da' ? 'Giv denne 4-cifrede spolekode til Thormods 16mm-fremviser:' : 'Give this 4-digit spool code to Thormod for the 16mm projector:'}</p>
                             <div class="secret-box text-center">
                                 <strong class="big-code">${mission.expectedProjectorCode}</strong>
                             </div>
+                            <div style="text-align: center; margin-top: 10px;">
+                                <button type="button" id="btn-open-finale-m6" class="btn btn-primary btn-large">
+                                    ${lang === 'da' ? 'AFSPIL »FLÆSKESTEGEN« 📽️' : 'PLAY "FLÆSKESTEGEN" 📽️'}
+                                </button>
+                            </div>
                         </div>
                     </div>
-                    ${renderEpilogue(mission)}
                 `}
             `}
         </div>
@@ -299,7 +429,10 @@ function setupSchoolM6(container, char, mission, state, onComplete) {
             const raw = (container.querySelector('#m6-reel-order-input').value || '').trim();
             if (raw === mission.expectedProjectorCode) {
                 state.filmProjected = true;
-                saveAndRefresh();
+                localStorage.setItem('vih_m6_v9_state', JSON.stringify(state));
+                stopGameTimer();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                updateState({ chapter: 7 });
             } else {
                 penalizeWrongGuess(lang === 'da'
                     ? "Forkert 4-cifret spolekode i fremviseren."
@@ -308,8 +441,13 @@ function setupSchoolM6(container, char, mission, state, onComplete) {
         });
     }
 
-    if (state.filmProjected) {
-        onComplete();
+    const openFinBtn = container.querySelector('#btn-open-finale-m6');
+    if (openFinBtn) {
+        openFinBtn.addEventListener('click', () => {
+            stopGameTimer();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            updateState({ chapter: 7 });
+        });
     }
 }
 
@@ -359,18 +497,26 @@ function setupResistanceM6(container, char, mission, state, onComplete) {
             const ok = state.cutOrder.length === 4 && state.cutOrder.every((id, i) => id === mission.correctFilmOrder[i]);
             if (ok) {
                 state.splicingDone = true;
-                saveAndRefresh();
+                localStorage.setItem('vih_m6_v9_state', JSON.stringify(state));
+                stopGameTimer();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                updateState({ chapter: 7 });
             } else {
                 penalizeWrongGuess(lang === 'da'
-                    ? "Klipperækkefølgen stemmer ikke med drejebogens forløb."
-                    : "Spool sequence does not match the storyboard timeline.");
+                    ? "Klipperækkefølgen stemmer ikke med tidslinjen fra vinteren 1944 til efter befrielsen."
+                    : "Strip order does not match the timeline from winter 1944 to post-liberation.");
                 state.cutOrder = [];
                 saveAndRefresh();
             }
         });
     }
 
-    if (state.splicingDone) {
-        onComplete();
+    const openFinBtn = container.querySelector('#btn-open-finale-m6');
+    if (openFinBtn) {
+        openFinBtn.addEventListener('click', () => {
+            stopGameTimer();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            updateState({ chapter: 7 });
+        });
     }
 }

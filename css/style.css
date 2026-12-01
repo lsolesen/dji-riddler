@@ -637,8 +637,9 @@ h1, h2, h3, .stamp {
 }
 
 .resolution-box.unlocked {
-    background: #e4efe3;
-    border: 2px solid var(--green-resist);
+    background: #f4efe0;
+    border: 3px double #474236;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
 }
 
 .secret-box {
@@ -5415,14 +5416,17 @@ html, body {
 
 /* 4. PROGRES-STRIPS, FANEBLADE HOS EISFELDT & M1 PROTOKOL-BEVIS */
 .step-done-strip {
-    background: #e6efe6;
-    border: 1px solid #7ea380;
-    border-left: 4px solid var(--green-resist);
+    background: #efe9d6;
+    border: 1.5px solid #8a816d;
+    border-left: 5px solid #3c382f;
     border-radius: 4px;
-    padding: 8px 12px;
-    font-size: 0.85rem;
-    font-weight: bold;
-    color: #1f3d21;
+    padding: 9px 12px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+    line-height: 1.35;
+    color: #26231d;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 .step-done-strip.darkroom-done-strip {
@@ -6341,4 +6345,1586 @@ html, body {
     font-family: 'Special Elite', monospace;
     font-size: 0.82rem;
     letter-spacing: 0.03em;
+}
+
+/* ==================== M3: FYSISKE SENGERIGLER, TRÆRAMME & TØMRERSKITSE ==================== */
+.latch-progress-pill {
+    background: #2f2a23;
+    color: #efe7d3;
+    border: 1px solid #6e6352;
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.75rem;
+}
+
+.bed-frame-diagram-wrap {
+    margin: 8px 0 12px;
+    border: 2px solid #2b1d12;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #382719;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+
+.bed-frame-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.bed-latches-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+@media (max-width: 540px) {
+    .bed-latches-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.bed-latch-plate {
+    background: linear-gradient(165deg, #4b3726 0%, #38281b 100%);
+    color: #f5efe0;
+    border: 2px solid #24180f;
+    border-radius: 6px;
+    padding: 10px 11px;
+    box-shadow: inset 0 1px 0 rgba(255, 238, 205, 0.14), 0 2px 6px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.bed-latch-plate.is-released {
+    background: linear-gradient(165deg, #3a342a 0%, #2b2720 100%);
+    border-color: #8c7b5c;
+}
+
+.bed-latch-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+}
+
+.bed-latch-title {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.82rem;
+    color: #f8f2e4;
+}
+
+.bed-bolt-badge {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.66rem;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: #231911;
+    color: #d8c39e;
+    border: 1px solid #6b563b;
+    white-space: nowrap;
+}
+
+.bed-bolt-badge.released {
+    background: #263828;
+    color: #bbf7d0;
+    border-color: #65a36e;
+}
+
+.bed-latch-part-line {
+    font-size: 0.78rem;
+    color: #dfd3bc;
+    line-height: 1.25;
+}
+
+/* Fysisk jern-skyderigle på træpladen */
+.sliding-bolt-track {
+    position: relative;
+    height: 22px;
+    background: #22170f;
+    border: 1px solid #634f38;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    padding: 0 7px;
+    margin: 2px 0;
+}
+
+.screw-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #9c845f;
+    flex-shrink: 0;
+}
+
+.screw-dot.right {
+    margin-left: auto;
+}
+
+.sliding-bolt-bar {
+    position: absolute;
+    left: 22px;
+    width: calc(100% - 58px);
+    height: 10px;
+    background: linear-gradient(180deg, #8b9196 0%, #52575c 100%);
+    border: 1px solid #1c1e21;
+    border-radius: 2px;
+    transition: transform 0.25s ease, background 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 6px;
+}
+
+.sliding-bolt-bar.slid-open {
+    transform: translateX(-18px);
+    width: calc(100% - 86px);
+    background: linear-gradient(180deg, #9ca3af 0%, #6b7280 100%);
+}
+
+.bolt-knob {
+    width: 8px;
+    height: 14px;
+    background: #c8b07a;
+    border: 1px solid #2b2113;
+    border-radius: 2px;
+}
+
+.latch-actions-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 3px;
+}
+
+.latch-action-btn {
+    background: #efe8d5;
+    color: #241f18;
+    border: 1.5px solid #8a7b61;
+    border-radius: 4px;
+    padding: 6px 4px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.73rem;
+    cursor: pointer;
+    transition: background-color 0.12s ease, transform 0.08s ease;
+    text-align: center;
+}
+
+.latch-action-btn:hover {
+    background: #fffaf0;
+    border-color: #3d3528;
+}
+
+.latch-action-btn:active {
+    transform: translateY(1px);
+}
+
+.bed-creak-shake {
+    animation: m3BedCreakShake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+@keyframes m3BedCreakShake {
+    0%, 100% { transform: translateX(0); }
+    15% { transform: translateX(-6px) rotate(-0.4deg); }
+    32% { transform: translateX(6px) rotate(0.4deg); }
+    50% { transform: translateX(-4px); }
+    70% { transform: translateX(4px); }
+}
+
+/* ==================== M3 EISFELDT: CYANOTYPE BLÅTRYK & SPÆNDKÆDE ==================== */
+.blueprint-workbench-box {
+    background: #10243d;
+    color: #e0f2fe;
+    border: 2px solid #2b4c73;
+    border-radius: 6px;
+    padding: 10px;
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.24);
+}
+
+.cyanotype-frame {
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid #3b6899;
+}
+
+.cyanotype-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.bp-chain-builder {
+    margin-top: 10px;
+    background: #0c1b2e;
+    border: 1px solid #2b4c73;
+    border-radius: 5px;
+    padding: 10px 11px;
+}
+
+.bp-builder-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.78rem;
+    color: #bae6fd;
+    margin-bottom: 8px;
+}
+
+.bp-slots-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+}
+
+@media (max-width: 520px) {
+    .bp-slots-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.bp-seq-slot {
+    background: #132944;
+    border: 1.5px dashed #4b79a8;
+    border-radius: 4px;
+    padding: 7px 6px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 38px;
+}
+
+.bp-seq-slot.is-filled {
+    background: #17385c;
+    border-style: solid;
+    border-color: #7dd3fc;
+}
+
+.bp-seq-num {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.78rem;
+    font-weight: bold;
+    color: #fde047;
+    flex-shrink: 0;
+}
+
+.bp-seq-name {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.73rem;
+    color: #e0f2fe;
+    line-height: 1.2;
+}
+
+.bp-parts-pool {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+    margin-top: 9px;
+}
+
+@media (max-width: 460px) {
+    .bp-parts-pool {
+        grid-template-columns: 1fr;
+    }
+}
+
+.bp-part-chip {
+    background: #183456;
+    color: #f0f9ff;
+    border: 1.5px solid #5283b8;
+    border-radius: 5px;
+    padding: 8px 10px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+}
+
+.bp-part-chip:hover {
+    background: #20446f;
+    border-color: #bae6fd;
+}
+
+.bp-part-chip:active {
+    transform: translateY(1px);
+}
+
+.bp-part-chip strong {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.8rem;
+    color: #f8fafc;
+}
+
+.bp-part-chip small {
+    font-size: 0.72rem;
+    color: #93c5fd;
+}
+
+.bp-verified-vectors {
+    margin-top: 10px;
+    background: #0c1e2f;
+    border: 1.5px solid #34d399;
+    border-radius: 5px;
+    padding: 10px 11px;
+}
+
+.bp-verified-title {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.76rem;
+    color: #a7f3d0;
+    margin-bottom: 8px;
+    letter-spacing: 0.03em;
+}
+
+.bp-vectors-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+}
+
+@media (max-width: 480px) {
+    .bp-vectors-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.bp-vector-card {
+    background: #122b42;
+    border: 1px solid #3b6899;
+    border-left: 3px solid #6ee7b7;
+    border-radius: 4px;
+    padding: 7px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.bp-vec-step {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.73rem;
+    color: #bae6fd;
+}
+
+.bp-vec-arrow {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.9rem;
+    color: #fde047;
+    letter-spacing: 0.04em;
+}
+
+.bp-vector-card small {
+    font-size: 0.72rem;
+    color: #cbd5e1;
+}
+
+/* ==================== M4 V14: SPEJDERKORT, MØRKLÆGNINGSPANEL, V8-LASTRUM & DEPOTKORT ==================== */
+.m4-vehicle-strip {
+    background: #23272c;
+    color: #f3efe4;
+    border: 1.5px solid #4c5661;
+    border-radius: 5px;
+    padding: 8px 11px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.82rem;
+}
+
+.m4-vehicle-strip strong {
+    font-family: 'Special Elite', monospace;
+    color: #fde047;
+}
+
+.m4-vehicle-strip small {
+    color: #cbd5e1;
+    font-size: 0.75rem;
+}
+
+.tactical-map-frame.m4-night-map {
+    background: #1b1e22;
+    border-color: #3f4752;
+}
+
+.scout-map-frame,
+.v8-cargo-frame {
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 10px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+}
+
+.scout-map-svg,
+.v8-cargo-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.blackout-controls-box {
+    background: #f6f2e4;
+    border: 1.5px solid #bfb6a0;
+    border-radius: 6px;
+    padding: 10px 11px;
+}
+
+.blackout-group-label {
+    display: block;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: #2b2720;
+    margin-bottom: 6px;
+}
+
+.blackout-btn-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+}
+
+@media (max-width: 560px) {
+    .blackout-btn-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.blackout-switch-btn {
+    background: #fffdf7;
+    border: 1.5px solid #9d947f;
+    border-radius: 5px;
+    padding: 7px 9px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.blackout-switch-btn strong {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.76rem;
+    color: #29251e;
+}
+
+.blackout-switch-btn small {
+    font-size: 0.71rem;
+    color: #5c5548;
+}
+
+.blackout-switch-btn.is-cut {
+    background: #23272e;
+    border-color: #f59e0b;
+}
+
+.blackout-switch-btn.is-cut strong {
+    color: #fde047;
+}
+
+.blackout-switch-btn.is-cut small {
+    color: #cbd5e1;
+}
+
+.lantern-btn-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+}
+
+@media (max-width: 560px) {
+    .lantern-btn-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+.lantern-choice-btn {
+    background: #fffdf7;
+    border: 1.5px solid #9d947f;
+    border-radius: 5px;
+    padding: 7px 9px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.74rem;
+    color: #29251e;
+    cursor: pointer;
+    text-align: left;
+}
+
+.lantern-choice-btn.is-lit {
+    background: #1b3622;
+    border-color: #4ade80;
+    color: #dcfce7;
+}
+
+/* Thormod Trin 2: Visuel sending-vælger & 6-depoters grundplan */
+.shipment-selector-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    margin-bottom: 10px;
+}
+
+.shipment-pill-btn {
+    background: #fcfaf2;
+    border: 1.5px solid #9a917d;
+    border-radius: 5px;
+    padding: 7px 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: all 0.14s ease;
+}
+
+.shipment-pill-btn strong {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.8rem;
+    color: #24211b;
+}
+
+.shipment-pill-btn span {
+    font-size: 0.7rem;
+    color: #5e584b;
+}
+
+.shipment-pill-btn.is-selected {
+    background: #26231d;
+    border-color: #d97706;
+    box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.25);
+}
+
+.shipment-pill-btn.is-selected strong {
+    color: #fde047;
+}
+
+.shipment-pill-btn.is-selected span {
+    color: #e7e0ce;
+}
+
+.shipment-pill-btn.is-placed:not(.is-selected) {
+    background: #efe9d6;
+    border-style: dashed;
+}
+
+.depot-blueprint-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+}
+
+@media (max-width: 540px) {
+    .depot-blueprint-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.depot-map-tile {
+    background: #fcfaf2;
+    border: 2px dashed #8c836f;
+    border-radius: 6px;
+    padding: 9px 10px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 5px;
+    transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.depot-map-tile:hover {
+    border-color: #3d382e;
+    background: #fffdf7;
+}
+
+.depot-map-tile.has-cargo {
+    background: #efe9d6;
+    border-style: solid;
+    border-color: #3b362c;
+}
+
+.depot-tile-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.depot-tile-name {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.8rem;
+    color: #211e18;
+    line-height: 1.25;
+}
+
+.depot-zone-tag {
+    font-size: 0.68rem;
+    color: #635c4e;
+    background: #e9e2ce;
+    padding: 1px 6px;
+    border-radius: 3px;
+    white-space: nowrap;
+}
+
+.depot-metrics-line {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.72rem;
+    color: #3b352b;
+    background: #f2ecdc;
+    padding: 4px 6px;
+    border-radius: 3px;
+    line-height: 1.3;
+}
+
+.depot-slot-footer {
+    margin-top: 2px;
+}
+
+.depot-assigned-badge {
+    display: inline-block;
+    background: #26231d;
+    color: #fde047;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.74rem;
+    padding: 3px 8px;
+    border-radius: 4px;
+}
+
+.depot-drop-prompt {
+    font-size: 0.73rem;
+    color: #6b6456;
+    font-style: italic;
+}
+
+/* ==================== M5 V15: JOMSBORG RAZZIA-KORT, 1945 BAKELIT-RADIO & BBC MP3 ==================== */
+.jomsborg-raid-map-wrap,
+.tactical-escape-svg-wrap,
+.soe-wheel-frame {
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.jomsborg-raid-svg,
+.tactical-escape-svg,
+.soe-wheel-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.raid-hotspot-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.raid-hotspot-btn {
+    background: #efe9d6;
+    border: 1.5px solid #9e9580;
+    border-radius: 5px;
+    padding: 6px 6px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.74rem;
+    color: #2b2720;
+    cursor: pointer;
+    text-align: center;
+}
+
+.raid-hotspot-btn.is-active {
+    background: #26231d;
+    border-color: #d97706;
+    color: #fde047;
+}
+
+.raid-hotspot-readout {
+    margin-top: 7px;
+    background: #fcfaf2;
+    border: 1px solid #cfc6b0;
+    border-left: 4px solid #d97706;
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-size: 0.81rem;
+    line-height: 1.36;
+    color: #26231d;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.decoy-room-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+}
+
+@media (max-width: 540px) {
+    .decoy-room-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+.decoy-room-btn {
+    background: #fffdf7;
+    border: 1.5px solid #9d947f;
+    border-radius: 5px;
+    padding: 7px 9px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.75rem;
+    color: #26231d;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.decoy-room-btn.is-picked {
+    background: #1e3524;
+    border-color: #6ee7b7;
+    color: #ecfdf5;
+}
+
+/* Eisfeldts 3 kompakte taktiske manøvre-rækker */
+.tactical-maneuver-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 10px;
+}
+
+.maneuver-row-card {
+    background: #f6f2e4;
+    border: 1.5px solid #c5bca6;
+    border-radius: 6px;
+    padding: 8px 10px;
+}
+
+.maneuver-row-title {
+    display: block;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: #2b2720;
+    margin-bottom: 6px;
+}
+
+.maneuver-chips-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+}
+
+@media (max-width: 560px) {
+    .maneuver-chips-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.maneuver-chip-btn {
+    background: #fffdf8;
+    border: 1.5px solid #9a917d;
+    border-radius: 5px;
+    padding: 8px 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    text-align: left;
+    transition: all 0.14s ease;
+}
+
+.maneuver-chip-btn:hover {
+    border-color: #3d382e;
+    background: #ffffff;
+}
+
+.maneuver-chip-btn.is-chosen {
+    background: #25221c;
+    border-color: #f59e0b;
+    color: #fef3c7;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22);
+}
+
+.m-chip-icon {
+    font-size: 1.05rem;
+    flex-shrink: 0;
+}
+
+.m-chip-text {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.74rem;
+    line-height: 1.25;
+}
+
+/* 1945 Bakelit Kortbølgeradio hos Thormod */
+.bakelite-radio-cabinet {
+    background: linear-gradient(165deg, #27211d 0%, #171412 100%);
+    color: #f5efe0;
+    border: 2.5px solid #57493a;
+    border-radius: 8px;
+    padding: 12px 13px;
+    box-shadow: inset 0 1px 0 rgba(255, 236, 195, 0.15), 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+
+.radio-brass-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid #453a2e;
+    margin-bottom: 10px;
+}
+
+.radio-brand-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.77rem;
+    color: #fde68a;
+    letter-spacing: 0.04em;
+}
+
+.tube-glow-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #f59e0b;
+    box-shadow: 0 0 8px #f59e0b;
+}
+
+.morse-audio-btn {
+    background: #3a3026;
+    color: #fef3c7;
+    border: 1px solid #a18864;
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.73rem;
+    cursor: pointer;
+}
+
+.morse-audio-btn:hover {
+    background: #4d3f31;
+}
+
+.morse-strip-panel {
+    background: #121714;
+    border: 1.5px solid #334739;
+    border-radius: 5px;
+    padding: 9px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.morse-lamp-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.73rem;
+    color: #a7f3d0;
+}
+
+.morse-signal-lamp {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #374151;
+    border: 1px solid #6b7280;
+    transition: background-color 0.04s ease, box-shadow 0.04s ease;
+}
+
+.morse-signal-lamp.is-blinking {
+    background: #fde047;
+    border-color: #fef9c3;
+    box-shadow: 0 0 12px #facc15;
+}
+
+.jammer-alert-strip {
+    background: #3b1818;
+    color: #fecaca;
+    border: 1px solid #dc2626;
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    line-height: 1.3;
+    margin-bottom: 9px;
+}
+
+.radio-controls-deck {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin-top: 11px;
+}
+
+.radio-control-block {
+    background: rgba(255, 250, 235, 0.04);
+    border: 1px solid #3f352c;
+    border-radius: 5px;
+    padding: 8px 10px;
+}
+
+.radio-dial-label {
+    display: block;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.72rem;
+    color: #d6cbb8;
+    margin-bottom: 6px;
+}
+
+.waveband-btn-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+.gain-btn-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+}
+
+@media (max-width: 460px) {
+    .waveband-btn-row {
+        grid-template-columns: 1fr;
+    }
+    .gain-btn-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.radio-toggle-btn {
+    background: #231e1a;
+    color: #d6cbb8;
+    border: 1.5px solid #5c4e3e;
+    border-radius: 4px;
+    padding: 7px 6px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.74rem;
+    cursor: pointer;
+    text-align: center;
+}
+
+.radio-toggle-btn.is-on {
+    background: #365314;
+    border-color: #a3e635;
+    color: #f7fee7;
+}
+
+.freq-readout-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.freq-amber-digits {
+    font-family: 'Special Elite', monospace;
+    font-size: 1rem;
+    color: #fde047;
+}
+
+.freq-tuner-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.freq-tuner-bar input[type="range"] {
+    flex: 1;
+}
+
+.freq-step-btn {
+    background: #332b24;
+    color: #fde68a;
+    border: 1px solid #786752;
+    border-radius: 4px;
+    padding: 4px 9px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.76rem;
+    cursor: pointer;
+}
+
+/* BBC London 4. maj kl. 20:36 MP3 Broadcast Player */
+.bbc-broadcast-panel {
+    margin-top: 11px;
+    background: #122117;
+    border: 2px solid #4ade80;
+    border-radius: 6px;
+    padding: 11px 12px;
+}
+
+.bbc-onair-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.bbc-onair-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.77rem;
+    color: #bbf7d0;
+    font-weight: bold;
+}
+
+.bbc-onair-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #6b7280;
+}
+
+.bbc-onair-dot.is-live {
+    background: #4ade80;
+    box-shadow: 0 0 9px #4ade80;
+}
+
+.bbc-audio-time {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.74rem;
+    color: #86efac;
+}
+
+.bbc-progress-track {
+    height: 6px;
+    background: #09120c;
+    border: 1px solid #284a33;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 8px 0 10px;
+}
+
+.bbc-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #22c55e 0%, #86efac 100%);
+    transition: width 0.2s linear;
+}
+
+.bbc-player-controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.bbc-play-btn {
+    flex: 1;
+    background: #166534;
+    color: #f0fdf4;
+    border: 1.5px solid #86efac;
+    border-radius: 5px;
+    padding: 8px 12px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.bbc-play-btn:hover {
+    background: #15803d;
+}
+
+.bbc-restart-btn {
+    background: #1d3324;
+    color: #d1fae5;
+    border: 1px solid #4ade80;
+    border-radius: 5px;
+    padding: 8px 11px;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.76rem;
+    cursor: pointer;
+}
+
+.bbc-quote-strip {
+    margin: 10px 0;
+    padding: 8px 10px;
+    background: rgba(0, 0, 0, 0.28);
+    border-left: 3px solid #86efac;
+    font-style: italic;
+    font-size: 0.81rem;
+    line-height: 1.4;
+    color: #e2f5e8;
+}
+
+.bbc-coded-greeting-box {
+    background: #0a140d;
+    border: 1.5px dashed #fde047;
+    border-radius: 5px;
+    padding: 9px 10px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.bbc-coded-greeting-box small {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.69rem;
+    color: #cbd5e1;
+}
+
+.bbc-coded-greeting-box strong {
+    font-family: 'Special Elite', monospace;
+    font-size: 1.25rem;
+    color: #fde047;
+    letter-spacing: 0.08em;
+}
+
+/* ==================== M6 V16: 16MM FILMSTUMPER, MØRKEKAMMER-TAVLE & TIDSLINJE ==================== */
+.m6-agfa-board {
+    background: #23211d;
+    color: #f6f1e3;
+    border: 2px solid #6b614d;
+    border-radius: 6px;
+    padding: 10px 11px;
+}
+
+.m6-agfa-board-head {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.74rem;
+    letter-spacing: 0.05em;
+    color: #e5dec9;
+    margin-bottom: 8px;
+}
+
+.m6-agfa-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+}
+
+@media (max-width: 560px) {
+    .m6-agfa-cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+.m6-agfa-card {
+    background: #171512;
+    border: 1px solid #4d4537;
+    border-radius: 5px;
+    padding: 8px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.m6-agfa-card.is-hazard {
+    border-color: #b91c1c;
+    background: #221313;
+}
+
+.m6-agfa-badge {
+    display: inline-block;
+    width: fit-content;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.65rem;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: #332e25;
+    color: #fde68a;
+}
+
+.m6-agfa-card.is-hazard .m6-agfa-badge {
+    background: #7f1d1d;
+    color: #fecaca;
+}
+
+.m6-agfa-card strong {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.77rem;
+    color: #f8fafc;
+}
+
+.m6-agfa-card small {
+    font-size: 0.72rem;
+    color: #cbd5e1;
+    line-height: 1.28;
+}
+
+.m6-readonly-baths-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+}
+
+@media (max-width: 480px) {
+    .m6-readonly-baths-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.m6-bath-status-chip {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 4px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.m6-bath-status-chip.is-queued {
+    border-color: #86efac;
+    background: rgba(74, 222, 128, 0.12);
+}
+
+.m6-bath-status-chip strong {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.74rem;
+    color: #f8fafc;
+}
+
+.m6-bath-status-chip small {
+    font-size: 0.69rem;
+    color: #cbd5e1;
+}
+
+.m6-timeline-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+}
+
+@media (max-width: 560px) {
+    .m6-timeline-strip {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.m6-era-pill {
+    background: #f6f2e4;
+    border: 1.5px solid #9d947f;
+    border-radius: 5px;
+    padding: 7px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.era-num {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.66rem;
+    color: #6a6254;
+    letter-spacing: 0.04em;
+}
+
+.m6-era-pill strong {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.78rem;
+    color: #211e18;
+}
+
+.m6-era-pill small {
+    font-size: 0.7rem;
+    color: #4f493d;
+    line-height: 1.25;
+}
+
+.strips-16mm-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 8px;
+}
+
+@media (max-width: 540px) {
+    .strips-16mm-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.strip-16mm-card {
+    background: #141311;
+    color: #f5efe0;
+    border: 2px solid #4a4337;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.sprocket-row {
+    background: #24211c;
+    color: #8f8572;
+    font-size: 0.55rem;
+    letter-spacing: 0.65em;
+    padding: 3px 8px;
+    text-align: center;
+    user-select: none;
+}
+
+.strip-16mm-inner {
+    padding: 8px 9px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.strip-16mm-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+}
+
+.strip-16mm-badge {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.76rem;
+    font-weight: bold;
+    color: #fde047;
+}
+
+.strip-16mm-cue {
+    font-family: 'Special Elite', monospace;
+    font-size: 0.67rem;
+    color: #cbd5e1;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 1px 6px;
+    border-radius: 3px;
+}
+
+.film-still-media {
+    position: relative;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid #5c5344;
+    background: #1d1b18;
+    aspect-ratio: 16 / 9;
+}
+
+.film-still-jpg {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.film-still-fallback {
+    width: 100%;
+    height: 100%;
+}
+
+.film-frame-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.strip-16mm-caption {
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.32;
+    color: #e6dfd0;
+}
+
+/* ==================== DEDIKERET FINALESIDE: MP4-HERO, KODE-OVERLAY & RUNDE PORTRÆTTER ==================== */
+.finale-scene {
+    padding-top: 0;
+}
+
+.finale-hero-bleed {
+    position: relative;
+    background: #0d1014;
+    aspect-ratio: 16 / 9;
+    min-height: 210px;
+    max-height: 440px;
+    overflow: hidden;
+}
+
+.finale-hero-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    background: #0d1014;
+}
+
+.finale-fallback-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.finale-top-gradient {
+    pointer-events: none;
+}
+
+.finale-reel-pill {
+    cursor: default;
+    pointer-events: none;
+    letter-spacing: 0.05em;
+}
+
+.finale-rec-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ef4444;
+    box-shadow: 0 0 8px #ef4444;
+    display: inline-block;
+}
+
+/* Fremviserkoden nederst til højre hen over filmen (løftet over video-kontrollerne) */
+.finale-code-overlay {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    z-index: 9;
+    background: rgba(18, 17, 14, 0.88);
+    border: 1.5px solid #d4af37;
+    border-radius: 6px;
+    padding: 6px 11px;
+    text-align: right;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(4px);
+}
+
+.finale-code-overlay.has-video-controls {
+    bottom: 52px;
+}
+
+.finale-code-label {
+    display: block;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    color: #e5d8b0;
+    line-height: 1.1;
+}
+
+.finale-code-digits {
+    display: block;
+    font-family: 'Special Elite', monospace;
+    font-size: 1.25rem;
+    letter-spacing: 0.14em;
+    color: #fde047;
+    line-height: 1.15;
+    margin-top: 2px;
+}
+
+.finale-compact-stats {
+    margin-top: 12px;
+    padding: 12px 14px;
+}
+
+.finale-epilogue-card {
+    margin-top: 12px;
+    padding: 18px 16px;
+}
+
+.finale-epilogue-card .epilogue-body h3 {
+    font-size: 1.25rem;
+    margin-bottom: 8px;
+}
+
+.finale-epilogue-card .epilogue-body p {
+    font-size: 0.94rem;
+    margin-bottom: 14px;
+}
+
+.finale-portrait-roster {
+    gap: 11px;
+    margin: 14px 0;
+}
+
+.hero-portrait-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 12px;
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid #3c4f63;
+    border-radius: 6px;
+}
+
+.hero-avatar-ring {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 2px solid #d4af37;
+    background: #1d2834;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hero-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.hero-avatar-initials {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Special Elite', monospace;
+    font-size: 1rem;
+    color: #fce18b;
+    background: #1c2733;
+}
+
+.hero-card-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.hero-card-copy strong {
+    font-size: 0.95rem;
+    margin-bottom: 2px;
+}
+
+.hero-role-sub {
+    display: block;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.7rem;
+    color: #93c5fd;
+    margin-bottom: 4px;
+    letter-spacing: 0.02em;
+}
+
+.finale-actions {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.finale-back-link {
+    font-size: 0.8rem;
+    color: #5c574c;
 }

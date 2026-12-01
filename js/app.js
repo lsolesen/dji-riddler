@@ -3,6 +3,7 @@ import { showPoster } from './views/poster.js';
 import { showIntro } from './views/intro.js';
 import { showRoleChooser } from './views/roles.js';
 import { showMission } from './views/game.js';
+import { showFinale } from './views/finale.js';
 
 export const PENALTY_WRONG_SEC = 60;      // +1:00 pr. fejlgæt
 export const PENALTY_HINT_SEC = 60;       // +1:00 pr. vink (1. vink +1:00, 2. vink +1:00 = +2:00 i alt)
@@ -211,6 +212,11 @@ export function render() {
             localStorage.setItem('vih_game_state', JSON.stringify(gameState));
         }
         showMission(app, gameState.chapter, gameState.role);
+        return;
+    }
+
+    if (gameState.chapter === 7) {
+        showFinale(app, gameState.role);
         return;
     }
 

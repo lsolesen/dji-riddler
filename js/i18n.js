@@ -48,7 +48,10 @@ export const uiStrings = {
         solutionLockedBtn: "🔒 Vis løsning (+3:00) – åbn 2. vink først",
         solutionCostBtn: "🔑 Vis løsning (+3:00)",
         hintAddedToast: "Vink åbnet (+1:00 tillægstid)",
-        solutionAddedToast: "Løsning åbnet (+3:00 tillægstid)"
+        solutionAddedToast: "Løsning åbnet (+3:00 tillægstid)",
+        finalePartnerCodeLabel: "FREMVISERKODE TIL MAKKER",
+        finaleReelBadge: "16MM • »FLÆSKESTEGEN« (1945)",
+        finaleBackToM6: "← Tilbage til Mission 6"
     },
     en: {
         appTitle: "SHADOWS OF THE WINTER TERM",
@@ -97,7 +100,10 @@ export const uiStrings = {
         solutionLockedBtn: "🔒 Show solution (+3:00) — open 2nd hint first",
         solutionCostBtn: "🔑 Show solution (+3:00)",
         hintAddedToast: "Hint unlocked (+1:00 penalty)",
-        solutionAddedToast: "Solution unlocked (+3:00 penalty)"
+        solutionAddedToast: "Solution unlocked (+3:00 penalty)",
+        finalePartnerCodeLabel: "PROJECTOR CODE FOR PARTNER",
+        finaleReelBadge: "16MM • 'FLÆSKESTEGEN' (1945)",
+        finaleBackToM6: "← Back to Mission 6"
     }
 };
 
