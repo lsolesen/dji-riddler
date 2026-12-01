@@ -5,15 +5,18 @@ import { showRoleChooser } from './views/roles.js';
 import { showMission } from './views/game.js';
 
 const defaultState = {
-    chapter: -1,  // -1 = Storskærms-plakat med QR, 0 = Prolog/Forside, 1-6 = Missioner
-    role: null,   // thormod, eisfelt
-    team: null,   // Skole, Modstand
-    lang: 'da'    // 'da' | 'en'
+    chapter: -1,      // -1 = Storskærms-plakat med QR, 0 = Prolog/Forside, 1-6 = Missioner
+    role: null,       // thormod, eisfelt
+    team: null,       // Skole, Modstand
+    lang: 'da',       // 'da' | 'en'
+    elapsedMs: 0,     // Akkumuleret spilletid i millisekunder
+    timerRunning: false,
+    gameFinished: false
 };
 
 export let gameState = { ...defaultState, ...JSON.parse(localStorage.getItem('vih_game_state') || '{}') };
+let lastTickAt = Date.now();
 
-// Hvis spilleren har scannet QR-koden (?start=1), springes QR-plakaten over til Prolog (side 1)
 const urlParams = new URLSearchParams(window.location.search);
 if (urlParams.get('start') === '1') {
     if (gameState.chapter === -1) {
@@ -24,7 +27,43 @@ if (urlParams.get('start') === '1') {
     window.history.replaceState({}, '', cleanUrl);
 }
 
+export function formatDuration(ms) {
+    const totalSec = Math.max(0, Math.floor((ms || 0) / 1000));
+    const hrs = Math.floor(totalSec / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    const mm = String(mins).padStart(2, '0');
+    const ss = String(secs).padStart(2, '0');
+    return hrs > 0 ? `${hrs}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+function flushElapsedTime() {
+    const now = Date.now();
+    if (gameState.timerRunning && !gameState.gameFinished && gameState.chapter >= 1 && gameState.chapter <= 6) {
+        const delta = Math.max(0, now - lastTickAt);
+        gameState.elapsedMs = (gameState.elapsedMs || 0) + Math.min(delta, 15 * 60 * 1000);
+        localStorage.setItem('vih_game_state', JSON.stringify(gameState));
+    }
+    lastTickAt = now;
+}
+
+export function getCurrentElapsedMs() {
+    if (gameState.timerRunning && !gameState.gameFinished && gameState.chapter >= 1 && gameState.chapter <= 6) {
+        const delta = Math.max(0, Date.now() - lastTickAt);
+        return (gameState.elapsedMs || 0) + Math.min(delta, 15 * 60 * 1000);
+    }
+    return gameState.elapsedMs || 0;
+}
+
+export function stopGameTimer() {
+    flushElapsedTime();
+    gameState.timerRunning = false;
+    gameState.gameFinished = true;
+    localStorage.setItem('vih_game_state', JSON.stringify(gameState));
+}
+
 export function updateState(newState) {
+    flushElapsedTime();
     gameState = { ...gameState, ...newState };
     localStorage.setItem('vih_game_state', JSON.stringify(gameState));
     document.documentElement.lang = gameState.lang || 'da';
@@ -37,7 +76,6 @@ export function setLanguage(lang) {
     }
 }
 
-// Nulstiller alle missioner og sender spilleren tilbage til Prolog (chapter 0)
 export function resetGameStorage(targetChapter = 0) {
     const currentLang = gameState.lang || 'da';
     for (let i = 1; i <= 6; i++) {
@@ -53,7 +91,15 @@ export function resetGameStorage(targetChapter = 0) {
         localStorage.removeItem(`vih_m${i}_sabotage_state`);
         localStorage.removeItem(`vih_m${i}_progress`);
     }
-    updateState({ ...defaultState, chapter: targetChapter, lang: currentLang });
+    lastTickAt = Date.now();
+    updateState({
+        ...defaultState,
+        chapter: targetChapter,
+        lang: currentLang,
+        elapsedMs: 0,
+        timerRunning: false,
+        gameFinished: false
+    });
 }
 
 export const resetGame = resetGameStorage;
@@ -79,12 +125,25 @@ export function render() {
     }
 
     if (gameState.chapter >= 1 && gameState.chapter <= 6) {
+        if (!gameState.gameFinished) {
+            gameState.timerRunning = true;
+            lastTickAt = Date.now();
+            localStorage.setItem('vih_game_state', JSON.stringify(gameState));
+        }
         showMission(app, gameState.chapter, gameState.role);
         return;
     }
 
     resetGameStorage(0);
 }
+
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+        flushElapsedTime();
+    } else {
+        lastTickAt = Date.now();
+    }
+});
 
 export function showNotice(message, type = 'error') {
     const existing = document.getElementById('game-notice-toast');

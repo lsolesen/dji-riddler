@@ -5656,3 +5656,39 @@ html, body {
         grid-template-columns: 1fr;
     }
 }
+
+/* ==================== SLUTTID VED LØST SIDSTE GÅDE ==================== */
+.final-time-banner {
+    margin-top: 14px;
+    background: #23211d;
+    color: #f7f2e4;
+    border: 2px solid #6f6754;
+    border-radius: 6px;
+    padding: 14px 16px;
+    text-align: center;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+
+.final-time-eyebrow {
+    display: block;
+    font-family: 'Special Elite', monospace;
+    font-size: 0.74rem;
+    letter-spacing: 0.1em;
+    color: #d8cfa8;
+}
+
+.final-time-value {
+    display: block;
+    font-family: 'Special Elite', monospace;
+    font-size: clamp(1.6rem, 6vw, 2.2rem);
+    letter-spacing: 0.06em;
+    color: #86efac;
+    margin: 4px 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.final-time-banner small {
+    display: block;
+    font-size: 0.8rem;
+    color: #cfc6ae;
+}

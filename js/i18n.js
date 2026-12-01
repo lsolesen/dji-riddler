@@ -33,7 +33,9 @@ export const uiStrings = {
         hintStep2Btn: "Vis 2. vink (mere konkret)",
         langSectionHeading: "Sprog / Language",
         closeBtn: "Luk",
-        victoryToast: "Tillykke! I har gennemført hele modstandshistorien på Den Jyske Idrætsskole. Dokumentarfilmen »Flæskestegen« er sikret for eftertiden!"
+        victoryToast: "Tillykke! I har gennemført hele modstandshistorien på Den Jyske Idrætsskole. Dokumentarfilmen »Flæskestegen« er sikret for eftertiden!",
+        finalTimeHeading: "SAMLET SPILLETID",
+        finalTimeSub: "Fra start til »Flæskestegen« rullede over lærredet"
     },
     en: {
         appTitle: "SHADOWS OF THE WINTER TERM",
@@ -67,7 +69,9 @@ export const uiStrings = {
         hintStep2Btn: "Show 2nd hint (more specific)",
         langSectionHeading: "Language / Sprog",
         closeBtn: "Close",
-        victoryToast: "Congratulations! You have completed the true resistance story at Den Jyske Idrætsskole. The documentary 'Flæskestegen' is preserved for posterity!"
+        victoryToast: "Congratulations! You have completed the true resistance story at Den Jyske Idrætsskole. The documentary 'Flæskestegen' is preserved for posterity!",
+        finalTimeHeading: "TOTAL PLAY TIME",
+        finalTimeSub: "From start until 'Flæskestegen' hit the screen"
     }
 };
 

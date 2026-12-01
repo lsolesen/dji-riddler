@@ -1,5 +1,5 @@
 // js/views/game.js
-import { updateState, resetGameStorage, showNotice, setLanguage, gameState } from '../app.js';
+import { updateState, resetGameStorage, showNotice, setLanguage, gameState, formatDuration, stopGameTimer, getCurrentElapsedMs } from '../app.js';
 import { characters, missions } from '../data/index.js';
 import { t, pick } from '../i18n.js';
 import { initMission1 } from './missions/mission-1.js';
@@ -187,6 +187,21 @@ export function showMission(container, chapter, role) {
     const nextBtn = container.querySelector('#next-mission-btn');
 
     const onMissionComplete = () => {
+        if (chapter === 6) {
+            stopGameTimer();
+            const finalStr = formatDuration(getCurrentElapsedMs());
+            if (!container.querySelector('#final-time-summary-banner')) {
+                const banner = document.createElement('div');
+                banner.id = 'final-time-summary-banner';
+                banner.className = 'final-time-banner fade-in';
+                banner.innerHTML = `
+                    <span class="final-time-eyebrow">⏱ ${t('finalTimeHeading')}</span>
+                    <strong class="final-time-value">${finalStr}</strong>
+                    <small>${t('finalTimeSub')}</small>
+                `;
+                nextBar.parentNode.insertBefore(banner, nextBar);
+            }
+        }
         nextBar.style.display = 'flex';
         nextBtn.onclick = () => {
             if (chapter === 6) {
