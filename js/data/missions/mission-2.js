@@ -12,46 +12,182 @@ export const mission2Data = {
         en: "April 1945 – Jomsborg"
     },
     desc: {
-        da: "Vinterholdet er rejst hjem til april, og nu tager modstandsarbejdet for alvor fart! Willy Eisfeldt afholder et todages »håndboldkursus« på Jomsborg, mens Holger Dencker og sabotørerne om natten samler de sprængladninger, der afbryder jernbanerne omkring Vejle.",
-        en: "The regular winter students departed in April, and resistance operations are in full swing! Willy Eisfeldt runs a two-day undercover 'handball course' at Jomsborg, while Holger Dencker's saboteurs spend the nights assembling railway charges."
+        da: "Vinterholdet er rejst hjem i april, men på skolen dækker et todages »håndboldkursus« med landets skarpeste instruktører over våbentræning og nattens jernbanesabotage. Læg det rigtige kursusskema ud fra vejrudsigten og undervisernes tider for at åbne Jomsborg – og saml derefter nattens sprængladning.",
+        en: "The winter students have gone home in April, while a two-day 'handball course' with top Danish instructors covers weapons training and railway sabotage. Build the valid course timetable from the weather forecast and instructor availability to unlock Jomsborg — then assemble tonight's charge."
     },
     hints: {
         da: [
-            "Trin 1: Thormod ser på kalenderen, termometeret og regnen (Tirsdag, 10°C, regnvejr). På Eisfeldts lektionsoversigt flyttes tirsdagens regnvejrs-time ind på Jomsborg – dørkoden er det førstnævnte skadedyr i titlen: GRÆSHOPPER.",
-            "Trin 2: Vådt vejr kræver olieagtig masse med mandellugt (Del III), derefter stål-bøjlerne (Del V) FØR det stødfølsomme kobberhylster No. 27 (Del I). Til sidst: Fra kl. 22:15 til 00:15 er der 120 minutter. Ved 10°C fordobles syretiden, så Hvid lakring (60 min × 2 = 120 min, Del VI) rammer præcis kl. 00:15!"
+            "Trin 1: Udendørs-moduler (Stadion & Nørreskoven) kræver 0 mm nedbør, og Stadion kan kun bruges i dagtimer. Sammenhold undervisernes tider hos Thormod med vejret: Tirsdag eftermiddag (6 mm) og tirsdag aften (4 mm) regner skovturene væk, så Dencker og Eisfeldt overtager Jomsborg indendørs.",
+            "Trin 1 rækkefølge: Man form. = Eigil Brøchner (S), Man efterm. = Leo Gyntler (K), Man aften = Jens Ross Sørensen (J), Tir form. = Aksel Pedersen (O), Tir efterm. = Holger Dencker (L), Tir aften = Willy Eisfeldt – Græshopper (D) ➔ Kodeord: SKJOLD. Trin 2: Del III (808) ➔ Del V (stålbøjler) ➔ Del I (No. 27) ➔ Del VI (Hvid lakring, 60 min × 2 ved 10°C = 120 min)."
         ],
         en: [
-            "Step 1: Thormod checks the day, temperature, and rain (Tuesday, 10°C, rain). On Eisfeldt's schedule, Tuesday rain moves instruction inside Jomsborg — the passcode is the first named pest: GRASSHOPPERS.",
-            "Step 2: Wet rails require almond-scented oily putty (Part III), then magnetic steel arches (Part V) BEFORE the No. 27 copper sleeve (Part I). Finally: 22:15 to 00:15 is 120 minutes. At 10°C acid delay doubles, so White lacquer ring (60m × 2 = 120m, Part VI) hits 00:15!"
+            "Step 1: Outdoor modules (Stadium & Nørreskoven) require 0 mm precipitation, and the Stadium is daytime-only. Match Thormod's instructor list with the forecast: Tuesday afternoon (6 mm) and Tuesday evening (4 mm) rain out the forest sessions, letting Dencker and Eisfeldt take Jomsborg indoors.",
+            "Step 1 order: Mon AM = Eigil Brøchner (S), Mon PM = Leo Gyntler (H), Mon Eve = Jens Ross Sørensen (I), Tue AM = Aksel Pedersen (E), Tue PM = Holger Dencker (L), Tue Eve = Willy Eisfeldt – Grasshoppers (D) ➔ Passcode: SHIELD. Step 2: Part III (808) ➔ Part V (arches) ➔ Part I (No. 27) ➔ Part VI (White lacquer ring, 60m × 2 at 10°C = 120m)."
         ]
     },
-    weatherObservation: {
-        da: "🗓️ TIRSDAG • Termometer udenfor Jomsborg: 10°C • Silende regnvejr over skoven!",
-        en: "🗓️ TUESDAY • Thermometer outside Jomsborg: 10°C • Pouring rain across the woods!"
-    },
-    coverSchedule: [
+    // 6 tidsrum hen over mandag og tirsdag (nøgterne tal uden overtydelige stikord)
+    weatherForecast: [
         {
-            condition: { da: "Mandag – Tørvejr (Stadion)", en: "Monday – Dry (Stadium)" },
-            subject: { da: "Kasteteknik & Målmandsspil", en: "Throwing Drills & Goalkeeping" }
+            slotId: "mon_am",
+            timeLabel: { da: "MAN • FORM.", en: "MON • AM" },
+            tempText: "11°C",
+            precipText: "0 mm",
+            weatherKind: "sun"
         },
         {
-            condition: { da: "Mandag – Regnvejr (Hovedbygningen)", en: "Monday – Rain (Main Building)" },
-            subject: { da: "Forebyggelse af Muldvarpe og Mosegrise", en: "Control of Moles and Water Voles" }
+            slotId: "mon_pm",
+            timeLabel: { da: "MAN • EFTERM.", en: "MON • PM" },
+            tempText: "13°C",
+            precipText: "0 mm",
+            weatherKind: "sun_cloud"
         },
         {
-            condition: { da: "Tirsdag – Tørvejr (Nørreskoven)", en: "Tuesday – Dry (Nørreskoven)" },
-            subject: { da: "Orienteringsløb & Afstandsbedømmelse", en: "Orienteering & Distance Judging" }
+            slotId: "mon_eve",
+            timeLabel: { da: "MAN • AFTEN", en: "MON • EVE" },
+            tempText: "8°C",
+            precipText: "0 mm",
+            weatherKind: "night_clear"
         },
         {
-            condition: { da: "Tirsdag – Regnvejr (Jomsborg indendørs)", en: "Tuesday – Rain (Jomsborg Indoors)" },
-            subject: { da: "Bekæmpelse af Græshopper og andre Skadedyr", en: "Eradication of Grasshoppers and Other Pests" }
+            slotId: "tue_am",
+            timeLabel: { da: "TIR • FORM.", en: "TUE • AM" },
+            tempText: "11°C",
+            precipText: "0 mm",
+            weatherKind: "cloud"
+        },
+        {
+            slotId: "tue_pm",
+            timeLabel: { da: "TIR • EFTERM.", en: "TUE • PM" },
+            tempText: "9°C",
+            precipText: "6 mm",
+            weatherKind: "rain"
+        },
+        {
+            slotId: "tue_eve",
+            timeLabel: { da: "TIR • AFTEN", en: "TUE • EVE" },
+            tempText: "10°C",
+            precipText: "4 mm",
+            weatherKind: "rain"
         }
     ],
-    scheduleNote: {
-        da: "Regel for dørvagten: Adgangsordet er altid det førstnævnte dyr/emneord i dagens gældende lektion.",
-        en: "Door guard rule: The passcode is always the first named animal/pest in today's active lecture."
+    facilityRule: {
+        da: "Baneregel på skolen: Udendørs moduler (Stadion & Nørreskoven) kræver tørvejr (0 mm). Stadion har intet lysanlæg og kan kun bruges formiddag og eftermiddag.",
+        en: "School pitch rule: Outdoor modules (Stadium & Nørreskoven) require dry weather (0 mm). The Stadium has no floodlights (morning and afternoon only)."
     },
-    validCourseWords: ["GRÆSHOPPER", "GRAESHOPPER", "GRASSHOPPERS", "GRASSHOPPER"],
+    staffAvailability: [
+        {
+            name: "Eigil Brøchner",
+            role: { da: "DHF-instruktør, Silkeborg", en: "DHF Instructor, Silkeborg" },
+            when: { da: "Kun mandag formiddag", en: "Monday morning only" }
+        },
+        {
+            name: "Leo Gyntler",
+            role: { da: "Dansk Håndbold Forbund", en: "Danish Handball Fed." },
+            when: { da: "Mandag efterm. el. tirsdag efterm.", en: "Monday PM or Tuesday PM" }
+        },
+        {
+            name: "Jens Ross Sørensen",
+            role: { da: "Højskolelærer, DJI", en: "School Faculty, DJI" },
+            when: { da: "Kun mandag aften", en: "Monday evening only" }
+        },
+        {
+            name: "Aksel Pedersen",
+            role: { da: "Landstræner i håndbold", en: "National Handball Coach" },
+            when: { da: "Tirsdag form. el. eftermiddag", en: "Tuesday AM or PM" }
+        },
+        {
+            name: "Svend Aage Thomsen",
+            role: { da: "Forstander", en: "Principal" },
+            when: { da: "Kun tirsdag eftermiddag", en: "Tuesday afternoon only" }
+        },
+        {
+            name: "Holger Dencker",
+            role: { da: "2. kompagni (Jomsborg)", en: "2nd Company (Jomsborg)" },
+            when: { da: "Kun dagtime med regn (øde baner)", en: "Rainy daytime only (empty pitches)" }
+        },
+        {
+            name: "Willy Eisfeldt",
+            role: { da: "Kursusleder (Jomsborg)", en: "Course Leader (Jomsborg)" },
+            when: { da: "I Vejle mandag aften – kun tirsdag aften", en: "In Vejle Mon eve — Tuesday eve only" }
+        }
+    ],
+    scheduleSlots: [
+        { slotId: "mon_am", label: { da: "Man • Formiddag", en: "Mon • Morning" }, expectedCard: "brochner_cast" },
+        { slotId: "mon_pm", label: { da: "Man • Eftermiddag", en: "Mon • Afternoon" }, expectedCard: "gyntler_keep" },
+        { slotId: "mon_eve", label: { da: "Man • Aften", en: "Mon • Evening" }, expectedCard: "ross_tactics" },
+        { slotId: "tue_am", label: { da: "Tir • Formiddag", en: "Tue • Morning" }, expectedCard: "pedersen_attack" },
+        { slotId: "tue_pm", label: { da: "Tir • Eftermiddag", en: "Tue • Afternoon" }, expectedCard: "dencker_pipes" },
+        { slotId: "tue_eve", label: { da: "Tir • Aften", en: "Tue • Evening" }, expectedCard: "eisfeldt_pests" }
+    ],
+    // 8 lektionsbrikker i blandet rækkefølge (6 skal i skemaet, 2 udendørs skov-timer regner væk!)
+    courseCards: [
+        {
+            id: "pedersen_attack",
+            letter: { da: "O", en: "E" },
+            title: { da: "Angrebssystemer i 11-mandshåndbold", en: "Attacking Systems in 11-a-side Handball" },
+            instructor: "Aksel Pedersen",
+            venueType: "outdoor",
+            venueLabel: { da: "Udendørs • Stadion", en: "Outdoor • Stadium" }
+        },
+        {
+            id: "thomsen_woods",
+            letter: { da: "B", en: "B" },
+            title: { da: "Terrænløb & Boldleg", en: "Cross-Country Run & Ball Games" },
+            instructor: "Svend Aage Thomsen",
+            venueType: "outdoor",
+            venueLabel: { da: "Udendørs • Nørreskoven (dagtime)", en: "Outdoor • Nørreskoven (daytime)" }
+        },
+        {
+            id: "gyntler_keep",
+            letter: { da: "K", en: "H" },
+            title: { da: "Målmandsspil & Frikast", en: "Goalkeeping & Free Throws" },
+            instructor: "Leo Gyntler",
+            venueType: "outdoor",
+            venueLabel: { da: "Udendørs • Stadion", en: "Outdoor • Stadium" }
+        },
+        {
+            id: "eisfeldt_night",
+            letter: { da: "R", en: "R" },
+            title: { da: "Afstandsbedømmelse i Mørke", en: "Night Distance Judging" },
+            instructor: "Willy Eisfeldt",
+            venueType: "outdoor",
+            venueLabel: { da: "Udendørs • Nørreskoven (aften)", en: "Outdoor • Nørreskoven (evening)" }
+        },
+        {
+            id: "eisfeldt_pests",
+            letter: { da: "D", en: "D" },
+            title: { da: "Bekæmpelse af Græshopper og Skadedyr", en: "Control of Grasshoppers and Pests" },
+            instructor: "Willy Eisfeldt • Dække: Tændmidler",
+            venueType: "indoor",
+            venueLabel: { da: "Indendørs • Jomsborg (aften)", en: "Indoor • Jomsborg (evening)" }
+        },
+        {
+            id: "brochner_cast",
+            letter: { da: "S", en: "S" },
+            title: { da: "Kasteteknik & Fløjspil", en: "Throwing Technique & Wing Play" },
+            instructor: "Eigil Brøchner",
+            venueType: "outdoor",
+            venueLabel: { da: "Udendørs • Stadion", en: "Outdoor • Stadium" }
+        },
+        {
+            id: "dencker_pipes",
+            letter: { da: "L", en: "L" },
+            title: { da: "Rensning af Markrør & Ståldele", en: "Cleaning Field Pipes & Steel Parts" },
+            instructor: "Holger Dencker • Dække: Maskinpistol",
+            venueType: "indoor",
+            venueLabel: { da: "Indendørs • Jomsborg (dagtime)", en: "Indoor • Jomsborg (daytime)" }
+        },
+        {
+            id: "ross_tactics",
+            letter: { da: "J", en: "I" },
+            title: { da: "Taktik ved Tavlen & Spilregler", en: "Chalkboard Tactics & Rules" },
+            instructor: "Jens Ross Sørensen",
+            venueType: "indoor",
+            venueLabel: { da: "Indendørs • Hovedbygningen (aften)", en: "Indoor • Main Building (evening)" }
+        }
+    ],
+    doorPasscodeDisplay: { da: "SKJOLD", en: "SHIELD" },
+    validCourseWords: ["SKJOLD", "SHIELD"],
 
     components: [
         {

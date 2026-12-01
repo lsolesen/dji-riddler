@@ -117,7 +117,6 @@ export function showMission(container, chapter, role) {
 
                 <div class="calm-menu-footer">
                     <div class="calm-lang-links">
-                        <span>${curLang === 'da' ? 'Sprog:' : 'Lang:'}</span>
                         <button type="button" class="calm-text-link ${curLang === 'da' ? 'current' : ''}" data-menu-lang="da">Dansk</button>
                         <span>/</span>
                         <button type="button" class="calm-text-link ${curLang === 'en' ? 'current' : ''}" data-menu-lang="en">English</button>

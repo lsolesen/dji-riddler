@@ -19,7 +19,7 @@ export function showPoster(container) {
                     <div class="overlay-lang-wrap">${renderLangSwitcher()}</div>
                 </div>
                 <div class="poster-title-overlay">
-                    <span class="poster-eyebrow">DEN JYSKE IDRÆTSSKOLE • 1944–1945</span>
+                    <span class="poster-eyebrow">${t('appSubtitle')}</span>
                     <h1>${t('appTitle')}</h1>
                 </div>
             </div>

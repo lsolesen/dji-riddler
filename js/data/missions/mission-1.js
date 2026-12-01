@@ -5,25 +5,25 @@ export const mission1Data = {
     banner: "./images/mission-1.jpg",
     classPhoto: "./images/class-photo-1944.jpg",
     title: {
-        da: "M1: Indkvarteringen på Vinterholdet",
-        en: "M1: Winter Term Room Allocation"
+        da: "M1: Indkvarteringen i Hovedbygningen",
+        en: "M1: Quartering in the Main Building"
     },
     period: {
         da: "Efterår 1944 – Hovedbygningen",
         en: "Autumn 1944 – Main Building"
     },
     desc: {
-        da: "9 politibetjente under jorden er netop optaget som elever på skolen – uden at kende hinanden på forhånd. Sammen med forstander Thomsen skal I placere nøglefolkene fra 2. kompagni og Bylederens stab på de rette værelser i Hovedbygningen, uden at uindviede elever eller lærere opdager noget.",
-        en: "Nine underground police officers have quietly enrolled as students without knowing one another. Alongside Principal Thomsen, place the key men of 2nd Company and the City Leader's staff into the right rooms in the Main Building without alerting uninitiated students or staff."
+        da: "Efteråret 1944 er politiet gået under jorden, og flere nøglefolk gemmer sig som elever på Vinterholdet ved Nørreskoven. Fordel de rette mænd på Hovedbygningens værelser – og lad Eisfeldt koble dæknavn og nøglelås i forstanderens kartotek, så »Ole Lind« trygt kan træde ind i dækrollen.",
+        en: "Autumn 1944: with the police underground, key men conceal themselves as Winter Term students by Nørreskoven. Place the right men into the Main Building's rooms — and let Eisfeldt match alias and key lock in the Principal's card index so 'Ole Lind' can step safely into his cover."
     },
     hints: {
         da: [
-            "Thormod ser kun elevernes hverdag på skolen; Eisfeldt kender deres hemmelige profiler. Udeluk først folk fra 5. kompagni (Eisfeldt selv og Eriksson, som går nattevagt til daggry), lærere ovre fra Jomsborg (Ross) og åbenmundede elever på flersengsstuer (Kaj Borre og Værelse 15).",
-            "Værelse 12 (Forhallen, tysktalende kornet) = Holger Dencker. Værelse 18 (Bagtrappen mod skoven, sønderjysk skribent) = Ole Lind. Værelse 24 (Kvistkammeret i gavlen, skriver kladdehæfte om aftenen) = Eigil Aasberg. Skuffens formel: (Profil I × 2) + Profil II + Profil III = (12 × 2) + 18 + 24 = 66!"
+            "Udeluk først folk fra 5. kompagni (Eisfeldt selv og Eriksson, som går nattevagt til daggry), lærere ovre fra Jomsborg (Ross) og snakkesalige elever eller flersengsstuer (Kaj Borre og Værelse 15).",
+            "Vær. 12 (Forhallen, tysktalende kornet) = Holger Dencker. Vær. 18 (Bagtrappen mod skoven, sønderjysk skribent) = Ole Lind. Vær. 24 (Kvistkammeret i gavlen, skriver kladdehæfte om aftenen) = Eigil Aasberg. Nøglesummen: Vær. 12 + Vær. 18 + Vær. 24 = 54 (og dæknavnets borgerlige navn er HANS PETER JENSEN)."
         ],
         en: [
-            "Thormod only sees daily school habits; Eisfeldt holds the underground profiles. Exclude 5th Company night-surveillance policemen (Eisfeldt & Eriksson), Jomsborg staff (Ross), and talkative students or shared dorms (Kaj Borre & Room 15).",
-            "Room 12 (Front hall, fluent German ex-cadet) = Holger Dencker. Room 18 (Back stairs to woods, South Jutland typist) = Ole Lind. Room 24 (Secluded gable room, writes nightly notebooks) = Eigil Aasberg. Drawer formula: (Profile I × 2) + Profile II + Profile III = (12 × 2) + 18 + 24 = 66!"
+            "First exclude 5th Company night-surveillance officers (Eisfeldt & Eriksson), Jomsborg faculty (Ross), and talkative students or shared dorms (Kaj Borre & Room 15).",
+            "Rm 12 (Front hall, fluent German ex-cadet) = Holger Dencker. Rm 18 (Back stairs to woods, South Jutland writer) = Ole Lind. Rm 24 (Secluded gable room, writes nightly notebook) = Eigil Aasberg. Key sum: Rm 12 + Rm 18 + Rm 24 = 54 (and the true civilian name is HANS PETER JENSEN)."
         ]
     },
     portraits: [
@@ -31,152 +31,164 @@ export const mission1Data = {
             id: "aasberg",
             selectable: true,
             nameOnBoard: "Eigil Aasberg",
+            shortName: "Aasberg",
             tag: { da: "Elev • Vinterholdet", en: "Student • Winter Term" },
             visualNote: {
-                da: "Ivrig ung gymnast med jysk tonefald. Sidder næsten hver aften bøjet over sit eget tykke kladdehæfte med fyldepen, når de andre er gået til ro.",
-                en: "Eager young gymnast from Jutland. Sits almost every evening bent over a thick personal notebook with his fountain pen after others go to sleep."
+                da: "Ung gymnast fra Jylland. Skriver næsten hver aften i sit eget tykke kladdehæfte, når de andre er gået til ro.",
+                en: "Young Jutland gymnast. Writes almost every evening in his own thick notebook after lights out."
             }
         },
         {
             id: "thomsen",
             selectable: false,
             nameOnBoard: "Svend Aage Thomsen",
+            shortName: "Thomsen",
             roleBadge: { da: "Forstanderboligen", en: "Principal's Residence" },
             visualNote: {
-                da: "Skolens grundlægger og forstander. Bor fast med sin hustru Ingrid og børnene i forstanderboligen.",
-                en: "Founder and Principal of the school. Lives permanently with his wife Ingrid and their children in the Principal's residence."
+                da: "Forstander for skolen. Bor fast med sin familie i forstanderboligen.",
+                en: "Principal of the school. Lives permanently with his family in the Principal's residence."
             }
         },
         {
             id: "dencker",
             selectable: true,
             nameOnBoard: "Holger Dencker",
+            shortName: "Dencker",
             tag: { da: "Elev • Vinterholdet", en: "Student • Winter Term" },
             visualNote: {
-                da: "Rank holdning, præcis i vendingerne og naturlig autoritet på gymnastikgulvet. Læser tyske aviser uden ordbog i læsestuen.",
-                en: "Military bearing, crisp movements, and natural authority on the gym floor. Reads German newspapers effortlessly in the reading room."
+                da: "Rank holdning og klar kommando. Læser tyske aviser ubesværet i læsestuen.",
+                en: "Crisp bearing and clear command. Reads German newspapers effortlessly in the reading room."
             }
         },
         {
             id: "eisfeldt_ref",
             selectable: true,
             nameOnBoard: "Willy Eisfeldt",
+            shortName: "Eisfeldt",
             tag: { da: "Elev • Vinterholdet", en: "Student • Winter Term" },
             visualNote: {
-                da: "Rolig, lidt ældre elev med skarpt blik. Følges ofte lavmælt med de samme otte bestemte holdkammerater efter aftensang.",
-                en: "Calm, slightly older student with an observant gaze. Often speaks quietly with the exact same eight fellow students after evening song."
+                da: "Rolig elev med skarpt overblik. Følges lavmælt med en fast kreds af holdkammerater efter aftensang.",
+                en: "Calm student with sharp situational awareness. Speaks quietly with a fixed circle of classmates after evening song."
             }
         },
         {
             id: "eriksson",
             selectable: true,
             nameOnBoard: "Eriksson",
+            shortName: "Eriksson",
             tag: { da: "Elev • Vinterholdet", en: "Student • Winter Term" },
             visualNote: {
-                da: "Stilfærdig elev, hvis støvler ofte er våde af bysnavs og dug kl. 5 om morgenen. Sover tungt i fritimerne op ad formiddagen.",
-                en: "Quiet student whose boots are often damp with town mud and dew at 5 AM. Sleeps heavily during free periods before noon."
+                da: "Stilfærdig elev med mudrede støvler kl. 5 om morgenen. Sover tungt i formiddagstimerne.",
+                en: "Quiet student with muddy boots at 5 AM. Sleeps heavily during morning free periods."
             }
         },
         {
             id: "lind",
             selectable: true,
             nameOnBoard: "Ole Lind",
+            shortName: "Ole Lind",
             tag: { da: "Elev • Vinterholdet", en: "Student • Winter Term" },
             visualNote: {
-                da: "Tilflytter med tydelig sønderjysk dialekt. Hurtig på ti-fingersystem ved skrivemaskinen og cykler jævnligt mod Vejle ad skovstien.",
-                en: "Newcomer with a distinct South Jutland accent. Fast touch-typist who frequently cycles toward Vejle via the forest path."
+                da: "Sønderjysk dialekt og hurtig ved skrivemaskinen. Cykler jævnligt mod Vejle ad skovstien.",
+                en: "South Jutland accent and fast on the typewriter. Cycles regularly toward Vejle along the forest path."
             }
         },
         {
             id: "ross",
             selectable: true,
             nameOnBoard: "Jens Ross Sørensen",
+            shortName: "Ross",
             tag: { da: "Fast stab • Skolen", en: "Faculty • School" },
             visualNote: {
-                da: "Pligtopfyldende underviser i højskolefag og idræt. Meget ordentlig med sine ting og glad for sin nattero overalt på skolen.",
-                en: "Conscientious folk high school teacher. Meticulous with his belongings and deeply values undisturbed night sleep."
+                da: "Underviser i højskolefag og idræt. Meget ordentlig med sine ting og glad for sin nattero.",
+                en: "Faculty teacher in folk high school subjects and sports. Meticulous with belongings and values quiet nights."
             }
         },
         {
             id: "borre",
             selectable: true,
             nameOnBoard: "Kaj Borre Rasmussen",
+            shortName: "Kaj Borre",
             tag: { da: "Elev • Vinterholdet", en: "Student • Winter Term" },
             visualNote: {
-                da: "Vellidt og snakkesalig fynbo i idrætstrøje. Fortæller vidt og bredt ved langbordet om alt og alle, han ser på gangene.",
-                en: "Popular, talkative student in an athletic jersey. Chats openly at the dining hall table about everything and everyone he sees in the corridors."
+                da: "Snakkesalig elev i idrætstrøje. Fortæller åbent ved langbordet om alt, hvad han ser på gangene.",
+                en: "Talkative student in an athletic jersey. Chats openly at the dining table about everything he sees."
             }
         }
     ],
-    roomsToFill: [
+    roomsGrid: [
         {
             roomId: "r12",
             roomNumber: 12,
+            shortLabel: { da: "Vær. 12 • Forhallen", en: "Rm 12 • Front Hall" },
             label: { da: "Værelse 12 – Forhallen", en: "Room 12 – Front Hall" },
-            sub: { da: "Lige ved hoveddøren og telefonen. Man møder straks enhver uanmeldt patrulje.", en: "Right beside the main door and telephone. First to greet any unannounced patrol." },
+            sub: { da: "Lige ved hoveddøren og telefonen; første møde med uanmeldte besøg.", en: "Right by the front door and phone; first contact for unannounced visitors." },
             correctSuspect: "dencker"
         },
         {
             roomId: "r15",
             roomNumber: 15,
+            shortLabel: { da: "Vær. 15 • Gårdsplads", en: "Rm 15 • Courtyard" },
             label: { da: "Værelse 15 – Gårdspladsen (4-mandsstue)", en: "Room 15 – Courtyard (4-berth dorm)" },
-            sub: { da: "Store stuevinduer ud mod indkørslen; deles med tre almindelige vinterelever.", en: "Large ground-floor windows facing the driveway; shared with three regular students." },
+            sub: { da: "Udsyn fra stuevinduerne mod indkørslen; deles med tre almindelige elever.", en: "Ground-floor windows facing the driveway; shared with three regular students." },
             correctSuspect: null
         },
         {
             roomId: "r18",
             roomNumber: 18,
+            shortLabel: { da: "Vær. 18 • Bagtrappen", en: "Rm 18 • Back Stairs" },
             label: { da: "Værelse 18 – Bagtrappen", en: "Room 18 – Back Stairway" },
-            sub: { da: "Skjult udgang direkte mod Nørreskovens stier uden udsyn fra vejen.", en: "Hidden exit straight to Nørreskoven's trails, unseen from the road." },
+            sub: { da: "Skjult udgang direkte mod Nørreskovens stier uden indblik fra vejen.", en: "Hidden exit straight to Nørreskoven's trails, unseen from the road." },
             correctSuspect: "lind"
         },
         {
             roomId: "r24",
             roomNumber: 24,
+            shortLabel: { da: "Vær. 24 • Kvistkammer", en: "Rm 24 • Gable Loft" },
             label: { da: "Værelse 24 – Kvistkammeret i gavlen", en: "Room 24 – Secluded Gable Room" },
-            sub: { da: "Lille aflåseligt enkeltværelse med skrivebord langt fra sovesalene.", en: "Small lockable single room with a desk far from the dormitories." },
+            sub: { da: "Lille enkeltværelse med skrivebord, afskærmet fra de store sovesale.", en: "Small single room with a desk, tucked away from the dormitories." },
             correctSuspect: "aasberg"
         }
     ],
     dossiers: [
         {
-            code: "PROFIL I",
-            title: { da: "Kompagnichef (2. Kompagni)", en: "Company Commander (2nd Company)" },
+            code: "POST I",
+            title: { da: "Forpost ved hoveddøren", en: "Front-Door Outpost" },
             intel: {
-                da: "Tidligere kornet i hæren, som behersker tysk på modersmålsniveau. Skal indkvarteres helt fremme ved hovedindgangen som værn ved uventede tyske besøg.",
-                en: "Former army Cornet fluent in German. Must be quartered right by the main entrance as a buffer in case of sudden German visits."
+                da: "Kræver en rank, tysktalende tidligere kornet (2. kompagni), der kan tage imod ved hovedindgangen, hvis tyske folk dukker op.",
+                en: "Requires a composed, German-speaking former cornet (2nd Company) stationed by the front entrance in case Germans arrive."
             }
         },
         {
-            code: "PROFIL II",
-            title: { da: "Bylederens Sekretær (Under dæknavn)", en: "City Leader's Secretary (Under Alias)" },
+            code: "POST II",
+            title: { da: "Dæknavnet »Ole Lind«", en: "Cover Alias 'Ole Lind'" },
             intel: {
-                da: "Eftersøgt journalist og sabotør, hvis gruppe i Sønderjylland netop er revet op af Gestapo. Må aldrig ses fra indkørsel eller gårdsplads og kræver direkte smutvej til skoven.",
-                en: "Wanted journalist and saboteur whose Southern Jutland group was torn apart by the Gestapo. Must never be visible from the courtyard and requires direct forest access."
+                da: "Eftersøgt sønderjysk skribent og sabotør, som ikke må ses fra indkørsel eller gårdsplads og har brug for hurtig vej ud mod skovstierne.",
+                en: "Wanted South Jutland writer and saboteur who must stay out of sight from the driveway and have quick access to the forest paths."
             }
         },
         {
-            code: "PROFIL III",
-            title: { da: "Ordonnans med farlig vane", en: "Courier with a Dangerous Habit" },
+            code: "POST III",
+            title: { da: "Eneplads til skribenten", en: "Solo Quarters for the Note-Taker" },
             intel: {
-                da: "Ung jyde i 2. kompagni, som desværre fører dagbog over alt, hvad han er med til. Skal bo helt alene bag låst dør, så ingen snakkesalige medelever ser hans optegnelser.",
-                en: "Young Jutlander in 2nd Company who carelessly writes a diary of his activities. Must live strictly alone behind a locked door away from talkative classmates."
+                da: "Ung jyde i 2. kompagni, som skriver aftennotater i kladdehæfte. Skal have et roligt enkeltværelse væk fra snakkesalige holdkammerater.",
+                en: "Young Jutlander in 2nd Company who keeps nightly notes. Needs a quiet single room away from talkative classmates."
             }
         },
         {
-            code: "SIKKERHEDSNOTAT",
-            title: { da: "Hvem der IKKE må flyttes ind her", en: "Who Must NOT Be Placed Here" },
+            code: "FRASORTERING",
+            title: { da: "Hold ude af værelserne", en: "Keep Out of These Rooms" },
             intel: {
-                da: "Politigruppen i 5. kompagni (de natlige skyggere i byen og deres gruppeleder) har allerede egne kvarterer. Lærerstaben bor ovre på Jomsborg, og flersengsstuer med uindviede elever er bandlyst!",
-                en: "5th Company's police intelligence unit (the night-shift town trackers and their leader) already have separate quarters. Faculty live over at Jomsborg, and shared dorms with regular students are strictly off-limits!"
+                da: "5. kompagni (natpatruljen i byen) og faste lærere ved Jomsborg skal ikke flyttes ind her – og 4-mandsstuen mod gårdspladsen står tom for hemmelige folk.",
+                en: "5th Company (night town patrol) and regular Jomsborg faculty do not move in here — and the 4-berth courtyard room stays vacant for covert men."
             }
         }
     ],
-    drawerFormulaNote: {
-        da: "Skuffens kodelås beregnes som: (Værelsesnr. for Profil I × 2) + Værelsesnr. for Profil II + Værelsesnr. for Profil III",
-        en: "Drawer cipher formula: (Room # of Profile I × 2) + Room # of Profile II + Room # of Profile III"
+    keyLockNote: {
+        da: "Forstanderens nøglelås: Læg værelsesnumrene sammen for de 3 indkvarterede mænd (Vær. 12 + Vær. 18 + Vær. 24) og kobl det med dæknavnet »Ole Lind«.",
+        en: "Principal's key lock: Add the room numbers of the 3 quartered men (Rm 12 + Rm 18 + Rm 24) and pair it with the alias 'Ole Lind'."
     },
-    safeSumCode: "66",
+    keySumCode: "54",
     validFinalWords: ["HANS PETER JENSEN", "H. P. JENSEN", "HP JENSEN"],
     revealedIdentityDisplay: "HANS PETER JENSEN"
 };

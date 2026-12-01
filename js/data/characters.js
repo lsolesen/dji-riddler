@@ -5,7 +5,7 @@ export const characters = {
         id: "thormod",
         name: "Thormod Petersen",
         title: {
-            da: "Idrætselev på Vinterholdet",
+            da: "Højskoleelev på Vinterholdet",
             en: "Winter Term Student"
         },
         team: "Skole",

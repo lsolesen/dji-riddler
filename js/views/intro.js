@@ -24,6 +24,7 @@ export function showIntro(container) {
             </div>
 
             <section class="briefing-box compact-briefing">
+                <h2>${pick(introData.title)}</h2>
                 <p>${pick(introData.desc)}</p>
                 <p class="historical-credit">${pick(introData.subdesc)}</p>
                 <div class="secret-box" style="margin-top: 10px;">

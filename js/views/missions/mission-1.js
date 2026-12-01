@@ -3,17 +3,18 @@ import { showNotice } from '../../app.js';
 import { getLang, pick, matchesCode } from '../../i18n.js';
 
 export function initMission1(container, char, missionData, onComplete) {
-    let state = JSON.parse(localStorage.getItem('vih_m1_v7_state') || JSON.stringify({
+    let state = JSON.parse(localStorage.getItem('vih_m1_v12_state') || JSON.stringify({
         assignments: { r12: null, r15: null, r18: null, r24: null },
         inspectedId: "thomsen",
+        inspectedRoomId: "r12",
         roomsVerified: false,
-        safeUnlocked: false,
+        keyLockOpened: false,
         registryStamped: false
     }));
 
     container.innerHTML = `
         <div class="asymmetric-playfield">
-            ${char.team === 'Skole' ? renderSchoolYearbookAndRooms(missionData, state) : renderResistanceDossiers(missionData, state)}
+            ${char.team === 'Skole' ? renderSchoolYearbookAndRooms(missionData, state) : renderResistanceKeyAndIndex(missionData, state)}
         </div>
     `;
 
@@ -24,11 +25,27 @@ export function initMission1(container, char, missionData, onComplete) {
     }
 }
 
+function renderAvatarHead(personId, fallbackName) {
+    const map = {
+        aasberg: { src: "./images/avatar-thormod.jpg", cls: "avatar-crop thormod" },
+        thomsen: { src: "./images/avatar-eisfelt.jpg", cls: "avatar-crop eisfelt" },
+        dencker: { src: "./images/avatar-eisfelt.jpg", cls: "avatar-crop eisfelt" },
+        eisfeldt_ref: { src: "./images/avatar-eisfelt.jpg", cls: "avatar-crop eisfelt" },
+        eriksson: { src: "./images/avatar-thormod.jpg", cls: "avatar-crop thormod" },
+        lind: { src: "./images/avatar-thormod.jpg", cls: "avatar-crop thormod" },
+        ross: { src: "./images/avatar-eisfelt.jpg", cls: "avatar-crop eisfelt" },
+        borre: { src: "./images/avatar-thormod.jpg", cls: "avatar-crop thormod" }
+    };
+    const av = map[personId] || { src: "./images/avatar-thormod.jpg", cls: "avatar-crop thormod" };
+    return `<span class="room-head-avatar"><img src="${av.src}" alt="${fallbackName}" class="${av.cls}"></span>`;
+}
+
 function renderSchoolYearbookAndRooms(mission, state) {
     const lang = getLang();
     const assignedIds = Object.values(state.assignments).filter(Boolean);
     const filledCount = assignedIds.length;
     const activePerson = mission.portraits.find(p => p.id === state.inspectedId) || mission.portraits[0];
+    const activeRoom = mission.roomsGrid.find(r => r.roomId === state.inspectedRoomId) || mission.roomsGrid[0];
     const canAssignActive = activePerson && activePerson.selectable && !state.roomsVerified;
 
     return `
@@ -69,33 +86,38 @@ function renderSchoolYearbookAndRooms(mission, state) {
 
                 <div class="slots-assignment-box">
                     <div class="box-sub-header">
-                        <span>🔑 ${lang === 'da' ? 'LEDIGE VÆRELSER I HOVEDBYGNINGEN:' : 'AVAILABLE ROOMS IN MAIN BUILDING:'}</span>
+                        <span>🔑 ${lang === 'da' ? 'HOVEDBYGNINGENS GRUNDFIRKANT (2×2 VÆRELSER):' : 'MAIN BUILDING SQUARE (2×2 ROOMS):'}</span>
                     </div>
-                    <div class="role-slots-stack">
-                        ${mission.roomsToFill.map(room => {
+
+                    <div class="rooms-square-2x2">
+                        ${mission.roomsGrid.map(room => {
                             const chosenId = state.assignments[room.roomId];
                             const chosenPerson = mission.portraits.find(x => x.id === chosenId);
+                            const isFocused = state.inspectedRoomId === room.roomId;
                             return `
-                                <div class="role-target-slot ${chosenPerson ? 'filled' : 'empty'} ${canAssignActive ? 'ready-to-place' : ''}" data-room-id="${room.roomId}">
-                                    <div class="slot-label-col">
-                                        <strong>${pick(room.label)}</strong>
-                                        <small class="room-sub-line">${pick(room.sub)}</small>
+                                <div class="room-tile-box ${chosenPerson ? 'has-head' : ''} ${isFocused ? 'is-focused' : ''} ${canAssignActive ? 'can-drop-head' : ''}"
+                                    data-room-id="${room.roomId}">
+                                    <div class="room-tile-top">
+                                        <span class="room-tile-title">${pick(room.shortLabel)}</span>
+                                        ${chosenPerson ? `<button type="button" class="room-tile-clear" data-clear-room="${room.roomId}" aria-label="Fjern">&times;</button>` : ''}
                                     </div>
-                                    <div class="slot-value-col">
+                                    <div class="room-tile-center">
                                         ${chosenPerson ? `
-                                            <span class="placed-person-chip">
-                                                ${chosenPerson.nameOnBoard}
-                                                <em class="chip-clear" data-clear-room="${room.roomId}">&times;</em>
-                                            </span>
+                                            ${renderAvatarHead(chosenPerson.id, chosenPerson.nameOnBoard)}
+                                            <span class="room-tile-name">${chosenPerson.shortName || chosenPerson.nameOnBoard}</span>
                                         ` : `
-                                            <span class="tap-to-place-hint">${canAssignActive
-                                                ? (lang === 'da' ? `➔ Indkvarter ${activePerson.nameOnBoard}` : `➔ Place ${activePerson.nameOnBoard}`)
-                                                : (lang === 'da' ? 'Ledigt' : 'Vacant')}</span>
+                                            <span class="room-tile-empty-slot">${canAssignActive
+                                                ? (lang === 'da' ? `+ Sæt ${activePerson.shortName || activePerson.nameOnBoard} ind` : `+ Place ${activePerson.shortName || activePerson.nameOnBoard}`)
+                                                : (lang === 'da' ? 'Tomt kvarter' : 'Open slot')}</span>
                                         `}
                                     </div>
                                 </div>
                             `;
                         }).join('')}
+                    </div>
+
+                    <div class="room-detail-strip">
+                        <strong>${pick(activeRoom.label)}:</strong> <span>${pick(activeRoom.sub)}</span>
                     </div>
 
                     <div style="margin-top: 12px; display: flex; justify-content: flex-end; gap: 8px;">
@@ -120,8 +142,8 @@ function renderSchoolYearbookAndRooms(mission, state) {
                             <strong>📖 ${lang === 'da' ? 'FORSTANDERENS FORTROLIGE PROTOKOL' : 'PRINCIPAL\'S CONFIDENTIAL REGISTER'}</strong>
                         </div>
                         <p class="small-instrux">${lang === 'da'
-                            ? 'Notér det virkelige borgerlige navn bag dæknavnet i Hovedbygningen:'
-                            : 'Record the true civilian name behind the alias in the Main Building:'}</p>
+                            ? 'Indtast det virkelige borgerlige navn, som Eisfeldt har fundet bag dæknavnet »Ole Lind«:'
+                            : 'Enter the real civilian name Eisfeldt uncovered behind the alias \'Ole Lind\':'}</p>
 
                         <div class="stamp-input-group">
                             <input type="text" id="m1-realname-input" autocapitalize="characters" autocomplete="off" spellcheck="false"
@@ -158,12 +180,12 @@ function renderSchoolYearbookAndRooms(mission, state) {
     `;
 }
 
-function renderResistanceDossiers(mission, state) {
+function renderResistanceKeyAndIndex(mission, state) {
     const lang = getLang();
     return `
         <div class="dossier-workstation">
             <div class="dossiers-list">
-                <span class="calc-box-title">🗂️ ${lang === 'da' ? 'EFTERRETNINGSPROFILER TIL INDKVARTERING:' : 'INTELLIGENCE PROFILES FOR QUARTERING:'}</span>
+                <span class="calc-box-title">🗂️ ${lang === 'da' ? 'POSTER & DÆKNAVN I HOVEDBYGNINGEN:' : 'POSTS & ALIASES IN THE MAIN BUILDING:'}</span>
                 ${mission.dossiers.map(d => `
                     <div class="officer-dossier-card">
                         <div class="officer-header">
@@ -177,19 +199,19 @@ function renderResistanceDossiers(mission, state) {
 
             <div class="safe-container">
                 <div class="safe-header">
-                    <h4>🔒 ${lang === 'da' ? 'BYLEDERENS AFLÅSTE SKUFFE' : 'CITY LEADER\'S LOCKED DRAWER'}</h4>
-                    <p>${pick(mission.drawerFormulaNote)}</p>
+                    <h4>🗝️ ${lang === 'da' ? 'FORSTANDERENS NØGLELÅS (KARTOTEKET)' : 'PRINCIPAL\'S KEY LOCK (CARD INDEX)'}</h4>
+                    <p>${pick(mission.keyLockNote)}</p>
                 </div>
 
-                ${!state.safeUnlocked ? `
+                ${!state.keyLockOpened ? `
                     <div class="safe-keypad">
-                        <input type="text" inputmode="numeric" pattern="[0-9]*" id="m1-safe-input" maxlength="3" placeholder="00" class="safe-input">
-                        <button type="button" id="btn-open-m1-safe" class="btn btn-primary">${lang === 'da' ? 'LÅS OP' : 'UNLOCK'}</button>
+                        <input type="text" inputmode="numeric" pattern="[0-9]*" id="m1-key-input" maxlength="3" placeholder="00" class="safe-input">
+                        <button type="button" id="btn-open-m1-key" class="btn btn-primary">${lang === 'da' ? 'DREJ NØGLE' : 'TURN KEY'}</button>
                     </div>
                 ` : `
                     <div class="safe-opened-box fade-in">
                         <div class="stamp-reveal">
-                            <span class="stamp-title">${lang === 'da' ? 'PERSONMAPPE — DÆKNAVN OLE LIND:' : 'PERSONNEL FILE — ALIAS OLE LIND:'}</span>
+                            <span class="stamp-title">${lang === 'da' ? 'KARTOTEKSKORT — DÆKNAVN OLE LIND:' : 'INDEX CARD — ALIAS OLE LIND:'}</span>
                             <div class="big-stamp">${mission.revealedIdentityDisplay}</div>
                         </div>
                     </div>
@@ -202,7 +224,7 @@ function renderResistanceDossiers(mission, state) {
 function setupSchoolInteractions(container, char, mission, state, onComplete) {
     const lang = getLang();
     const saveAndRefresh = () => {
-        localStorage.setItem('vih_m1_v7_state', JSON.stringify(state));
+        localStorage.setItem('vih_m1_v12_state', JSON.stringify(state));
         initMission1(container, char, mission, onComplete);
     };
 
@@ -213,7 +235,7 @@ function setupSchoolInteractions(container, char, mission, state, onComplete) {
         });
     });
 
-    container.querySelectorAll('[data-clear-room]').forEach(clearBtn => {
+    container.querySelectorAll('.room-tile-clear').forEach(clearBtn => {
         clearBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             const roomId = clearBtn.getAttribute('data-clear-room');
@@ -230,10 +252,11 @@ function setupSchoolInteractions(container, char, mission, state, onComplete) {
         });
     }
 
-    container.querySelectorAll('.role-target-slot').forEach(slot => {
-        slot.addEventListener('click', () => {
+    container.querySelectorAll('.room-tile-box').forEach(tile => {
+        tile.addEventListener('click', () => {
             if (state.roomsVerified) return;
-            const roomId = slot.getAttribute('data-room-id');
+            const roomId = tile.getAttribute('data-room-id');
+            state.inspectedRoomId = roomId;
             const activePerson = mission.portraits.find(p => p.id === state.inspectedId);
 
             if (activePerson && activePerson.selectable) {
@@ -241,13 +264,8 @@ function setupSchoolInteractions(container, char, mission, state, onComplete) {
                 if (alreadyPlacedKey) state.assignments[alreadyPlacedKey] = null;
                 state.assignments[roomId] = activePerson.id;
                 saveAndRefresh();
-            } else if (state.assignments[roomId]) {
-                state.assignments[roomId] = null;
-                saveAndRefresh();
             } else {
-                showNotice(lang === 'da'
-                    ? "Forstander Thomsen bor fast i forstanderboligen."
-                    : "Principal Thomsen lives permanently in the Principal's residence.");
+                saveAndRefresh();
             }
         });
     });
@@ -255,14 +273,14 @@ function setupSchoolInteractions(container, char, mission, state, onComplete) {
     const verifyBtn = container.querySelector('#btn-verify-rooms');
     if (verifyBtn) {
         verifyBtn.addEventListener('click', () => {
-            const isExact = mission.roomsToFill.every(r => state.assignments[r.roomId] === r.correctSuspect);
+            const isExact = mission.roomsGrid.every(r => state.assignments[r.roomId] === r.correctSuspect);
             if (isExact) {
                 state.roomsVerified = true;
                 saveAndRefresh();
             } else {
                 showNotice(lang === 'da'
-                    ? "SIKKERHEDSBRUD I VÆRELSESPLANEN! Indkvarteringen kompromitterer gruppen."
-                    : "SECURITY BREACH! This room allocation compromises the group.");
+                    ? "Værelsesfordelingen stemmer ikke med posterne – tjek hvem der hører til hvor."
+                    : "The room allocation doesn't match the posts — check who belongs where.");
             }
         });
     }
@@ -276,8 +294,8 @@ function setupSchoolInteractions(container, char, mission, state, onComplete) {
                 saveAndRefresh();
             } else {
                 showNotice(lang === 'da'
-                    ? "Forkert navn i protokollen."
-                    : "Incorrect name in the register.");
+                    ? "Forkert navn i forstanderens protokol."
+                    : "Incorrect name in the Principal's register.");
                 input.value = '';
             }
         });
@@ -290,24 +308,24 @@ function setupSchoolInteractions(container, char, mission, state, onComplete) {
 
 function setupResistanceInteractions(container, char, mission, state, onComplete) {
     const lang = getLang();
-    const openBtn = container.querySelector('#btn-open-m1-safe');
+    const openBtn = container.querySelector('#btn-open-m1-key');
     if (openBtn) {
         openBtn.addEventListener('click', () => {
-            const input = container.querySelector('#m1-safe-input');
-            if (input.value.trim() === mission.safeSumCode) {
-                state.safeUnlocked = true;
-                localStorage.setItem('vih_m1_v7_state', JSON.stringify(state));
+            const input = container.querySelector('#m1-key-input');
+            if (input.value.trim() === mission.keySumCode) {
+                state.keyLockOpened = true;
+                localStorage.setItem('vih_m1_v12_state', JSON.stringify(state));
                 initMission1(container, char, mission, onComplete);
             } else {
                 showNotice(lang === 'da'
-                    ? "Skuffelåsen gav sig ikke – forkert talkode."
-                    : "The drawer lock did not budge — wrong code.");
+                    ? "Nøglelåsen gik ikke op – tjek værelsesnumrenes sum."
+                    : "The key lock didn't turn — check the sum of the room numbers.");
                 input.value = '';
             }
         });
     }
 
-    if (state.safeUnlocked) {
+    if (state.keyLockOpened) {
         onComplete();
     }
 }
