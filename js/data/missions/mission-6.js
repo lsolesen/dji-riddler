@@ -257,8 +257,8 @@ export const mission6Data = {
             avatar: "./images/avatar-ross.jpg",
             initials: "RS",
             bio: {
-                da: "Skolens afholdte lærer på Jomsborg, der gennem hele foråret sov helt uvidende oven på modstandsbevægelsens sprængstofdepot under gulvet.",
-                en: "Beloved teacher at Jomsborg who slept completely unaware all spring right above the resistance's underfloor explosives cache."
+                da: "Skolens afholdte lærer på Jomsborg, der gennem hele vinteren sov helt uvidende oven på modstandsbevægelsens sprængstofdepot under gulvet.",
+                en: "Beloved teacher at Jomsborg who slept completely unaware all winter right above the resistance's underfloor explosives cache."
             }
         }
     ]

@@ -459,12 +459,12 @@ function renderTacticalEscapeSvg() {
                 <circle cx="34" cy="124" r="5" fill="#f59e0b"/>
                 <circle cx="438" cy="124" r="6" fill="#4ade80"/>
                 <text x="236" y="116" text-anchor="middle" fill="#e2e8f0" font-size="8.2" font-family="monospace">
-                    ${lang === 'da' ? 'JOMSBORG ➔ SKOVBRYNET ➔ DE 4 GRUPPER PÅ HORSENSVEJ' : 'JOMSBORG ➔ WOODS ➔ 4 SQUADS ON HORSENSVEJ'}
+                    ${lang === 'da' ? 'JOMSBORG ➔ SKOVBRYNET ➔ 3-MANDSGRUPPERNE PÅ HORSENSVEJ' : 'JOMSBORG ➔ WOODS ➔ 3-MAN SQUADS ON HORSENSVEJ'}
                 </text>
                 <text x="236" y="142" text-anchor="middle" fill="#94a3b8" font-size="7.6" font-family="Georgia, serif">
                     ${lang === 'da'
-                        ? 'Spørg Thormod om bordet, frakkelommerne og vagternes ordre før Dencker sendes ud'
-                        : 'Ask Thormod about the diary, coat pockets, and sentry orders before moving Dencker'}
+                        ? 'Afstem situationen ved bordet, lommerne og vagtposterne før Dencker går ud'
+                        : 'Verify the diary, coat pockets, and sentry orders before Dencker steps out'}
                 </text>
             </svg>
         </div>
@@ -566,8 +566,8 @@ function renderSchoolObservationsAndRadio(mission, state) {
 
                     <div class="blackout-controls-box" style="margin-top: 12px;">
                         <span class="blackout-group-label">1. ${lang === 'da'
-                            ? 'LOK SOLDATERNE IND I EN SIKKER SIDEGANG (SPØRG EISFELDT OM KORTET):'
-                            : 'LURE SOLDIERS INTO A SAFE WING (CHECK EISFELDT\'S SECURITY PLAN):'}</span>
+                            ? 'LOK SOLDATERNE IND I EN VÅBENFRI SIDEGANG:'
+                            : 'LURE SOLDIERS INTO A WEAPON-FREE WING:'}</span>
                         <div class="decoy-room-row">
                             ${mission.decoyRooms.map(rm => {
                                 const active = state.decoyRoom === rm.id;
@@ -709,8 +709,8 @@ function renderSchoolObservationsAndRadio(mission, state) {
 
                         <div class="bbc-coded-greeting-box">
                             <small>${lang === 'da'
-                                ? 'AFTENENS SÆRMELDING TIL GRUPPEN I VEJLE (MELD TIL EISFELDT):'
-                                : 'CODED GREETING TO THE VEJLE CELL (GIVE TO EISFELDT):'}</small>
+                                ? 'AFTENENS SÆRMELDING TIL GRUPPEN I VEJLE:'
+                                : 'CODED GREETING TO THE VEJLE CELL:'}</small>
                             <strong>»${pick(mission.bbcGreetingReveal)}«</strong>
                         </div>
                     </div>
@@ -765,8 +765,8 @@ function renderResistanceRaidAndWheel(mission, state) {
             ` : `
                 <div class="step-done-strip">
                     <span>✓ ${lang === 'da'
-                        ? `Dencker nåede de 4 grupper! Meld kodeordet til Thormods radioskab: ${mission.radioUnlockWord}`
-                        : `Dencker warned the 4 squads! Codeword for Thormod's radio cabinet: ${mission.radioUnlockWord}`}</span>
+                        ? `Dencker nåede ud til grupperne! Meldingsord fra flugten: ${mission.radioUnlockWord}`
+                        : `Dencker warned the squads! Escape signal word: ${mission.radioUnlockWord}`}</span>
                 </div>
 
                 <div class="fade-in" style="margin-top: 12px;">
@@ -777,8 +777,8 @@ function renderResistanceRaidAndWheel(mission, state) {
                     <div class="safe-header">
                         <h4>🇩🇰 ${lang === 'da' ? 'BBC\'S SÆRMELDING TIL GRUPPEN (4. MAJ KL. 20:36)' : 'BBC CODED GREETING TO THE CELL (MAY 4, 20:36)'}</h4>
                         <p>${lang === 'da'
-                            ? 'Når Thormod har fanget London på radioen, indtaster du særmeldingen efter frihedsbudskabet:'
-                            : 'Once Thormod tunes into London, enter the personal coded greeting announced after the news:'}</p>
+                            ? 'Indtast aftenens personlige særmelding fra BBC-udsendelsen kl. 20:36:'
+                            : 'Enter tonight\'s personal coded greeting from the 20:36 BBC broadcast:'}</p>
                     </div>
 
                     ${!state.liberationComplete ? `
@@ -858,12 +858,12 @@ function setupSchoolM5(container, char, mission, state, onComplete) {
                 saveAndRefresh();
             } else if (!wordOk) {
                 penalizeWrongGuess(lang === 'da'
-                    ? "Forkert meldingsord til radioskabet – få kodeordet fra Eisfeldt når Dencker er ude."
-                    : "Wrong signal word for the radio cabinet — get the codeword from Eisfeldt once Dencker escapes.");
+                    ? "Forkert meldingsord til radioskabet."
+                    : "Wrong signal word for the radio cabinet.");
             } else {
                 penalizeWrongGuess(lang === 'da'
-                    ? "FARLIG AFLEDNING! Du sendte soldaterne mod et rum med skjulte våben eller tysk vagtpost – tjek Eisfeldts kort!"
-                    : "UNSAFE DIVERSION! That wing holds hidden weapons or a German post — check Eisfeldt's security plan!");
+                    ? "FARLIG AFLEDNING! Den sidegang rummer enten skjulte våben eller tyske vagter – tjek sikkerhedsplanen over Jomsborg!"
+                    : "UNSAFE DIVERSION! That wing holds hidden weapons or German troops — check the Jomsborg security plan!");
             }
         });
     }
@@ -930,8 +930,8 @@ function setupSchoolM5(container, char, mission, state, onComplete) {
             } else {
                 playJammerSquealSound();
                 penalizeWrongGuess(lang === 'da'
-                    ? "STØJSENDER PÅ KANALEN! Tjek bølgebånd, støjsender-springet (+30 kHz) og filterstyrken på Eisfeldts SOE-kodeskive."
-                    : "JAMMER INTERFERENCE! Check waveband, jammer frequency shift, and filter gain on Eisfeldt's SOE code wheel.");
+                    ? "STØJSENDER PÅ KANALEN! Tjek bølgebånd, frekvensspring og filterstyrke mod SOE-kodeskiven."
+                    : "JAMMER INTERFERENCE! Check waveband, frequency shift, and filter gain against the SOE code wheel.");
             }
         });
     }
@@ -1018,8 +1018,8 @@ function setupResistanceM5(container, char, mission, state, onComplete) {
                 saveAndRefresh();
             } else {
                 penalizeWrongGuess(lang === 'da'
-                    ? "Ukendt særmelding – lyt til BBC-udsendelsen hos Thormod."
-                    : "Unrecognized greeting — check the BBC broadcast on Thormod's radio.");
+                    ? "Ukendt særmelding – lyt til særmeldingerne efter selve frihedsbudskabet fra London."
+                    : "Unrecognized greeting — check the coded greetings following the London broadcast.");
             }
         });
     }

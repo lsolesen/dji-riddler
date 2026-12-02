@@ -160,7 +160,7 @@ function renderInteractiveRoadMap(mission, state) {
                 <span style="font-size: 0.82rem; color: #4a463d;">
                     ${allThreeValid
                         ? `<strong>${pick(s1.tag)} ➔ ${pick(s2.tag)} ➔ ${pick(s3.tag)}</strong>`
-                        : (lang === 'da' ? 'Vælg en sammenhængende rute i 3 etaper ud fra Thormods spejderkort' : 'Select a connected 3-stage route using Thormod\'s scout map')}
+                        : (lang === 'da' ? 'Vælg en sammenhængende rute i 3 etaper uden om spærringer og patruljer' : 'Select a connected 3-stage route clear of roadblocks and patrols')}
                 </span>
                 <button type="button" id="btn-drive-map" class="btn btn-primary" ${allThreeValid ? '' : 'disabled'}>
                     ${lang === 'da' ? 'KØR MOD JOMSBORG ➔' : 'DRIVE TO JOMSBORG ➔'}
@@ -289,7 +289,7 @@ function renderScoutPatrolMapSvg() {
                 <circle cx="318" cy="202" r="16" fill="#f59e0b" opacity="0.32"/>
                 <rect x="311" y="195" width="14" height="14" rx="2" fill="#b45309"/>
                 <text x="318" y="227" text-anchor="middle" fill="#78350f" font-size="8.2" font-weight="bold" font-family="monospace">
-                    ${lang === 'da' ? '💡 RASK NIELSENS GÅRDLYGTE TÆNDT!' : '💡 FARMYARD LAMP STILL ON!'}
+                    ${lang === 'da' ? '💡 NØRREMARKSGÅRDENS LYGTE TÆNDT!' : '💡 FARMYARD LAMP STILL ON!'}
                 </text>
 
                 <!-- 3. Motorcykelpatrulje ved Hovedporten mod nordøst -->
@@ -318,8 +318,8 @@ function renderAmbulanceDriverView(mission, state) {
             ` : `
                 <div class="step-done-strip">
                     <span>✓ ${lang === 'da'
-                        ? `Rute valgt ad Markvejen til Bagsporet — Meld rute & nummerplade til Thormod: ${mission.plateCode}`
-                        : `Route set via Farm Lane to Rear Track — Give route & plate to Thormod: ${mission.plateCode}`}</span>
+                        ? `Rute valgt ad Markvejen til Bagsporet — Vognens nummerplade: ${mission.plateCode}`
+                        : `Route set via Farm Lane to Rear Track — Vehicle license plate: ${mission.plateCode}`}</span>
                 </div>
 
                 <div class="phase-card fade-in" style="margin-top: 12px;">
@@ -331,21 +331,21 @@ function renderAmbulanceDriverView(mission, state) {
 
                     <div class="safe-container" style="margin-top: 14px;">
                         <div class="safe-header">
-                            <h4>📝 ${lang === 'da' ? 'KVITTERING FOR SKJULTE VÅBEN & SENDER' : 'RECEIPT FOR CONCEALED CARGO'}</h4>
+                            <h4>📝 ${lang === 'da' ? 'KONTAKTMAND FOR NØRREMARKSGÅRDENS HALMDEPOT' : 'CONTACT FOR NØRREMARKSGÅRDEN STRAW DEPOT'}</h4>
                             <p>${lang === 'da'
-                                ? 'Når Thormod har fordelt alle tre sendinger i skolens depoter, indtaster du kvitteringsnavnet her:'
-                                : 'Once Thormod has placed all three shipments into the school depots, enter the receipt name here:'}</p>
+                                ? 'Indtast navnet på den kommende medforstander (pr. 1. maj) fra depot-følgesedlen, når lastrummet er tømt:'
+                                : 'Enter the incoming co-principal\'s name (as of May 1) from the depot slip once the cargo is stowed:'}</p>
                         </div>
                         ${!state.driverSignedOff ? `
                             <div class="safe-keypad">
                                 <input type="text" id="m4-receipt-input" autocapitalize="characters" autocomplete="off" spellcheck="false"
-                                    placeholder="${lang === 'da' ? 'KVITTERINGSNAVN...' : 'RECEIPT NAME...'}" class="safe-input safe-input-word">
+                                    placeholder="${lang === 'da' ? 'KONTAKTNAVN...' : 'CONTACT NAME...'}" class="safe-input safe-input-word">
                                 <button type="button" id="btn-driver-signoff" class="btn btn-primary">${lang === 'da' ? 'SEND VOGN RETUR' : 'DISPATCH VAN'}</button>
                             </div>
                         ` : `
                             <div class="safe-opened-box fade-in">
                                 <div class="stamp-reveal">
-                                    <span class="stamp-title">${lang === 'da' ? 'KVITTERET AF MEDFORSTANDER:' : 'SIGNED BY CO-PRINCIPAL:'}</span>
+                                    <span class="stamp-title">${lang === 'da' ? 'HALMDEPOT SIKRET HOS:' : 'STRAW DEPOT SECURED WITH:'}</span>
                                     <div class="big-stamp" style="color: #86efac; border-color: #86efac;">RASK NIELSEN</div>
                                 </div>
                             </div>
@@ -406,8 +406,8 @@ function renderSchoolLookoutView(mission, state) {
 
                         <div class="blackout-group" style="margin-top: 11px;">
                             <span class="blackout-group-label">3. ${lang === 'da'
-                                ? 'LUK VOGNEN IND PÅ NUMMERPLADEN FRA EISFELDT:'
-                                : 'ADMIT VEHICLE USING LICENSE PLATE FROM EISFELDT:'}</span>
+                                ? 'LUK VOGNEN IND PÅ DEN ANKOMNE AMBULANCES NUMMERPLADE:'
+                                : 'ADMIT VEHICLE USING THE ARRIVING AMBULANCE LICENSE PLATE:'}</span>
                             <div class="stamp-input-group">
                                 <input type="text" id="m4-plate-input" autocapitalize="characters" autocomplete="off" spellcheck="false"
                                     placeholder="${lang === 'da' ? 'NUMMERPLADE (FX V 0000)...' : 'LICENSE PLATE...'}">
@@ -445,8 +445,8 @@ function renderSchoolLookoutView(mission, state) {
                 ${!state.schoolStowed ? `
                     <p class="small-instrux" style="margin: 0 0 8px;">
                         ${lang === 'da'
-                            ? 'Vælg en sending og klik den ind i det eneste depot, der overholder både længde, rumfang, temperatur og tæthed fra Eisfeldts lastrum:'
-                            : 'Select a shipment and tap the only depot matching its length, volume, temperature, and dust/steam limits from Eisfeldt\'s cargo bay:'}
+                            ? 'Vælg en sending og klik den ind i det eneste depot, der overholder både længde, rumfang, temperatur og tæthed fra ambulancens lastrum:'
+                            : 'Select a shipment and tap the only depot matching its length, volume, temperature, and dust/steam limits from the ambulance cargo bay:'}
                     </p>
 
                     <div class="shipment-selector-bar">
@@ -496,7 +496,7 @@ function renderSchoolLookoutView(mission, state) {
                     <div class="resolution-box unlocked fade-in" style="margin-top: 10px;">
                         <div class="clue-content">
                             <h4>✓ ${lang === 'da' ? 'HELE LASTEN ER SKJULT PÅ UNDER 5 MINUTTER!' : 'ENTIRE CARGO CONCEALED IN UNDER 5 MINUTES!'}</h4>
-                            <p>${lang === 'da' ? 'Underskrift på modtagelseskvitteringen til Eisfeldt:' : 'Signature on the handoff receipt for Eisfeldt:'}</p>
+                            <p>${lang === 'da' ? 'Følgeseddel for halmdepotet (kommende medforstander på Nørremarksgården pr. 1. maj):' : 'Depot slip for the straw cache (incoming co-principal at Nørremarksgården as of May 1):'}</p>
                             <div class="secret-box text-center">
                                 <strong class="big-code">${mission.receiptSignoff}</strong>
                             </div>
@@ -574,8 +574,8 @@ function setupDriverM4(container, char, mission, state, onComplete) {
                 saveAndRefresh();
             } else {
                 penalizeWrongGuess(lang === 'da'
-                    ? "Ukendt kvitteringsnavn."
-                    : "Unrecognized receipt name.");
+                    ? "Ukendt navn på depot-følgesedlen."
+                    : "Unrecognized name on the depot slip.");
             }
         });
     }
@@ -619,8 +619,8 @@ function setupLookoutM4(container, char, mission, state, onComplete) {
                 saveAndRefresh();
             } else if (!plateOk) {
                 penalizeWrongGuess(lang === 'da'
-                    ? "Forkert nummerplade ved modtagelsen – få nummerpladen fra Eisfeldt, når ruten er gennemkørt."
-                    : "Incorrect license plate — get the arriving plate from Eisfeldt once the route is cleared.");
+                    ? "Forkert nummerplade ved bagdøren."
+                    : "Incorrect license plate at the rear entrance.");
             } else {
                 penalizeWrongGuess(lang === 'da'
                     ? "FARLIG INDKØRSEL! Enten lyser gårdlygten stadig på ambulancens vej, eller skærmlygten står ved et forkert indkørselsspor!"

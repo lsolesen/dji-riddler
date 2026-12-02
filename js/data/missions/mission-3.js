@@ -12,8 +12,8 @@ export const mission3Data = {
         en: "April 1945 – Nørreskoven & Jomsborg"
     },
     desc: {
-        da: "Skolens nye kloakrør i Nørreskoven blev aldrig taget i brug pga. besættelsen og ligger tørre hen som hoveddepot! Men Gestapo har netop arresteret en kontaktmand i Vejle. Eisfeldts folk i skoven skal tømme de rigtige rør i mørket ud fra Thormods lokalkendskab, hvorefter Thormod lydløst åbner det hemmelige rum under lærer Jens Ross Sørensens seng.",
-        en: "The school's new sewer pipes in Nørreskoven halted during the occupation, leaving them bone-dry as the main depot! With a Vejle contact just arrested by the Gestapo, Eisfeldt's men must empty the right pipes in the dark using Thormod's local terrain notes, before Thormod silently opens the hidden cavity beneath teacher Jens Ross Sørensen's bed."
+        da: "Skolens nye kloakrør i Nørreskoven blev aldrig taget i brug pga. besættelsen og ligger tørre hen som hoveddepot! Men Gestapo har netop arresteret en af skolens kontaktmænd i Vejle. Tøm de rigtige kloakrør i mørket ud fra lokalkendskabet til skoven, og åbn derefter lydløst det hemmelige rum under lærer Jens Ross Sørensens seng.",
+        en: "The school's new sewer pipes in Nørreskoven halted during the occupation, leaving them bone-dry as the main depot! With a school contact just arrested by the Gestapo in Vejle, empty the right pipes in the dark using local forest intel, then silently open the hidden cavity beneath teacher Jens Ross Sørensen's bed."
     },
     helpSections: {
         da: [

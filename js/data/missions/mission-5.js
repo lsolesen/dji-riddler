@@ -14,8 +14,8 @@ export const mission5Data = {
         en: "May 3–4, 1945 – Jomsborg & Horsensvej"
     },
     desc: {
-        da: "Aftenen den 3. maj kl. 21:30 er fire bevæbnede grupper gået fra Jomsborg mod Horsensvejen. Kompagnichef Holger Dencker står alene tilbage med lommerne fulde af patroner, da en afvæbnet tysk officer og 10 soldater stormer Jomsborg – red Dencker ud i mørket, og stil næste aften ind på London!",
-        en: "On May 3 at 21:30, four armed squads leave Jomsborg for Horsensvej. Commander Holger Dencker stands alone with pockets full of cartridges as a disarmed German officer and 10 soldiers storm Jomsborg — slip Dencker past the raid, then tune in to London the next evening!"
+        da: "Aftenen den 3. maj kl. 21:30 er små 3-mandsgrupper gået fra Jomsborg mod Horsensvejen for at organisere våben. Ti minutter senere stormer en afvæbnet tysk officer og 10 soldater Jomsborg, hvor kompagnichef Holger Dencker står tilbage med lommerne fulde af patroner – red Dencker ud i mørket, og stil næste aften ind på London!",
+        en: "On May 3 at 21:30, small 3-man squads leave Jomsborg toward Horsensvej to disarm lone German soldiers. Ten minutes later, a disarmed German officer and 10 troops storm Jomsborg where Commander Holger Dencker stands with pockets full of cartridges — slip Dencker past the raid, then tune in to London the next evening!"
     },
     helpSections: {
         da: [
@@ -70,8 +70,8 @@ export const mission5Data = {
             tabLabel: { da: "1. Bordet", en: "1. Table" },
             headline: { da: "Eigil Aasbergs opslåede kladdehæfte", en: "Eigil Aasberg's open notebook" },
             fact: {
-                da: "Dansk skråskrift uden stempler. De 10 østpreussere forstår ikke dansk – de tjekker kun tyske stempler og lukkede mapper, der flyttes!",
-                en: "Danish cursive, zero stamps. The 10 East Prussians read zero Danish — they only inspect German stamps or closed folders being moved!"
+                da: "Dansk skråskrift uden stempler. De 10 tyske soldater forstår ikke dansk – de tjekker kun tyske stempler og lukkede mapper, der flyttes!",
+                en: "Danish cursive, zero stamps. The 10 German soldiers read zero Danish — they only inspect German stamps or closed folders being moved!"
             }
         },
         {

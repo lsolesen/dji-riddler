@@ -179,8 +179,8 @@ function renderSchoolCourseAndBench(mission, state) {
                         <strong>🚪 ${lang === 'da' ? 'JOMSBORGS YDERDØR' : 'JOMSBORG OUTER DOOR'}</strong>
                     </div>
                     <p class="small-instrux" style="margin: 0 0 8px;">${lang === 'da'
-                        ? 'Indtast adgangsordet, når Eisfeldt har lagt håndboldkursets skema på plads:'
-                        : 'Enter the passcode once Eisfeldt has completed the handball course timetable:'}</p>
+                        ? 'Indtast dørvagtens adgangsord fra det færdiglagte kursusskema:'
+                        : 'Enter the sentry passcode from the finalized course timetable:'}</p>
                     <div class="stamp-input-group">
                         <input type="text" id="m2-door-input" autocapitalize="characters" autocomplete="off" spellcheck="false"
                             placeholder="${lang === 'da' ? 'KODEORD VED DØREN...' : 'DOOR PASSCODE...'}">
@@ -295,8 +295,8 @@ function renderScheduleBuilderTab(mission, state) {
                 ? '8 FORSLAG TIL LEKTIONER (2 MÅ UDGÅ PGA. VEJR):'
                 : '8 PROPOSED LESSONS (2 RAINED OUT):'}</span>
             <p class="small-instrux" style="margin: 4px 0 8px;">${lang === 'da'
-                ? 'Vælg en lektionsbrik og klik den ind på det rette tidsrum i 2-dagesskemaet ud fra Thormods vejrudsigt og lærerliste:'
-                : 'Select a lesson card and tap its time slot in the 2-day schedule using Thormod\'s forecast and instructor notes:'}</p>
+                ? 'Vælg en lektionsbrik og klik den ind på det rette tidsrum i 2-dagesskemaet ud fra kontorets vejrmelding og underviseroversigt:'
+                : 'Select a lesson card and tap its time slot in the 2-day schedule using the office weather report and instructor notes:'}</p>
 
             <div class="course-pool-grid">
                 ${mission.courseCards.map(card => {
@@ -439,8 +439,8 @@ function setupSchoolM2(container, char, mission, state, onComplete) {
                 saveAndRefresh();
             } else {
                 penalizeWrongGuess(lang === 'da'
-                    ? "Forkert adgangsord ved døren – løs kursusskemaet hos Eisfeldt ud fra vejr og lærerliste."
-                    : "Wrong door passcode — solve Eisfeldt's course timetable using the forecast and instructor list.");
+                    ? "Forkert adgangsord ved døren – tjek lektionskoderne på det godkendte kursusskema."
+                    : "Wrong door passcode — check the lesson codes on the approved course timetable.");
             }
         });
     }
@@ -563,8 +563,8 @@ function setupResistanceM2(container, char, mission, state, onComplete) {
                 saveAndRefresh();
             } else {
                 penalizeWrongGuess(lang === 'da'
-                    ? `Skemaet går ikke op endnu (${rightCount} af 6 tider passer). Tjek nedbør (0 mm til udendørs) og undervisernes tider hos Thormod!`
-                    : `Schedule conflict (${rightCount} of 6 slots match). Check precipitation (0 mm for outdoor) and Thormod's instructor times!`);
+                    ? `Skemaet går ikke op endnu (${rightCount} af 6 tider passer). Tjek nedbør (0 mm til udendørs) og kontorets underviseroversigt!`
+                    : `Schedule conflict (${rightCount} of 6 slots match). Check precipitation (0 mm for outdoor) and the office instructor notes!`);
             }
         });
     }

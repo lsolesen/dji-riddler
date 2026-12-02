@@ -49,7 +49,7 @@ export const uiStrings = {
         solutionCostBtn: "🔑 Vis løsning (+3:00)",
         hintAddedToast: "Vink åbnet (+1:00 tillægstid)",
         solutionAddedToast: "Løsning åbnet (+3:00 tillægstid)",
-        finalePartnerCodeLabel: "FREMVISERKODE TIL MAKKER",
+        finalePartnerCodeLabel: "FREMVISERKODE (16MM)",
         finaleReelBadge: "16MM • »FLÆSKESTEGEN« (1945)",
         finaleBackToM6: "← Tilbage til Mission 6"
     },
@@ -101,7 +101,7 @@ export const uiStrings = {
         solutionCostBtn: "🔑 Show solution (+3:00)",
         hintAddedToast: "Hint unlocked (+1:00 penalty)",
         solutionAddedToast: "Solution unlocked (+3:00 penalty)",
-        finalePartnerCodeLabel: "PROJECTOR CODE FOR PARTNER",
+        finalePartnerCodeLabel: "16MM PROJECTOR CODE",
         finaleReelBadge: "16MM • 'FLÆSKESTEGEN' (1945)",
         finaleBackToM6: "← Back to Mission 6"
     }

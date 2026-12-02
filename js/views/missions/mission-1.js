@@ -142,8 +142,8 @@ function renderSchoolYearbookAndRooms(mission, state) {
                             <strong>📖 ${lang === 'da' ? 'FORSTANDERENS FORTROLIGE PROTOKOL' : 'PRINCIPAL\'S CONFIDENTIAL REGISTER'}</strong>
                         </div>
                         <p class="small-instrux">${lang === 'da'
-                            ? 'Indtast det virkelige borgerlige navn, som Eisfeldt har fundet bag dæknavnet »Ole Lind«:'
-                            : 'Enter the real civilian name Eisfeldt uncovered behind the alias \'Ole Lind\':'}</p>
+                            ? 'Indtast det virkelige borgerlige navn bag dæknavnet »Ole Lind« fra forstanderens kartotek:'
+                            : 'Enter the real civilian name behind the alias \'Ole Lind\' from the Principal\'s card index:'}</p>
 
                         <div class="stamp-input-group">
                             <input type="text" id="m1-realname-input" autocapitalize="characters" autocomplete="off" spellcheck="false"

@@ -12,8 +12,8 @@ export const mission4Data = {
         en: "April 8, 1945 – Vejle to Jomsborg"
     },
     desc: {
-        da: "Den 8. april fanger Gestapo og danske håndlangere 12 mand i Vejle! Et våbendepot i byen er i akut fare. En Ford V8-ambulance er læsset med våben og en radiosender – led vognen uset gennem mørket til Jomsborg og tøm lastrummet ind i de rette depoter på 5 minutter!",
-        en: "On April 8, the Gestapo arrests 12 men in Vejle! A town weapons depot is minutes from discovery. A Ford V8 ambulance is loaded with weapons and a radio transmitter — guide the vehicle through the dark to Jomsborg and unload the cargo into the proper depots in 5 minutes!"
+        da: "Den 8. april fanger Gestapo og danske håndlangere 12 mand i Vejle! Et våbendepot i byen er i akut fare. Man får i en fart fat på en ambulance med våben og en radiosender – led vognen gennem mørket ud til Jomsborg, hvor forstander Thomsen tager imod 5 minutter før Gestapo når gemmestedet i byen!",
+        en: "On April 8, the Gestapo and Danish collaborators arrest 12 men in Vejle! A town weapons depot is minutes from discovery. An ambulance loaded with weapons and a radio transmitter rushes out to Jomsborg, where Principal Thomsen receives it 5 minutes ahead of the Gestapo!"
     },
     helpSections: {
         da: [
@@ -21,8 +21,8 @@ export const mission4Data = {
                 id: "m4_t1",
                 title: "Trin 1: Kørekortet & Mørklægningen",
                 hint1: "Sammenhold Eisfeldts vognmål (2,9 t og 1,95 m bred) med Thormods pejlekort: Udeluk Gestapo-projektøren mod sydøst og 2,0 t træbroen i midten (Etape 1), derefter hulvejen på 1,70 m og konvojen i midten (Etape 2), samt patruljen på forpladsen og de bløde slagger på løbebanen (Etape 3).",
-                hint2: "På Eisfeldts rute passerer vognen Rask Nielsens gård (sluk Gårdlygten ved avlsgården!) og drejer ind ad Bagsporet (tænd Grøn skærmlygte ved kloaksporet!), før Thormod åbner porten med nummerpladen.",
-                solution: "Eisfeldts rute: Nørrebro ➔ Markvejen ➔ Bagsporet (giver nummerplade V 4192). Thormod slukker Kreds II (Gårdlygten ved Rask Nielsens gård), sætter Grøn skærmlygte ved Bagsporet og taster V 4192."
+                hint2: "På Eisfeldts rute passerer vognen Nørremarksgården (sluk Gårdlygten ved avlsgården!) og drejer ind ad Bagsporet (tænd Grøn skærmlygte ved kloaksporet!), før Thormod åbner porten med nummerpladen.",
+                solution: "Eisfeldts rute: Nørrebro ➔ Markvejen ➔ Bagsporet (giver nummerplade V 4192). Thormod slukker Kreds II (Nørremarksgårdens gårdlygte), sætter Grøn skærmlygte ved Bagsporet og taster V 4192."
             },
             {
                 id: "m4_t2",
@@ -37,8 +37,8 @@ export const mission4Data = {
                 id: "m4_t1",
                 title: "Step 1: Road Map & Blackout Panel",
                 hint1: "Cross-check Eisfeldt's ambulance specs (2.9 t, 1.95 m wide) with Thormod's patrol map: Avoid the SE searchlight and 2.0 t bridge (Stage 1), the 1.70 m stone lane and central truck convoy (Stage 2), and the front patrol and soft stadium cinders (Stage 3).",
-                hint2: "Along Eisfeldt's route, the van passes Rask Nielsen's farmyard (cut the Farmyard Lamp!) and arrives at the Rear Sewer Track (set Green Hooded Lantern at the Rear Track!) before entering the plate.",
-                solution: "Eisfeldt's route: Nørrebro ➔ Farm Lane ➔ Rear Track (reveals plate V 4192). Thormod cuts Circuit II (Rask Nielsen's Farmyard), sets Green Lantern at Rear Track, and enters V 4192."
+                hint2: "Along Eisfeldt's route, the van passes Nørremarksgården (cut the Farmyard Lamp!) and arrives at the Rear Sewer Track (set Green Hooded Lantern at the Rear Track!) before entering the plate.",
+                solution: "Eisfeldt's route: Nørrebro ➔ Farm Lane ➔ Rear Track (reveals plate V 4192). Thormod cuts Circuit II (Nørremarksgården's Yard Lamp), sets Green Lantern at Rear Track, and enters V 4192."
             },
             {
                 id: "m4_t2",
@@ -51,7 +51,7 @@ export const mission4Data = {
     },
     hints: {
         da: [
-            "Trin 1: Nørrebro ➔ Markvejen ➔ Bagsporet (V 4192). Thormod slukker Gårdlygten ved Rask Nielsens gård + sætter Grøn lygte ved Bagsporet.",
+            "Trin 1: Nørrebro ➔ Markvejen ➔ Bagsporet (V 4192). Thormod slukker Nørremarksgårdens gårdlygte + sætter Grøn lygte ved Bagsporet.",
             "Trin 2: Alfa = Nørremarksgårdens lade • Beta = Ross Sørensens bjælkelag • Gamma = Forstanderens stålskab ➔ RASK NIELSEN."
         ],
         en: [
@@ -108,7 +108,7 @@ export const mission4Data = {
         },
         {
             id: "b_farm",
-            label: { da: "Kreds II: Rask Nielsens gårdlygte", en: "Circuit II: Rask Nielsen's Yard Lamp" },
+            label: { da: "Kreds II: Nørremarksgårdens gårdlygte", en: "Circuit II: Nørremarksgården's Yard Lamp" },
             sub: { da: "Mørklægger passagen om avlsgården", en: "Darkens passage around farmyard" }
         },
         {
@@ -164,7 +164,7 @@ export const mission4Data = {
         },
         {
             id: "d_tools",
-            name: { da: " Gymnastiksalens redskabsrum", en: "Gymnasium Gear Room" },
+            name: { da: "Gymnastiksalens redskabsrum", en: "Gymnasium Gear Room" },
             zone: { da: "Hovedbygning • Aflåst", en: "Main Bldg • Locked" },
             metrics: { da: "2,1 m³ • Dør 160 cm • 11°C • Tørt", en: "2.1 m³ • 160 cm door • 11°C • Dry" },
             expectedShipment: null

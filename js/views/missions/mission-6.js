@@ -230,21 +230,21 @@ function renderSchoolDarkroom(mission, state) {
             ` : `
                 <div class="step-done-strip darkroom-done-strip">
                     <span>✓ ${lang === 'da'
-                        ? `Rullerne er fremkaldt! Meld startstrimlens arkivkode til Eisfeldt: ${mission.leaderUnlockCode}`
-                        : `Reels developed! Give leader code to Eisfeldt: ${mission.leaderUnlockCode}`}</span>
+                        ? `Rullerne er fremkaldt! Arkivkode på startstrimlen: ${mission.leaderUnlockCode}`
+                        : `Reels developed! Archive code on the film leader: ${mission.leaderUnlockCode}`}</span>
                 </div>
 
                 ${!state.filmProjected ? `
                     <div class="film-strips-viewer visible fade-in" style="margin-top: 12px; margin-bottom: 0;">
-                        <h4>🎞️ ${lang === 'da' ? 'DE 4 FREMKALDTE 16MM-FILMSTUMPER (BESKRIV DEM FOR EISFELDT)' : 'THE 4 DEVELOPED 16MM FILM STRIPS (DESCRIBE THEM TO EISFELDT)'}</h4>
+                        <h4>🎞️ ${lang === 'da' ? 'DE 4 FREMKALDTE 16MM-FILMSTUMPER' : 'THE 4 DEVELOPED 16MM FILM STRIPS'}</h4>
                         <div class="strips-16mm-grid">
                             ${mission.strips.map(s => renderFilmStripCard(mission, s)).join('')}
                         </div>
 
                         <div class="projector-sync-box" style="margin-top: 14px;">
                             <p class="small-instrux" style="color: #fecaca; margin-bottom: 6px;">${lang === 'da'
-                                ? 'Indtast den 4-cifrede rækkefølge fra Eisfeldts færdige klippebord:'
-                                : 'Enter the 4-digit sequence from Eisfeldt and his finished splicing bench:'}</p>
+                                ? 'Indtast den 4-cifrede spolekode fra klippebordet:'
+                                : 'Enter the 4-digit spool code from the splicing bench:'}</p>
                             <div class="safe-keypad">
                                 <input type="text" inputmode="numeric" pattern="[0-9]*" id="m6-reel-order-input" maxlength="4" placeholder="0000" class="safe-input">
                                 <button type="button" id="btn-start-m6-proj" class="btn btn-primary">
@@ -277,7 +277,7 @@ function renderResistanceEditor(mission, state) {
             ${!state.benchUnlocked ? `
                 <div class="m6-agfa-board">
                     <div class="m6-agfa-board-head">
-                        <span>🧪 ${lang === 'da' ? 'AGFA MØRKEKAMMER-TAVLE (GUIDE THORMOD I MØRKET)' : 'AGFA DARKROOM BOARD (GUIDE THORMOD IN THE DARKROOM)'}</span>
+                        <span>🧪 ${lang === 'da' ? 'AGFA MØRKEKAMMER-TAVLE' : 'AGFA DARKROOM BOARD'}</span>
                     </div>
                     <div class="m6-agfa-cards">
                         ${mission.agfaWallChart.map(row => `
@@ -295,8 +295,8 @@ function renderResistanceEditor(mission, state) {
                         <strong>✂️ ${lang === 'da' ? 'LÅS KLIPPEBORDET OP' : 'UNLOCK SPLICING BENCH'}</strong>
                     </div>
                     <p class="small-instrux" style="margin: 0 0 8px;">${lang === 'da'
-                        ? 'Indtast arkivkoden fra startstrimlen, når Thormod har fremkaldt rullerne:'
-                        : 'Enter the leader archive code once Thormod finishes developing the reels:'}</p>
+                        ? 'Indtast arkivkoden fra den fremkaldte startstrimmel:'
+                        : 'Enter the archive code from the developed film leader:'}</p>
                     <div class="stamp-input-group">
                         <input type="text" id="m6-leader-input" autocapitalize="characters" autocomplete="off" spellcheck="false"
                             placeholder="${lang === 'da' ? 'ARKIVKODE FRA STARTSTRIMLEN...' : 'LEADER ARCHIVE CODE...'}">
@@ -324,7 +324,7 @@ function renderResistanceEditor(mission, state) {
                         </div>
 
                         <div class="splicing-bench" style="margin-top: 14px;">
-                            <h4>✂️ ${lang === 'da' ? 'KLIP DE 4 SPOLER SAMMEN (SPØRG THORMOD HVAD BILLEDERNE VISER):' : 'SPLICE THE 4 SPOOLS (ASK THORMOD WHAT EACH FILM STRIP SHOWS):'}</h4>
+                            <h4>✂️ ${lang === 'da' ? 'KLIP DE 4 SPOLER SAMMEN I KRONOLOGISK RÆKKEFØLGE:' : 'SPLICE THE 4 SPOOLS IN CHRONOLOGICAL ORDER:'}</h4>
                             <div class="splicing-buttons-grid">
                                 ${mission.strips.map(s => {
                                     const idx = state.cutOrder.indexOf(s.id);
@@ -354,7 +354,7 @@ function renderResistanceEditor(mission, state) {
                     <div class="resolution-box unlocked fade-in" style="margin-top: 12px;">
                         <div class="clue-content">
                             <h4>✓ ${lang === 'da' ? 'DOKUMENTAREN ER FÆRDIGKLIPPET!' : 'DOCUMENTARY SPLICED!'}</h4>
-                            <p>${lang === 'da' ? 'Giv denne 4-cifrede spolekode til Thormods 16mm-fremviser:' : 'Give this 4-digit spool code to Thormod for the 16mm projector:'}</p>
+                            <p>${lang === 'da' ? 'Fremviserkode til 16mm-projektoren:' : 'Projector code for the 16mm projector:'}</p>
                             <div class="secret-box text-center">
                                 <strong class="big-code">${mission.expectedProjectorCode}</strong>
                             </div>

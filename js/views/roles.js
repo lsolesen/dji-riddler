@@ -6,8 +6,8 @@ import { t, pick, getLang } from '../i18n.js';
 export function showRoleChooser(container) {
     const lang = getLang();
     const clickPrompt = lang === 'da'
-        ? 'Tryk direkte på din person på billedet – eller vælg nedenfor:'
-        : 'Tap your character on the illustration — or choose below:';
+        ? 'Vælg hver jeres karakter i spillet.'
+        : 'Choose a character each for the game.';
 
     container.innerHTML = `
         <div class="scene-container fade-in">

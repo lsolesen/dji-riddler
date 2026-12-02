@@ -425,7 +425,7 @@ function renderSchoolTerrainAndHatch(mission, state) {
         <div class="dossier-workstation">
             ${!state.cratesReceived ? `
                 <div class="dossiers-list">
-                    <span class="calc-box-title">🌲 ${lang === 'da' ? 'LOKALKENDSKAB TIL NØRRESKOVEN (THORMOD & LØFTING):' : 'LOCAL TERRAIN INTEL FOR NØRRESKOVEN:'}</span>
+                    <span class="calc-box-title">🌲 ${lang === 'da' ? 'LOKALKENDSKAB TIL NØRRESKOVEN (SKOVRIDER LØFTING):' : 'LOCAL TERRAIN INTEL FOR NØRRESKOVEN (FORESTER LØFTING):'}</span>
                     ${mission.loftingNotes.map(n => `
                         <div class="officer-dossier-card">
                             <div class="officer-header"><strong>${pick(n.place)}</strong></div>
@@ -457,8 +457,8 @@ function renderSchoolTerrainAndHatch(mission, state) {
 
                     <p class="small-instrux" style="margin: 0 0 8px;">
                         ${lang === 'da'
-                            ? 'Se hvordan stængerne krydser hinanden på sengerammen, så Eisfeldt kan beregne rækkefølgen på sit blåtryk – og udfør derefter de rigtige greb:'
-                            : 'Check how the bars cross on the bed frame so Eisfeldt can solve his blueprint — then apply the right actions:'}
+                            ? 'Aflæs hvordan stængerne krydser hinanden i hjørnerne, og frigør riglerne i den rækkefølge, som tømrerens blåtryk foreskriver:'
+                            : 'Observe how the bars cross at the corners, and release the latches in the order specified on the carpenter\'s blueprint:'}
                     </p>
 
                     ${renderBedFrameSvg(mission, state)}
@@ -574,8 +574,8 @@ function renderBlueprintInteractiveWorkbench(mission, state) {
                 <div class="bp-verified-vectors fade-in">
                     <div class="bp-verified-title">
                         ✓ ${lang === 'da'
-                            ? 'SPÆNDFØLGE BEREGNET — MELD GREBENE TIL THORMOD:'
-                            : 'SEQUENCE VERIFIED — CALL OUT ACTIONS TO THORMOD:'}
+                            ? 'SPÆNDFØLGE BEREGNET — FRIGØRELSESGREB:'
+                            : 'SEQUENCE VERIFIED — RELEASE VECTORS:'}
                     </div>
                     <div class="bp-vectors-grid">
                         ${mission.expectedBlueprintChain.map((partId, idx) => {
@@ -625,8 +625,8 @@ function renderResistancePipesAndBlueprint(mission, state) {
             ` : `
                 <div class="step-done-strip">
                     <span>✓ ${lang === 'da'
-                        ? `Rør tømt — Kassestempel til Thormod ved bagdøren: ${mission.crateStampReveal}`
-                        : `Pipes cleared — Crate stamp for Thormod: ${mission.crateStampReveal}`}</span>
+                        ? `Rør tømt — Kassestempel på de ophejste kasser: ${mission.crateStampReveal}`
+                        : `Pipes cleared — Stencil on the hoisted crates: ${mission.crateStampReveal}`}</span>
                 </div>
 
                 ${renderBlueprintInteractiveWorkbench(mission, state)}
@@ -796,8 +796,8 @@ function setupResistanceM3(container, char, mission, state, onComplete) {
                 state.chainQueue = [];
                 localStorage.setItem('vih_m3_v9_state', JSON.stringify(state));
                 penalizeWrongGuess(lang === 'da'
-                    ? "SPÆNDFØLGEN BLOKERER! Et af beslagene sidder stadig i klemme under et overliggende led – spørg Thormod om hjørnekrydsene på sengerammen."
-                    : "SEQUENCE JAMMED! One of the fittings is still pinned beneath an overlapping bar — check the corner overlaps on Thormod's bed frame.");
+                    ? "SPÆNDFØLGEN BLOKERER! Et af beslagene sidder stadig i klemme under et overliggende led på sengerammen."
+                    : "SEQUENCE JAMMED! One of the fittings is still pinned beneath an overlapping bar on the bed frame.");
                 initMission3(container, char, mission, onComplete);
             }
         });
