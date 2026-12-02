@@ -276,3 +276,10 @@ export function bindLangSwitcher(container) {
 document.addEventListener('DOMContentLoaded', () => {
     render();
 });
+
+// Registrér PWA Service Worker (undgår cache-konflikt på localhost under udvikling, medmindre man tester PWA)
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+}
