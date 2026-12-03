@@ -31,7 +31,7 @@ export const mission5Data = {
                 title: "Trin 2: 4. maj kl. 20:36 – BBC & Støjsenderen",
                 hint1: "Afspil eller aflæs de 3 morsetegn på Thormods radio (•••- / -•• / •---) og find bogstaverne på Eisfeldts SOE-kodeskive. Bemærk støjsender-advarslen på Thormods radio!",
                 hint2: "Morsetegnene er V – D – J. V giver grundfrekvens 410 kHz, men 410 kHz er støjramt, så 2. tegn (D) forskyder +30 kHz til 440 kHz. Da Mellembølge også er blokeret, vælges Kortbølge (SW 41m) og 3. tegns filter (J = 75 dB).",
-                solution: "Thormods radio: Bølgebånd = KORT (SW 41m) • Frekvens = 440 kHz • Filter = 75 dB ➔ Særmelding til Eisfeldt: HILSEN TIL PETER."
+                solution: "Thormods radio: Bølgebånd = KORT (SW 41m) • Frekvens = 440 kHz • Filter = 75 dB ➔ Kapitulationstidspunkt til Eisfeldt: 5. MAJ KL. 08:00 (eller KLOKKEN OTTE)."
             }
         ],
         en: [
@@ -47,7 +47,7 @@ export const mission5Data = {
                 title: "Step 2: May 4 at 20:36 – BBC & The Jammer",
                 hint1: "Play or read the 3 Morse letters on Thormod's receiver (•••- / -•• / •---) and match them on Eisfeldt's SOE code wheel. Watch the German jammer warning on Thormod's dial!",
                 hint2: "The Morse letters are V – D – J. V = 410 kHz base, shifted +30 kHz by D (= 440 kHz) due to jamming on 410 kHz. Since Medium Wave is jammed, select Shortwave (SW 41m) and J's filter (75 dB).",
-                solution: "Thormod's radio: Band = SHORT (SW 41m) • Frequency = 440 kHz • Filter = 75 dB ➔ Broadcast code for Eisfeldt: HILSEN TIL PETER."
+                solution: "Thormod's radio: Band = SHORT (SW 41m) • Frequency = 440 kHz • Filter = 75 dB ➔ Capitulation time for Eisfeldt: MAY 5 AT 08:00 (or EIGHT O'CLOCK)."
             }
         ]
     },
@@ -167,8 +167,23 @@ export const mission5Data = {
 
     radioUnlockWord: "HORSENSVEJ",
     validRadioUnlockWords: ["HORSENSVEJ", "HORSENSVEJEN"],
-    validLiberationWords: ["HILSEN TIL PETER", "GREETINGS TO PETER", "PETER"],
-    bbcGreetingReveal: { da: "HILSEN TIL PETER", en: "GREETINGS TO PETER" },
+    validLiberationWords: [
+        "5. MAJ KL. 08:00",
+        "5. MAJ KL. 8",
+        "5. MAJ KL 8",
+        "5. MAJ KL 08:00",
+        "KL. 08:00",
+        "KL. 8",
+        "KL 8",
+        "08:00",
+        "8:00",
+        "KLOKKEN OTTE",
+        "EIGHT O'CLOCK",
+        "EIGHT OCLOCK",
+        "MAY 5 AT 08:00",
+        "MAY 5 AT 8"
+    ],
+    bbcGreetingReveal: { da: "5. MAJ KL. 08:00", en: "MAY 5 AT 08:00" },
     bbcTranscriptSnippet: {
         da: "»I dette øjeblik meddeles det, at Montgomery har oplyst over for den britiske regering, at de tyske tropper i Holland, Nordvesttyskland og i Danmark har overgivet sig...«",
         en: "'At this very moment it is announced that Field Marshal Montgomery has informed the British Government that all German forces in Holland, Northwest Germany, and Denmark have surrendered...'"

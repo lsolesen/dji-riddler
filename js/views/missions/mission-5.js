@@ -709,8 +709,8 @@ function renderSchoolObservationsAndRadio(mission, state) {
 
                         <div class="bbc-coded-greeting-box">
                             <small>${lang === 'da'
-                                ? 'AFTENENS SÆRMELDING TIL GRUPPEN I VEJLE:'
-                                : 'CODED GREETING TO THE VEJLE CELL:'}</small>
+                                ? 'KAPITULATIONEN TRÆDER I KRAFT (»KLOKKEN OTTE«):'
+                                : 'CAPITULATION TAKES EFFECT (»EIGHT O’CLOCK«):'}</small>
                             <strong>»${pick(mission.bbcGreetingReveal)}«</strong>
                         </div>
                     </div>
@@ -1018,8 +1018,8 @@ function setupResistanceM5(container, char, mission, state, onComplete) {
                 saveAndRefresh();
             } else {
                 penalizeWrongGuess(lang === 'da'
-                    ? "Ukendt særmelding – lyt til særmeldingerne efter selve frihedsbudskabet fra London."
-                    : "Unrecognized greeting — check the coded greetings following the London broadcast.");
+                    ? "Det passer ikke med tidspunktet for kapitulationens ikrafttræden i udsendelsen (prøv f.eks. 5. MAJ KL. 08:00 eller KLOKKEN OTTE)."
+                    : "That doesn't match when the capitulation takes effect in the broadcast (try e.g. MAY 5 AT 08:00 or EIGHT O'CLOCK).");
             }
         });
     }
